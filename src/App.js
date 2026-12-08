@@ -3813,7 +3813,7 @@ export default function App() {
           <ReadyAlbum photos={readyPhotos} index={readyPhoto} setIndex={setReadyPhoto} onOpen={()=>setReadyGalleryOpen(true)} t6={t6}/>
 
           <h3 style={{color:C.white,fontWeight:800,fontSize:"clamp(1.2rem,3.4vw,1.6rem)",textAlign:"center",marginBottom:6}}>
-            Golf Cart C2+2 <span style={{color:C.red,fontWeight:900,letterSpacing:1}}>{t6("NEW","NUEVO","NUOVO","NOUVEAU","NOWY","НОВЫЙ")}</span>
+            Golf Cart C2+2 <span style={{color:"#2ECC71",fontWeight:900,fontSize:"1.35em",letterSpacing:1.5,marginLeft:4,textShadow:"0 0 14px rgba(46,204,113,0.35)",verticalAlign:"middle"}}>{t6("NEW","NUEVO","NUOVO","NOUVEAU","NOWY","НОВЫЙ")}</span>
           </h3>
 
           <div style={{color:C.goldLight,fontWeight:800,fontSize:24,textAlign:"center",marginBottom:20}}>
