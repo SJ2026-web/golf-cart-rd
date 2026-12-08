@@ -12,12 +12,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Scarica il codice
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Installa Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          # Node 24 include npm 11, la stessa versione usata in locale per generare package-lock.json
+          node-version: 24
           cache: npm
 
       - name: Installa le dipendenze
