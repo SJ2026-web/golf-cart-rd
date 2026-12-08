@@ -1,0 +1,30 @@
+# Controllo automatico: a ogni modifica caricata su GitHub esegue i test e la build del sito.
+# Non pubblica nulla: la pubblicazione resta gestita da Vercel.
+name: Test e build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Installa Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installa le dipendenze
+        run: npm ci
+
+      - name: Test (npm test)
+        run: npm test -- --watchAll=false
+
+      - name: Build (npm run build)
+        run: npm run build
