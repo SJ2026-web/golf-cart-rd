@@ -2034,8 +2034,46 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 }
 
 // ── CUSTOMER FORM COMPONENT (inline) ──
+// Album nella scheda: foto principale (scorrimento col dito / frecce) + fila di miniature scorrevole.
+// La miniatura della foto mostrata resta evidenziata e viene portata al centro della fila.
+function ReadyAlbum({ photos, index, setIndex, onOpen, t6 }) {
+  const touchX = useRef(null);
+  const stripRef = useRef(null);
+  const thumbRefs = useRef([]);
+  const count = photos.length;
+  const go = (d) => setIndex((index + d + count) % count);
+  useEffect(() => {
+    const strip = stripRef.current, th = thumbRefs.current[index];
+    if (strip && th) strip.scrollTo({ left: th.offsetLeft - (strip.clientWidth - th.clientWidth) / 2, behavior: "smooth" });
+  }, [index]);
+  const arrow = {position:"absolute",top:"50%",transform:"translateY(-50%)",width:40,height:40,borderRadius:"50%",border:"1px solid #C9A84C66",background:"rgba(0,0,0,0.55)",color:"#E2C07A",fontSize:24,lineHeight:"36px",textAlign:"center",cursor:"pointer",padding:0};
+  return (
+    <div style={{width:"100%",maxWidth:420,margin:"0 auto 22px"}}>
+      <div style={{position:"relative",borderRadius:14,overflow:"hidden",background:"#111",border:"1px solid #222",aspectRatio:"3 / 4"}}
+        onTouchStart={(e)=>{touchX.current = e.touches[0].clientX;}}
+        onTouchEnd={(e)=>{ if(touchX.current===null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if(Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
+        <button onClick={onOpen} aria-label={t6("Open photo in full screen","Abrir foto a pantalla completa","Apri la foto a schermo intero","Ouvrir la photo en plein écran","Otwórz zdjęcie na pełnym ekranie","Открыть фото на весь экран")}
+          style={{display:"block",width:"100%",height:"100%",padding:0,border:"none",background:"transparent",cursor:"zoom-in"}}>
+          <img src={photos[index].src} alt={photos[index].alt} loading={index===0?"eager":"lazy"} decoding="async" style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}}/>
+        </button>
+        <button onClick={()=>go(-1)} aria-label={t6("Previous photo","Foto anterior","Foto precedente","Photo précédente","Poprzednie zdjęcie","Предыдущее фото")} style={{...arrow,left:8}}>‹</button>
+        <button onClick={()=>go(1)} aria-label={t6("Next photo","Foto siguiente","Foto successiva","Photo suivante","Następne zdjęcie","Следующее фото")} style={{...arrow,right:8}}>›</button>
+        <span style={{position:"absolute",right:10,bottom:10,background:"rgba(0,0,0,0.7)",color:"#F5F0E8",border:"1px solid #C9A84C66",borderRadius:20,padding:"4px 10px",fontSize:12,fontWeight:700,pointerEvents:"none"}}>{index + 1} / {count}</span>
+      </div>
+      <div ref={stripRef} style={{display:"flex",gap:8,marginTop:10,overflowX:"auto",scrollbarWidth:"thin",padding:"2px 2px 6px"}}>
+        {photos.map((p,i)=>(
+          <button key={p.src} ref={(el)=>{thumbRefs.current[i]=el;}} onClick={()=>setIndex(i)} aria-label={(i+1)+" / "+count} aria-current={i===index}
+            style={{flex:"0 0 auto",width:72,height:72,padding:0,borderRadius:10,overflow:"hidden",border:i===index?"2px solid #C9A84C":"2px solid #222",opacity:i===index?1:0.6,background:"#111",cursor:"pointer",transition:"opacity .2s, border-color .2s"}}>
+            <img src={p.src} alt="" loading="lazy" decoding="async" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // Galleria a schermo intero per i modelli già configurati.
-// L'indice della foto aperta vive nello stato di App (readyGallery) per sopravvivere ai re-render.
+// L'indice della foto (readyPhoto) e l'apertura della galleria vivono nello stato di App per sopravvivere ai re-render.
 function ReadyGallery({ photos, index, setIndex, onClose, t6 }) {
   const touchX = useRef(null);
   const count = photos.length;
@@ -2112,7 +2150,8 @@ export default function App() {
   });
   const [step, setStep] = useState(0);
   const [aStep, setAStep] = useState(0);
-  const [readyGallery, setReadyGallery] = useState(null);
+  const [readyPhoto, setReadyPhoto] = useState(0);
+  const [readyGalleryOpen, setReadyGalleryOpen] = useState(false);
   const [aUsage, setAUsage] = useState(null);
   const [aShowMoreOpts, setAShowMoreOpts] = useState(false);
   const [showRobotHint, setShowRobotHint] = useState(true);
@@ -3771,15 +3810,7 @@ export default function App() {
         <div style={S.goldLine}/>
 
         <div style={{background:C.card,border:"1px solid #222",borderRadius:18,padding:"28px 24px",marginBottom:24}}>
-          <div style={{display:"flex",justifyContent:"center",marginBottom:22}}>
-            <button onClick={()=>setReadyGallery(0)} aria-label={t6("Open photo gallery","Abrir galería de fotos","Apri la galleria foto","Ouvrir la galerie photos","Otwórz galerię zdjęć","Открыть фотогалерею")}
-              style={{position:"relative",width:"100%",maxWidth:360,padding:0,border:"1px solid #222",borderRadius:14,overflow:"hidden",background:C.surface,cursor:"zoom-in",display:"block"}}>
-              <img src={readyPhotos[0].src} alt={readyPhotos[0].alt} loading="eager" decoding="async" style={{width:"100%",height:"auto",aspectRatio:"955 / 1600",objectFit:"cover",display:"block"}}/>
-              <span style={{position:"absolute",right:10,bottom:10,background:"rgba(0,0,0,0.7)",color:"#F5F0E8",border:"1px solid #C9A84C66",borderRadius:20,padding:"6px 12px",fontSize:12,fontWeight:700}}>
-                📷 {readyPhotos.length} {t6("photos","fotos","foto","photos","zdjęć","фото")}
-              </span>
-            </button>
-          </div>
+          <ReadyAlbum photos={readyPhotos} index={readyPhoto} setIndex={setReadyPhoto} onOpen={()=>setReadyGalleryOpen(true)} t6={t6}/>
 
           <h3 style={{color:C.white,fontWeight:800,fontSize:"clamp(1.2rem,3.4vw,1.6rem)",textAlign:"center",marginBottom:6}}>
             Golf Cart C2+2 <span style={{color:C.red,fontWeight:900,letterSpacing:1}}>{t6("NEW","NUEVO","NUOVO","NOUVEAU","NOWY","НОВЫЙ")}</span>
@@ -3859,8 +3890,8 @@ export default function App() {
           <button style={S.outBtn} onClick={()=>setPage("home")}>← {t("Back","Atrás","Indietro")}</button>
         </div>
 
-        {readyGallery!==null && (
-          <ReadyGallery photos={readyPhotos} index={readyGallery} setIndex={setReadyGallery} onClose={()=>setReadyGallery(null)} t6={t6}/>
+        {readyGalleryOpen && (
+          <ReadyGallery photos={readyPhotos} index={readyPhoto} setIndex={setReadyPhoto} onClose={()=>setReadyGalleryOpen(false)} t6={t6}/>
         )}
       </div>
     );
