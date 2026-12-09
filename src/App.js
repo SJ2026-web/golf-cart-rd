@@ -3789,7 +3789,7 @@ export default function App() {
   }
 
   function ReadyModels() {
-    const readyPrice = 12000;
+    const readyPrice = 11999;
     const readyPhotos = [
       { src: IMGS.readyW1, alt: t6("White C2+2 golf cart – front view","Golf cart C2+2 blanco – vista frontal","Golf cart C2+2 bianco – vista frontale","Golf cart C2+2 blanc – vue de face","Biały wózek golfowy C2+2 – widok z przodu","Белый гольф-кар C2+2 – вид спереди") },
       { src: IMGS.readyW2, alt: t6("White C2+2 golf cart – rear three-quarter view","Golf cart C2+2 blanco – vista trasera tres cuartos","Golf cart C2+2 bianco – vista posteriore tre quarti","Golf cart C2+2 blanc – vue arrière trois quarts","Biały wózek golfowy C2+2 – widok z tyłu pod kątem","Белый гольф-кар C2+2 – вид сзади в три четверти") },
