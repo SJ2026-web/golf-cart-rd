@@ -2102,8 +2102,115 @@ const QC_CSS = `
   .qc-bar{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw);}
   .qc-row{flex-wrap:wrap;justify-content:center;overflow:visible}
 }
-@media (prefers-reduced-motion: reduce){.qc-cart,.qc-shadow,.qc-orb,.qc-obj{animation:none}}
+/* libro dei posti (Modello A): si sfoglia col dito */
+.sb{position:relative;margin:2px auto 0;width:min(80vw,390px);touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.sb-scene{position:relative;aspect-ratio:900 / 760;perspective:1300px;}
+.sb-float{position:absolute;inset:0;animation:qcFloat 4.2s ease-in-out infinite;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55));}
+.sb-page{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity;}
+.sb-page img{display:block;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none;}
+.sb-page .qc-paint{pointer-events:none}
+.sb-in-next{animation:sbInNext .55s cubic-bezier(.2,.8,.2,1) both}
+.sb-in-prev{animation:sbInPrev .55s cubic-bezier(.2,.8,.2,1) both}
+.sb-out-next{transform-origin:12% 50%;animation:sbOutNext .55s cubic-bezier(.4,.1,.3,1) forwards}
+.sb-out-prev{transform-origin:88% 50%;animation:sbOutPrev .55s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes sbOutNext{from{transform:rotateY(var(--a0,0deg));opacity:1}70%{opacity:.6}to{transform:rotateY(-110deg);opacity:0}}
+@keyframes sbOutPrev{from{transform:rotateY(var(--a0,0deg));opacity:1}70%{opacity:.6}to{transform:rotateY(110deg);opacity:0}}
+@keyframes sbInNext{from{transform:translateX(9%) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes sbInPrev{from{transform:translateX(-9%) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.sb-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,168,76,.35);
+  background:rgba(20,18,14,.55);color:#E2C07A;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.sb-arrow:disabled{opacity:.18;cursor:default}
+.sb-arrow.l{left:-30px}.sb-arrow.r{right:-30px}
+.sb-cap{text-align:center;margin-top:4px;min-height:40px;}
+.sb-cap b{display:block;font-size:17px;font-weight:800;letter-spacing:.3px;}
+.sb-cap span{font-size:12.5px;color:#C9A84C;font-weight:600;}
+.sb-dots{display:flex;justify-content:center;gap:6px;margin-top:6px;}
+.sb-dots i{width:6px;height:6px;border-radius:3px;background:#3a352a;transition:all .3s ease;}
+.sb-dots i.on{width:18px;background:linear-gradient(90deg,#C9A84C,#E2C07A);}
+.sb-hint{text-align:center;font-size:11px;color:#8d887f;letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;animation:sbHint 2.4s ease-in-out infinite;}
+@keyframes sbHint{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.qc-cart,.qc-shadow,.qc-orb,.qc-obj,.sb-float,.sb-hint{animation:none}.sb-in-next,.sb-in-prev,.sb-out-next,.sb-out-prev{animation-duration:.01s}}
 `;
+
+// Modello A: le 10 configurazioni posti, nell'ordine in cui si sfogliano.
+const A_SEAT_BOOK = ["2","2+2","4","4+2","6","6+2","8","8+2","10","10+2"];
+const seatFile = (id) => id.replace("+", "p");
+
+// Libro sfogliabile: trascinando, la pagina corrente ruota attorno al "dorso" come una pagina di un libro;
+// rilasciando oltre la soglia gira del tutto e compare la configurazione successiva.
+// È definito a livello di modulo e montato da QuickConfig (stabile), quindi può tenere stato e riferimenti propri.
+function SeatBook({ ids, value, onChange, paint, caption, priceLabel, altText, hint, t6 }) {
+  const idx = Math.max(0, ids.indexOf(value));
+  const [anim, setAnim] = useState(null);
+  const [touched, setTouched] = useState(false);
+  const pageRef = useRef(null);
+  const drag = useRef(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const go = (dir, a0) => {
+    const ni = idx + dir;
+    if (ni < 0 || ni >= ids.length) return false;
+    clearTimeout(timer.current);
+    setAnim({ from: idx, dir, a0: a0 || 0, key: Date.now() });
+    setTouched(true);
+    onChange(ids[ni]);
+    timer.current = setTimeout(() => setAnim(null), 600);
+    return true;
+  };
+  const setAngle = (deg, origin, smooth) => {
+    const el = pageRef.current; if (!el) return;
+    el.style.transition = smooth ? "transform .35s cubic-bezier(.2,.8,.2,1)" : "none";
+    el.style.transformOrigin = origin;
+    el.style.transform = deg ? "rotateY(" + deg + "deg)" : "";
+  };
+  const onDown = (e) => { drag.current = { x: e.clientX, y: e.clientY, on: false, w: e.currentTarget.offsetWidth || 300 }; };
+  const onMove = (e) => {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) d.on = true; else return; }
+    const canGo = dx < 0 ? idx < ids.length - 1 : idx > 0;
+    const k = canGo ? 75 : 14;
+    const deg = Math.max(-80, Math.min(80, dx / d.w * k));
+    d.deg = deg;
+    setAngle(deg, dx < 0 ? "12% 50%" : "88% 50%", false);
+  };
+  const onUp = (e) => {
+    const d = drag.current; drag.current = null; if (!d || !d.on) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > Math.min(60, d.w * 0.18) && go(dx < 0 ? 1 : -1, d.deg)) { setAngle(0, "50% 50%", false); return; }
+    setAngle(0, dx < 0 ? "12% 50%" : "88% 50%", true);
+  };
+  const page = (i, cls, extraStyle, ref) => {
+    const f = seatFile(ids[i]);
+    const mask = "url(/images/modello-a/carrozzeria-a-" + f + ".png)";
+    return (
+      <div key={ids[i] + (cls || "")} ref={ref} className={"sb-page " + (cls || "")} style={extraStyle}>
+        <img src={"/images/modello-a/golf-cart-a-" + f + ".webp"} alt={altText(ids[i])} decoding="async" draggable="false"/>
+        <div className="qc-paint" style={{ backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>
+      </div>
+    );
+  };
+  return (
+    <div className="sb">
+      <div className="sb-scene" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <div className="sb-float">
+          {page(idx, anim ? (anim.dir > 0 ? "sb-in-next" : "sb-in-prev") : "", { zIndex: 1 }, pageRef)}
+          {anim && page(anim.from, anim.dir > 0 ? "sb-out-next" : "sb-out-prev", { zIndex: 2, "--a0": anim.a0 + "deg" })}
+        </div>
+        <button className="sb-arrow l" onClick={() => go(-1)} disabled={idx === 0} aria-label={t6("Previous","Anterior","Precedente","Précédent","Poprzedni","Назад")}>‹</button>
+        <button className="sb-arrow r" onClick={() => go(1)} disabled={idx === ids.length - 1} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
+        <div style={{ display: "none" }} aria-hidden="true">
+          {[idx - 1, idx + 1].filter(i => i >= 0 && i < ids.length).map(i => (
+            <span key={i}><img src={"/images/modello-a/golf-cart-a-" + seatFile(ids[i]) + ".webp"} alt=""/><img src={"/images/modello-a/carrozzeria-a-" + seatFile(ids[i]) + ".png"} alt=""/></span>
+          ))}
+        </div>
+      </div>
+      <div className="sb-cap"><b>{caption}</b><span>{priceLabel}</span></div>
+      <div className="sb-dots" aria-hidden="true">{ids.map((id, i) => <i key={id} className={i === idx ? "on" : ""}/>)}</div>
+      {!touched && <div className="sb-hint">‹ {hint} ›</div>}
+    </div>
+  );
+}
 function SeatLayoutIcon({ id }) {
   // sagome dei posti viste dall'alto: file di sedili, quelle "+2" rivolte all'indietro
   const rows = { "2":[["f"]], "2+2":[["f"],["b"]], "4":[["f"],["f"]], "4+2":[["f"],["f"],["b"]], "6":[["f"],["f"],["f"]], "8":[["f"],["f"],["f"],["f"]], "10":[["f"],["f"],["f"],["f"],["f"]], "12":[["f"],["f"],["f"],["f"],["f"],["f"]] }[id] || [["f"]];
@@ -2138,7 +2245,14 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
   const mid = model.id, low = mid.toLowerCase();
   const nm = (o) => t(o.en, o.es, o.it);
   const money = (n) => "$" + n.toLocaleString("en-US");
-  const seats = SEATS_OPTIONS.filter(s => s.id !== "12" || mid === "A");
+  const isA = mid === "A";
+  const seats = SEATS_OPTIONS.filter(s => s.id !== "12");
+  const seatsWord = t6("seats","plazas","posti","places","miejsc","мест");
+  const seatPriceLabel = (id) => {
+    const extra = SEAT_PRICE_EXTRA[mid] && SEAT_PRICE_EXTRA[mid][id];
+    if (extra === undefined) return t6("On request","Bajo pedido","Su richiesta","Sur demande","Na zamówienie","По запросу");
+    return extra ? "+" + money(extra) : t6("Included","Incluido","Incluso","Inclus","W cenie","Включено");
+  };
   const defaultSeatId = mid === "A" ? "standard" : "sport";
   const seatTypes = [SEAT_TYPES.find(s => s.id === defaultSeatId), ...SEAT_TYPES.filter(s => s.id !== "standard" && s.id !== defaultSeatId)].filter(Boolean);
   const seatTypeExtra = (id) => (id === "sport" && mid !== "A") ? 0 : seatTypePrice(mid, id);
@@ -2161,6 +2275,15 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
         <div className="qc-stage">
           <div className="qc-title">{model.tag}</div>
           <h1 className="qc-name">{t(model.name.split(" / ")[0], model.name.split(" / ")[1], model.name.split(" / ")[2])}</h1>
+          {isA ? (
+            <div style={{position:"relative"}}>
+              <div className="qc-glow"/>
+              <SeatBook ids={A_SEAT_BOOK} value={cfg.seats} onChange={chooseSeats} paint={paint} t6={t6}
+                caption={(cfg.seats || "2") + " " + seatsWord} priceLabel={seatPriceLabel(cfg.seats || "2")}
+                hint={t6("Swipe to choose the seats","Desliza para elegir las plazas","Scorri per scegliere i posti","Glissez pour choisir les places","Przesuń, aby wybrać miejsca","Листайте, чтобы выбрать места")}
+                altText={(id) => t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " A " + id + " " + seatsWord}/>
+            </div>
+          ) : (
           <div className="qc-scene">
             <div className="qc-glow"/>
             <div className="qc-cart" style={{aspectRatio: QC_RATIO[mid]}}>
@@ -2172,9 +2295,10 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
             </div>
             <div className="qc-shadow"/>
           </div>
+          )}
         </div>
 
-        <section className="qc-sec">
+        {!isA && <section className="qc-sec">
           <div className="qc-h"><b>{t6("Seats","Plazas","Posti","Places","Miejsca","Места")}</b><span>{curSeat ? nm(curSeat) : ""}</span></div>
           <div className="qc-row">
             {seats.map(s => {
@@ -2189,7 +2313,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
               );
             })}
           </div>
-        </section>
+        </section>}
 
         <section className="qc-sec">
           <div className="qc-h"><b>{t6("Body colour","Color de carrocería","Colore carrozzeria","Couleur de carrosserie","Kolor nadwozia","Цвет кузова")}</b><span>{cfg.bodyColor ? nm(cfg.bodyColor) : ""}</span></div>
@@ -2476,6 +2600,9 @@ export default function App() {
   const [aUsage, setAUsage] = useState(null);
   const [aShowMoreOpts, setAShowMoreOpts] = useState(false);
   const [showRobotHint, setShowRobotHint] = useState(true);
+  // Sul telefono la home è già il percorso d'acquisto: fumetto del robot e Instagram fluttuante coprirebbero il golf cart
+  // (Instagram resta nel piè di pagina).
+  const narrowScreen = typeof window !== "undefined" && window.innerWidth < 700;
   const [lang, setLang] = useState(() => {
     try {
       const supported = ["en","es","it","fr","pl","ru"];
@@ -3068,7 +3195,7 @@ export default function App() {
     if(mdl === "A") {
       if(seatsId === "2") return "3.5kw";
       if(seatsId === "2+2" || seatsId === "4" || seatsId === "4+2") return "4kw";
-      if(seatsId === "6" || seatsId === "8" || seatsId === "10" || seatsId === "12") return "5kw";
+      if(["6","6+2","8","8+2","10","10+2","12"].includes(seatsId)) return "5kw";
       return "4kw";
     }
     // Modelli B, C, D
@@ -3080,7 +3207,7 @@ export default function App() {
     if(motorId === "4kw") return (mdl==="A" && seatsId==="2") ? 60 : 0;
     if(motorId === "5kw") {
       // Gratuito quando è già il motore di serie per quella configurazione posti.
-      const fivekwIncluded = mdl==="A" ? ["6","8","10","12"] : ["6","8","10"];
+      const fivekwIncluded = mdl==="A" ? ["6","6+2","8","8+2","10","10+2","12"] : ["6","8","10"];
       return (seatsId==="other" || fivekwIncluded.includes(seatsId)) ? 0 : 250;
     }
     if(motorId === "7.5kw") return 550;
@@ -4665,7 +4792,7 @@ export default function App() {
         </footer>
       {(page==="home" || (page==="configurator" && step!==7)) && (
         <>
-          {showRobotHint && (
+          {showRobotHint && !(page==="home" && narrowScreen) && (
             <div onClick={()=>setPage("choose-your-golf-cart")}
               style={{position:"fixed",bottom:105,left:20,zIndex:300,background:C.card,border:"1.5px solid #C9A84C",borderRadius:20,padding:"14px 23px",boxShadow:"0 4px 16px rgba(0,0,0,0.4)",cursor:"pointer",display:"flex",alignItems:"center",gap:12,maxWidth:288}}>
               <span style={{color:C.gold,fontWeight:700,fontSize:19,whiteSpace:"nowrap"}}>{t("Can I guide you?","¿Puedo guiarte?","Posso guidarti?")}</span>
@@ -4710,7 +4837,7 @@ export default function App() {
         <svg viewBox="0 0 32 32" width="28" height="28" fill="#fff"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.625.86 5.055 2.312 7.031L4 29l7.157-2.281A11.94 11.94 0 0 0 16.001 27C22.628 27 28 21.627 28 15S22.628 3 16.001 3zm0 2c5.523 0 10 4.477 10 10s-4.477 10-10 10a9.96 9.96 0 0 1-5.086-1.398l-.365-.217-3.789 1.207 1.229-3.693-.239-.38A9.96 9.96 0 0 1 6 15c0-5.523 4.478-10 10.001-10zm-3.61 5.06c-.198 0-.52.074-.792.372-.271.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.075.148.198 2.057 3.278 5.076 4.462 2.516.988 3.028.792 3.575.743.546-.05 1.762-.72 2.01-1.414.247-.694.247-1.29.173-1.414-.074-.124-.271-.198-.568-.347-.297-.148-1.762-.87-2.036-.968-.273-.099-.472-.148-.67.148-.198.297-.767.968-.94 1.166-.173.198-.347.223-.644.074-.297-.148-1.253-.462-2.387-1.472-.883-.788-1.48-1.762-1.653-2.06-.173-.297-.019-.457.13-.605.134-.133.297-.347.446-.52.148-.174.198-.298.297-.496.099-.198.05-.372-.025-.52-.074-.148-.67-1.613-.918-2.208-.242-.583-.487-.504-.67-.513-.173-.008-.371-.01-.57-.01z"/></svg>
       </a>
       )}
-      {page==="home" && (
+      {page==="home" && !narrowScreen && (
         <a href="https://www.instagram.com/taaac.solutions" target="_blank" rel="noopener noreferrer"
           style={{position:"fixed",bottom:86,right:20,zIndex:300,width:56,height:56,borderRadius:"50%",background:"radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 4px 16px rgba(0,0,0,0.4)",textDecoration:"none"}}
           title="Instagram">
