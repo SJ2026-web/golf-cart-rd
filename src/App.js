@@ -2034,6 +2034,120 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 }
 
 // ── CUSTOMER FORM COMPONENT (inline) ──
+// ── Nuovo percorso d'acquisto · Tappa 1: scelta del modello con golf cart fluttuanti ──
+// Mobile: un golf cart alla volta, si scorre col dito (scroll-snap nativo). Computer: i 4 modelli affiancati.
+// Home è definito dentro App e viene ricostruito a ogni cambio di stato: l'indice vive in App (qpIndex)
+// e la posizione dello scorrimento viene ripristinata al montaggio, senza aggiornare lo stato durante lo swipe.
+const QP_CSS = `
+.qp-hero{position:relative;overflow:hidden;text-align:center;padding:0 0 30px;
+  background:radial-gradient(120% 70% at 50% 38%,#1a1710 0%,#0c0c0c 55%,#080808 100%);}
+.qp-logo{display:block;width:min(128px,34vw);margin:0 auto 2px;mix-blend-mode:lighten;}
+.qp-h1{margin:0 auto 12px;font-size:clamp(1.35rem,5.6vw,2.6rem);font-weight:800;letter-spacing:.5px;line-height:1.1;
+  background:linear-gradient(135deg,#F5F0E8 0%,#C9A84C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.qp-claim{display:none;color:#9a958c;font-size:14px;line-height:1.5;max-width:420px;margin:0 auto 18px;padding:0 20px;}
+.qp-kicker{color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.qp-tabs{display:flex;justify-content:center;gap:8px;margin:0 auto 6px;}
+.qp-tab{width:42px;height:42px;border-radius:50%;border:1px solid #3a352a;background:transparent;color:#9a958c;
+  font-size:15px;font-weight:700;cursor:pointer;transition:all .25s ease;}
+.qp-tab.on{background:linear-gradient(135deg,#C9A84C,#E2C07A);border-color:#C9A84C;color:#000;transform:scale(1.06);}
+.qp-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:0 7vw;gap:0;scroll-padding:0 7vw;}
+.qp-track::-webkit-scrollbar{display:none}
+.qp-slide{flex:0 0 86vw;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:0 6px;}
+.qp-stage{position:relative;width:100%;height:min(52vw,250px);display:flex;align-items:flex-end;justify-content:center;}
+.qp-glow{position:absolute;left:50%;top:46%;width:78%;height:70%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(201,168,76,.22),rgba(201,168,76,0) 72%);pointer-events:none;}
+.qp-cart{position:relative;z-index:1;max-width:86%;max-height:92%;object-fit:contain;
+  animation:qpFloat 4.2s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55));will-change:transform;}
+.qp-shadow{position:absolute;bottom:2px;left:50%;width:58%;height:14px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));animation:qpShadow 4.2s ease-in-out infinite;}
+@keyframes qpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes qpShadow{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.9}50%{transform:translateX(-50%) scaleX(.82);opacity:.55}}
+.qp-tag{margin-top:10px;color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.qp-name{color:#F5F0E8;font-size:26px;font-weight:800;margin:2px 0 2px;letter-spacing:.3px;}
+.qp-desc{color:#9a958c;font-size:13.5px;line-height:1.45;max-width:300px;min-height:39px;}
+.qp-price{color:#E2C07A;font-size:15px;margin:6px 0 12px;}
+.qp-price b{font-size:22px;font-weight:800;margin-left:4px;}
+.qp-cta{width:100%;max-width:320px;border:none;border-radius:14px;padding:16px 20px;font-size:16px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#000;box-shadow:0 10px 28px rgba(201,168,76,.22);transition:transform .15s ease;}
+.qp-cta:active{transform:scale(.97)}
+.qp-hint{color:#6f6a62;font-size:12px;margin-top:12px;}
+.qp-more{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:22px;padding:0 16px;}
+.qp-link{background:none;border:none;color:#C9A84C;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9A84C66;}
+.qp-dot{color:#4a463e}
+@media (min-width:900px){
+  .qp-hero{padding:10px 0 48px}
+  .qp-logo{width:190px}
+  .qp-claim{display:block}
+  .qp-tabs,.qp-hint{display:none}
+  .qp-track{overflow:visible;scroll-snap-type:none;justify-content:center;gap:18px;padding:0 24px;max-width:1180px;margin:0 auto;}
+  .qp-slide{flex:0 1 270px;padding:18px 10px 22px;border-radius:22px;transition:transform .3s ease, background .3s ease;}
+  .qp-slide:hover{transform:translateY(-8px);background:rgba(201,168,76,.06);}
+  .qp-stage{height:210px}
+  .qp-name{font-size:24px}
+}
+@media (prefers-reduced-motion: reduce){.qp-cart,.qp-shadow{animation:none}}
+`;
+function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
+  const trackRef = useRef(null);
+  const timer = useRef(null);
+  // al montaggio riporta la fila sul modello attuale (senza animazione)
+  useEffect(() => {
+    const tr = trackRef.current; const sl = tr && tr.children[index];
+    if (tr && sl && tr.scrollWidth > tr.clientWidth) tr.scrollLeft = sl.offsetLeft - (tr.clientWidth - sl.clientWidth) / 2;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const onScroll = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const tr = trackRef.current; if (!tr) return;
+      const mid = tr.scrollLeft + tr.clientWidth / 2;
+      let best = 0, dist = Infinity;
+      Array.from(tr.children).forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.clientWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+      if (best !== index) setIndex(best);
+    }, 140);
+  };
+  const goTo = (i) => {
+    const tr = trackRef.current; const sl = tr && tr.children[i];
+    if (tr && sl) tr.scrollTo({ left: sl.offsetLeft - (tr.clientWidth - sl.clientWidth) / 2, behavior: "smooth" });
+  };
+  return (
+    <div className="qp">
+      <style>{QP_CSS}</style>
+      <div className="qp-kicker">{t6("Choose your golf cart","Elige tu golf cart","Scegli il tuo golf cart","Choisissez votre golf cart","Wybierz swój wózek golfowy","Выберите свой гольф-кар")}</div>
+      <div className="qp-tabs" role="tablist">
+        {models.map((m,i)=>(
+          <button key={m.id} role="tab" aria-selected={i===index} className={"qp-tab"+(i===index?" on":"")} onClick={()=>goTo(i)}>{m.id}</button>
+        ))}
+      </div>
+      <div className="qp-track" ref={trackRef} onScroll={onScroll}>
+        {models.map((m,i)=>(
+          <div className="qp-slide" key={m.id}>
+            <div className="qp-stage">
+              <div className="qp-glow"/>
+              <picture style={{display:"contents"}}>
+                <source srcSet={"/images/modelli-scontornati/golf-cart-modello-"+m.id.toLowerCase()+".webp"} type="image/webp"/>
+                <img className="qp-cart" src={"/images/modelli-scontornati/golf-cart-modello-"+m.id.toLowerCase()+".png"}
+                  alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico")+" "+t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])}
+                  loading={i===0?"eager":"lazy"} decoding="async" fetchPriority={i===0?"high":"auto"} style={{animationDelay:(-i*0.9)+"s"}}/>
+              </picture>
+              <div className="qp-shadow" style={{animationDelay:(-i*0.9)+"s"}}/>
+            </div>
+            <div className="qp-tag">{m.tag}</div>
+            <div className="qp-name">{t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])}</div>
+            <div className="qp-desc">{t(m.desc.en, m.desc.es, m.desc.it)}</div>
+            <div className="qp-price">{t("from","desde","da")}<b>${m.price.toLocaleString("en-US")}</b> USD</div>
+            <button className="qp-cta" onClick={()=>onChoose(m.id)}>
+              {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])} →
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="qp-hint">{t6("Swipe to see all models","Desliza para ver todos los modelos","Scorri per vedere tutti i modelli","Faites glisser pour voir tous les modèles","Przesuń, aby zobaczyć wszystkie modele","Проведите, чтобы увидеть все модели")}</div>
+    </div>
+  );
+}
+
 // Album nella scheda: foto principale (scorrimento col dito / frecce) + fila di miniature scorrevole.
 // La miniatura della foto mostrata resta evidenziata e viene portata al centro della fila.
 function ReadyAlbum({ photos, index, setIndex, onOpen, t6 }) {
@@ -2192,6 +2306,7 @@ export default function App() {
   const [showGrass, setShowGrass] = useState(false);
   const [serviceNote, setServiceNote] = useState("");
   const [prevPage, setPrevPage] = useState("home");
+  const [qpIndex, setQpIndex] = useState(0);
   const t = (en, es, it) => lang==="ru" ? ru(en) : lang==="fr" ? fr(en) : lang==="pl" ? pl(en) : lang==="es" ? es : lang==="it" ? it : en;
   // Estensione a 6 argomenti dello stesso identico pattern di t() sopra — usata solo per contenuto originale
   // (pagine SEO locali) dove servono traduzioni FR/PL/RU dedicate invece del fallback sui dizionari RU/FR/PL_DICT.
@@ -2876,69 +2991,41 @@ export default function App() {
     },
   ];
 
+  // Nuovo percorso d'acquisto (tappa 1): scelta del modello dalla Home.
+  // Stesse impostazioni iniziali della scelta del modello nel configuratore (ConfiguratorPage, step 0);
+  // per ora porta al passo successivo del configuratore attuale (colore).
+  const chooseModelQuick = (id) => {
+    upd("model",id);
+    upd("motor",defaultMotorFor(id,"2"));
+    upd("battery",defaultBatteryFor("2"));
+    upd("seats","2");
+    upd("bodyColor",{code:"RAL 9010",hex:"#FFFFFF",it:"Bianco puro",es:"Blanco puro",en:"Pure white"});
+    upd("seatType",id==="A"?"standard":"sport");
+    upd("steering",id==="A"?"standard":"sport");
+    upd("tire","offroad-12");
+    setPrevPage(page);
+    setPage("configurator");
+    setStep(1);
+    window.scrollTo({top:0});
+  };
+
   function Home() {
     return (
       <div>
-        <div style={{background:"linear-gradient(135deg,#080808 0%,#0f0f0f 60%,#0a0d0a 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",padding:"8px 20px 60px",position:"relative",overflow:"visible"}}>
-          <div style={{position:"absolute",inset:0,background:"radial-gradient(ellipse at 60% 40%,#C9A84C0a 0%,transparent 70%)",pointerEvents:"none"}}/>
-          <img src="/images/logo-taaac.jpg" alt="TAAAC Solutions" style={{width:"clamp(283px, 53vw, 636px)",maxWidth:"92%",marginTop:0,marginBottom:0,position:"relative"}}/>
-          <h1 style={{fontSize:"clamp(2rem,6vw,4.5rem)",fontWeight:900,lineHeight:1.05,marginBottom:16,background:"linear-gradient(135deg,#F5F0E8 0%,#C9A84C 100%)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",position:"relative"}}>{t("Premium Golf Cart","Premium Golf Cart","Premium Golf Cart")}</h1>
-          <div style={{marginBottom:24,textAlign:"center"}}>
-            <div style={{color:C.muted,fontSize:17,marginBottom:4}}>{t("Freedom is measured by the emotions you live along the way.","La libertad se mide por las emociones que vives en el camino.","La libertà si misura nelle emozioni che vivi lungo il percorso.")}</div>
+        <div className="qp-hero">
+          <img src="/images/logo-taaac.jpg" alt="TAAAC Solutions" className="qp-logo"/>
+          <h1 className="qp-h1">{t("Premium Golf Cart","Premium Golf Cart","Premium Golf Cart")}</h1>
+          <div className="qp-claim">{t("Freedom is measured by the emotions you live along the way.","La libertad se mide por las emociones que vives en el camino.","La libertà si misura nelle emozioni che vivi lungo il percorso.")}</div>
+
+          <QuickPick models={MODELS} index={qpIndex} setIndex={setQpIndex} onChoose={chooseModelQuick} t={t} t6={t6}/>
+
+          <div className="qp-more">
+            <button className="qp-link" onClick={()=>{upd("model",null);setPrevPage(page);setPage("configurator");setStep(-1);}}>{t("Configure your own","Configura el tuyo","Configura il tuo")}</button>
+            <span className="qp-dot">·</span>
+            <button className="qp-link" onClick={()=>setPage("readyModels")}>{t("Pre-configured models","Modelos preconfigurados","Modelli configurati")}</button>
+            <span className="qp-dot">·</span>
+            <button className="qp-link" onClick={()=>setPage("service")}>{t("Service","Asistencia","Assistenza")}</button>
           </div>
-          <div style={{color:C.goldLight,fontWeight:800,marginBottom:10}}>
-            <span style={{fontSize:17}}>{t("Starting from","Desde","A partire da")} </span>
-            <span style={{fontSize:28}}>${Math.min(...MODELS.map(m=>m.price)).toLocaleString('en-US')} USD</span>
-          </div>
-          <div style={{color:C.muted,fontSize:13.5,fontWeight:500,letterSpacing:0.2,marginBottom:24}}>
-            {t6("Configure it your way. Clear pricing from the start.","Configúralo a tu manera. Precio claro desde el principio.","Configuralo a modo tuo. Prezzo chiaro fin dall'inizio.","Configurez-le à votre façon. Un prix clair dès le départ.","Skonfiguruj go po swojemu. Jasna cena od samego początku.","Настройте его по-своему. Понятная цена с самого начала.")}
-          </div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:16,justifyContent:"center",width:"100%",maxWidth:700,marginBottom:20}}>
-            <div onClick={()=>{upd("model",null);setPrevPage(page);setPage("configurator");setStep(-1);}}
-              style={{
-                flex:"1 1 260px", minWidth:220, maxWidth:320,
-                borderRadius:20, overflow:"hidden", cursor:"pointer", background:C.card,
-                boxShadow:"0 12px 40px rgba(0,0,0,0.5)"
-              }}>
-              <img
-                src={IMGS.modC}
-                alt=""
-                fetchPriority="high"
-                style={{width:"100%",display:"block"}}
-              />
-              <div style={{padding:"14px 16px"}}>
-                <div style={{...S.goldBtn,textAlign:"center"}}>{t("Configure your own","Configura el tuyo","Configura il tuo")}</div>
-              </div>
-            </div>
-            <div onClick={()=>setPage("readyModels")}
-              style={{
-                flex:"1 1 260px", minWidth:220, maxWidth:320,
-                borderRadius:20, overflow:"hidden", cursor:"pointer", background:C.card,
-                boxShadow:"0 12px 40px rgba(0,0,0,0.5)"
-              }}>
-              <img src={IMGS.homeImg} alt="" style={{width:"100%",display:"block"}}/>
-              <div style={{padding:"14px 16px"}}>
-                <div style={{...S.goldBtn,textAlign:"center"}}>{t("Pre-configured models","Modelos preconfigurados","Modelli configurati")}</div>
-              </div>
-            </div>
-          </div>
-          <button
-            style={{
-              background:"transparent",
-              color:C.gold,
-              border:"1.5px solid #C9A84C",
-              padding:"14px 40px",
-              borderRadius:24,
-              fontSize:15,
-              fontWeight:700,
-              cursor:"pointer",
-              letterSpacing:1,
-              width:"100%",
-              maxWidth:340,
-            }}
-            onClick={()=>setPage("service")}>
-            🔧 {t("Service","Asistencia","Assistenza")}
-          </button>
         </div>
 
         <div style={{...S.sec,borderTop:"1px solid #222",paddingTop:40,paddingBottom:40,textAlign:"center"}}>
