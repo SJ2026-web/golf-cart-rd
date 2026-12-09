@@ -17,7 +17,7 @@ const ConfiguratorPage = lazy(() => import("./ConfiguratorPage"));
 const BlogPage = lazy(() => import("./BlogPage"));
 
 
-const IMGS = {"modA": "/images/foto-modello-a1.jpg", "modB": "/images/foto-modello-b1.jpg", "homeImg": "/images/foto-home-page.jpg", "modC": "/images/foto-modello-c1.jpg", "modD": "/images/foto-modello-d1.jpg", "mod2p": "/images/foto-2-posti.jpg", "mod2p2": "/images/foto-2-2-posti.jpg", "mod4p2": "/images/foto-4-2-posti.jpg", "solar": "/images/Pannello%20Fotovoltaico.jpg", "opt_rain": "/images/Copertura%20Anti-Pioggia.jpg", "opt_cover": "/images/Cover%20di%20Protezione.jpg", "opt_sun": "/images/Tende%20Parasole.jpg", "opt_mirror": "/images/Specchietti%20con%20LED.jpg", "opt_spots": "/images/Faretti%20LED%20sul%20Tetto.jpg", "opt_led": "/images/Strisicia%20LED%20Sottotetto.jpg", "opt_emerg": "/images/Kit%20Luci%20Emergenza.jpg", "opt_disp": "/images/Display%20Touch%20Screen.jpg", "opt_stereo": "/images/Stereo%20Bluetooth.jpg", "opt_table": "/images/Tavolino%20Posteriore.jpg", "opt_frtlt": "/images/Faro%20LED%20Frontale.jpg", "opt_rearlt": "/images/Luci%20Targa%20%2B%20Stop%20LED.jpg", "opt_rseat": "/images/Sedile%20con%20Cintura.jpg", "opt_rplat": "/images/Pianale%20Ribaltabile.jpg", "opt_storecov": "/images/Vano%20Bagagli.jpg", "opt_ball": "/images/Porta%20Palline%20Golf.jpg", "opt_fbask": "/images/Cestello%20Frontale.jpg", "opt_trunk": "/images/Baule%20Posteriore.jpg", "opt_wiper": "/images/Tergicristallo.jpg", "opt_steps": "/images/Pedana%20in%20Alluminio.jpg", "opt_tow": "/images/Gancio%20Traino.jpg", "opt_water": "/images/Porta%20Bottiglie.jpg", "opt_pedals": "/images/Pedane%20Posteriori.jpg", "opt_cargo": "/images/Cassone%20da%20lavoro.jpg", "opt_ropen": "/images/Pianale%20con%20Corrimano.jpg", "opt_bull": "/images/Bull%20Bar%20Frontale.jpg", "opt_speak": "/images/Speaker%20Marino%20LED.jpg", "opt_cdash": "/images/Pannello%20Carbon%20Fiber.jpg", "opt_vdisp": "/images/Display%20Touch%20Verticale.jpg", "seat_std": "/images/Sedile%20Standard.jpg", "seat_sport": "/images/Sedile%20Sport.jpg", "seat_prem": "/images/Sedile%20Premium%20Imbottito.jpg", "seat_head": "/images/Premium%20con%20Poggiatesta.jpg", "tire_g10": "/images/PneumaticiDaErba10pollici.jpeg", "tire_g12": "/images/Da%20Erba%2012%27%27.jpg", "tire_g14": "/images/Da%20Erba%2014%27%27.jpg", "tire_or12": "/images/Off-Road%2012%27%27.jpg", "tire_or14": "/images/Off-Road%2014%27%27.jpg", "steer_std": "/images/Volante%20Standard.jpg", "steer_sp": "/images/Volante%20Sportivo.jpg", "steer_cf": "/images/Volante%20Carbon%20Fiber.jpg", "wind_std": "/images/Parabrezza%20Standard.jpg", "wind_ft": "/images/Pieghevole%20Trasparente.jpg", "wind_fb": "/images/Pieghevole%20Marrone.jpg", "wind_tmp": "/images/Parabrezza%20Temprato.jpg", "seat4p": "/images/foto-4-posti.jpg", "readyW1": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-1.jpg", "readyW2": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-2.jpg", "readyW3": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-3.jpg", "readyW4": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-4.jpg", "readyW5": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-5.jpg", };
+const IMGS = {"modA": "/images/foto-modello-a1.jpg", "modB": "/images/foto-modello-b1.jpg", "homeImg": "/images/foto-home-page.jpg", "modC": "/images/foto-modello-c1.jpg", "modD": "/images/foto-modello-d1.jpg", "mod2p": "/images/foto-2-posti.jpg", "mod2p2": "/images/foto-2-2-posti.jpg", "mod4p2": "/images/foto-4-2-posti.jpg", "solar": "/images/Pannello%20Fotovoltaico.jpg", "opt_rain": "/images/Copertura%20Anti-Pioggia.jpg", "opt_cover": "/images/Cover%20di%20Protezione.jpg", "opt_sun": "/images/Tende%20Parasole.jpg", "opt_mirror": "/images/Specchietti%20con%20LED.jpg", "opt_spots": "/images/Faretti%20LED%20sul%20Tetto.jpg", "opt_led": "/images/Strisicia%20LED%20Sottotetto.jpg", "opt_emerg": "/images/Kit%20Luci%20Emergenza.jpg", "opt_disp": "/images/Display%20Touch%20Screen.jpg", "opt_stereo": "/images/Stereo%20Bluetooth.jpg", "opt_table": "/images/Tavolino%20Posteriore.jpg", "opt_frtlt": "/images/Faro%20LED%20Frontale.jpg", "opt_rearlt": "/images/Luci%20Targa%20%2B%20Stop%20LED.jpg", "opt_rseat": "/images/Sedile%20con%20Cintura.jpg", "opt_rplat": "/images/Pianale%20Ribaltabile.jpg", "opt_storecov": "/images/Vano%20Bagagli.jpg", "opt_ball": "/images/Porta%20Palline%20Golf.jpg", "opt_fbask": "/images/Cestello%20Frontale.jpg", "opt_trunk": "/images/Baule%20Posteriore.jpg", "opt_wiper": "/images/Tergicristallo.jpg", "opt_steps": "/images/Pedana%20in%20Alluminio.jpg", "opt_tow": "/images/Gancio%20Traino.jpg", "opt_water": "/images/Porta%20Bottiglie.jpg", "opt_pedals": "/images/Pedane%20Posteriori.jpg", "opt_cargo": "/images/Cassone%20da%20lavoro.jpg", "opt_ropen": "/images/Pianale%20con%20Corrimano.jpg", "opt_bull": "/images/Bull%20Bar%20Frontale.jpg", "opt_speak": "/images/Speaker%20Marino%20LED.jpg", "opt_cdash": "/images/Pannello%20Carbon%20Fiber.jpg", "opt_vdisp": "/images/Display%20Touch%20Verticale.jpg", "seat_std": "/images/Sedile%20Standard.jpg", "seat_sport": "/images/Sedile%20Sport.jpg", "seat_prem": "/images/Sedile%20Premium%20Imbottito.jpg", "seat_head": "/images/Premium%20con%20Poggiatesta.jpg", "tire_g10": "/images/PneumaticiDaErba10pollici.jpeg", "tire_g12": "/images/Da%20Erba%2012%27%27.jpg", "tire_g14": "/images/Da%20Erba%2014%27%27.jpg", "tire_or12": "/images/Off-Road%2012%27%27.jpg", "tire_or14": "/images/Off-Road%2014%27%27.jpg", "steer_std": "/images/Volante%20Standard.jpg", "steer_sp": "/images/Volante%20Sportivo.jpg", "steer_cf": "/images/Volante%20Carbon%20Fiber.jpg", "wind_std": "/images/Parabrezza%20Standard.jpg", "wind_ft": "/images/Pieghevole%20Trasparente.jpg", "wind_fb": "/images/Pieghevole%20Marrone.jpg", "wind_tmp": "/images/Parabrezza%20Temprato.jpg", "seat4p": "/images/foto-4-posti.jpg", "readyW1": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-1.jpg", "readyW2": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-2.jpg", "readyW3": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-3.jpg", "readyW4": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-4.jpg", "readyW5": "/images/golf-cart-bianco/golf-cart-c2-2-bianco-5.jpg", "readyV1": "/images/golf-cart-bianco/vista-1.jpg", "readyV2": "/images/golf-cart-bianco/vista-2.jpg", "readyV3": "/images/golf-cart-bianco/vista-3.jpg", "readyV4": "/images/golf-cart-bianco/vista-4.jpg", };
 
 const C = {
   bg:"#0a0a0a",surface:"#111111",card:"#161616",border:"#222222",
@@ -2072,6 +2072,65 @@ function ReadyAlbum({ photos, index, setIndex, onOpen, t6 }) {
   );
 }
 
+// Vista a 4 angoli: trascinando (o con i pulsanti) si passa da un lato all'altro del golf cart con una dissolvenza.
+// Indice e rotazione automatica vivono nello stato di App (readyView / readyAuto) per sopravvivere ai re-render.
+// ReadyModels è definito dentro App e viene ricostruito a ogni cambio di stato: per questo il punto di partenza
+// del trascinamento e la vista precedente (per la dissolvenza) sono tenuti fuori dal componente.
+let rotatorDragX = null;
+let rotatorPrevIndex = 0;
+function ReadyRotator({ views, index, setIndex, auto, setAuto, t6 }) {
+  const count = views.length;
+  const go = useCallback((d) => setIndex((i) => (i + d + count) % count), [count, setIndex]);
+  const reduceMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prev = rotatorPrevIndex;
+  useEffect(() => { rotatorPrevIndex = index; }, [index]);
+  useEffect(() => {
+    if (!auto || reduceMotion) return undefined;
+    const id = setInterval(() => go(1), 1800);
+    return () => clearInterval(id);
+  }, [auto, go, reduceMotion]);
+  const onDown = (e) => { rotatorDragX = e.clientX; };
+  const onUp = (e) => {
+    if (rotatorDragX === null) return;
+    const dx = e.clientX - rotatorDragX; rotatorDragX = null;
+    if (Math.abs(dx) < 30) return;
+    if (auto) setAuto(false);
+    go(dx < 0 ? 1 : -1);
+  };
+  const imgStyle = {position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",pointerEvents:"none"};
+  const btn = {background:"rgba(0,0,0,0.55)",border:"1px solid #C9A84C66",color:"#E2C07A",borderRadius:20,padding:"8px 14px",fontSize:13,fontWeight:700,cursor:"pointer"};
+  return (
+    <div style={{width:"100%",maxWidth:420,margin:"0 auto 26px"}}>
+      <style>{"@keyframes taaacRotFade{from{opacity:0}to{opacity:1}}"}</style>
+      <div style={{color:"#C9A84C",fontSize:11,fontWeight:700,letterSpacing:2,textTransform:"uppercase",textAlign:"center",marginBottom:8}}>
+        ⟲ {t6("4-angle view","Vista en 4 ángulos","Vista a 4 angoli","Vue sous 4 angles","Widok z 4 stron","Вид с 4 сторон")}
+      </div>
+      <div onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={()=>{rotatorDragX = null;}}
+        role="img" aria-label={views[index].alt}
+        style={{position:"relative",aspectRatio:"1 / 1",borderRadius:14,overflow:"hidden",border:"1px solid #222",background:"#111",cursor:"grab",touchAction:"pan-y",userSelect:"none"}}>
+        {prev !== index && <img src={views[prev].src} alt="" draggable={false} style={imgStyle}/>}
+        <img key={views[index].src} src={views[index].src} alt="" draggable={false} decoding="async"
+          style={{...imgStyle, animation: (prev !== index && !reduceMotion) ? "taaacRotFade .45s ease both" : "none"}}/>
+        {views.map((v,i)=> i!==index && i!==prev ? <link key={v.src} rel="prefetch" as="image" href={v.src}/> : null)}
+        <span style={{position:"absolute",left:10,bottom:10,background:"rgba(0,0,0,0.7)",color:"#F5F0E8",border:"1px solid #C9A84C66",borderRadius:20,padding:"4px 10px",fontSize:12,fontWeight:700,pointerEvents:"none"}}>{views[index].label}</span>
+        <span style={{position:"absolute",right:10,bottom:10,background:"rgba(0,0,0,0.7)",color:"#F5F0E8",border:"1px solid #C9A84C66",borderRadius:20,padding:"4px 10px",fontSize:12,fontWeight:700,pointerEvents:"none"}}>{index + 1} / {count}</span>
+      </div>
+      <div style={{display:"flex",gap:8,justifyContent:"center",marginTop:10,flexWrap:"wrap"}}>
+        <button style={btn} onClick={()=>{if(auto) setAuto(false);go(-1);}} aria-label={t6("Rotate counterclockwise","Girar en sentido antihorario","Ruota in senso antiorario","Tourner dans le sens antihoraire","Obróć przeciwnie do ruchu wskazówek zegara","Повернуть против часовой стрелки")}>↺</button>
+        {!reduceMotion && (
+          <button style={btn} onClick={()=>setAuto(!auto)}>
+            {auto ? "❚❚ "+t6("Stop","Detener","Ferma","Arrêter","Zatrzymaj","Стоп") : "▶ "+t6("Rotate","Girar","Ruota","Tourner","Obracaj","Вращать")}
+          </button>
+        )}
+        <button style={btn} onClick={()=>{if(auto) setAuto(false);go(1);}} aria-label={t6("Rotate clockwise","Girar en sentido horario","Ruota in senso orario","Tourner dans le sens horaire","Obróć zgodnie z ruchem wskazówek zegara","Повернуть по часовой стрелке")}>↻</button>
+      </div>
+      <div style={{color:"#888",fontSize:11,textAlign:"center",marginTop:6}}>
+        {t6("Swipe the image to turn the golf cart","Desliza la imagen para girar el golf cart","Scorri l'immagine per girare il golf cart","Faites glisser l'image pour tourner la voiturette","Przesuń obraz, aby obrócić wózek","Проведите по изображению, чтобы повернуть гольф-кар")}
+      </div>
+    </div>
+  );
+}
+
 // Galleria a schermo intero per i modelli già configurati.
 // L'indice della foto (readyPhoto) e l'apertura della galleria vivono nello stato di App per sopravvivere ai re-render.
 function ReadyGallery({ photos, index, setIndex, onClose, t6 }) {
@@ -2152,6 +2211,8 @@ export default function App() {
   const [aStep, setAStep] = useState(0);
   const [readyPhoto, setReadyPhoto] = useState(0);
   const [readyGalleryOpen, setReadyGalleryOpen] = useState(false);
+  const [readyView, setReadyView] = useState(0);
+  const [readyAuto, setReadyAuto] = useState(false);
   const [aUsage, setAUsage] = useState(null);
   const [aShowMoreOpts, setAShowMoreOpts] = useState(false);
   const [showRobotHint, setShowRobotHint] = useState(true);
@@ -3790,6 +3851,12 @@ export default function App() {
 
   function ReadyModels() {
     const readyPrice = 11999;
+    const readyViews = [
+      { src: IMGS.readyV1, label: t6("Front","Frente","Davanti","Avant","Przód","Спереди"), alt: t6("White C2+2 golf cart – front","Golf cart C2+2 blanco – frente","Golf cart C2+2 bianco – davanti","Golf cart C2+2 blanc – avant","Biały wózek golfowy C2+2 – przód","Белый гольф-кар C2+2 – спереди") },
+      { src: IMGS.readyV2, label: t6("Rear left","Trasera izquierda","Posteriore sinistro","Arrière gauche","Tył lewy","Сзади слева"), alt: t6("White C2+2 golf cart – rear left","Golf cart C2+2 blanco – trasera izquierda","Golf cart C2+2 bianco – posteriore sinistro","Golf cart C2+2 blanc – arrière gauche","Biały wózek golfowy C2+2 – tył lewy","Белый гольф-кар C2+2 – сзади слева") },
+      { src: IMGS.readyV3, label: t6("Rear","Trasera","Retro","Arrière","Tył","Сзади"), alt: t6("White C2+2 golf cart – rear","Golf cart C2+2 blanco – trasera","Golf cart C2+2 bianco – retro","Golf cart C2+2 blanc – arrière","Biały wózek golfowy C2+2 – tył","Белый гольф-кар C2+2 – сзади") },
+      { src: IMGS.readyV4, label: t6("Rear right","Trasera derecha","Posteriore destro","Arrière droit","Tył prawy","Сзади справа"), alt: t6("White C2+2 golf cart – rear right","Golf cart C2+2 blanco – trasera derecha","Golf cart C2+2 bianco – posteriore destro","Golf cart C2+2 blanc – arrière droit","Biały wózek golfowy C2+2 – tył prawy","Белый гольф-кар C2+2 – сзади справа") },
+    ];
     const readyPhotos = [
       { src: IMGS.readyW1, alt: t6("White C2+2 golf cart – front view","Golf cart C2+2 blanco – vista frontal","Golf cart C2+2 bianco – vista frontale","Golf cart C2+2 blanc – vue de face","Biały wózek golfowy C2+2 – widok z przodu","Белый гольф-кар C2+2 – вид спереди") },
       { src: IMGS.readyW2, alt: t6("White C2+2 golf cart – rear three-quarter view","Golf cart C2+2 blanco – vista trasera tres cuartos","Golf cart C2+2 bianco – vista posteriore tre quarti","Golf cart C2+2 blanc – vue arrière trois quarts","Biały wózek golfowy C2+2 – widok z tyłu pod kątem","Белый гольф-кар C2+2 – вид сзади в три четверти") },
@@ -3811,6 +3878,7 @@ export default function App() {
 
         <div style={{background:C.card,border:"1px solid #222",borderRadius:18,padding:"28px 24px",marginBottom:24}}>
           <ReadyAlbum photos={readyPhotos} index={readyPhoto} setIndex={setReadyPhoto} onOpen={()=>setReadyGalleryOpen(true)} t6={t6}/>
+          <ReadyRotator views={readyViews} index={readyView} setIndex={setReadyView} auto={readyAuto} setAuto={setReadyAuto} t6={t6}/>
 
           <h3 style={{color:C.white,fontWeight:800,fontSize:"clamp(1.2rem,3.4vw,1.6rem)",textAlign:"center",marginBottom:6}}>
             Golf Cart C2+2 <span style={{color:"#2ECC71",fontWeight:900,fontSize:"1.35em",letterSpacing:1.5,marginLeft:4,textShadow:"0 0 14px rgba(46,204,113,0.35)",verticalAlign:"middle"}}>{t6("NEW","NUEVO","NUOVO","NOUVEAU","NOWY","НОВЫЙ")}</span>
