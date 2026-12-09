@@ -2034,6 +2034,211 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 }
 
 // ── CUSTOMER FORM COMPONENT (inline) ──
+// ── Nuovo percorso d'acquisto · Tappa 2: "Rendilo tuo" (posti, colore, sedili) ──
+// Showroom: il golf cart scelto fluttua in alto (resta visibile mentre si scorre) e cambia colore dal vivo
+// grazie a una maschera della carrozzeria (multiply). Le opzioni sono oggetti fluttuanti, non pulsanti piatti.
+// Prezzi e regole sono quelli del configuratore: stessi dati (SEAT_PRICE_EXTRA, seatTypePrice, totalPrice).
+const QC_RATIO = { A: "900 / 972", B: "900 / 933", C: "900 / 833", D: "900 / 949" };
+const QC_CSS = `
+.qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:120px;}
+.qc-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;}
+.qc-back{background:none;border:none;color:#C9A84C;font-size:14px;font-weight:600;cursor:pointer;padding:8px 4px;}
+.qc-step{color:#8d887f;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;}
+.qc-stage{position:sticky;top:0;z-index:5;padding:4px 0 10px;
+  background:#0b0b0b;}
+.qc-stage::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(180deg,#0b0b0b,rgba(11,11,11,0));pointer-events:none;}
+.qc-title{text-align:center;font-size:12px;letter-spacing:3px;color:#C9A84C;text-transform:uppercase;margin:0 0 2px;font-weight:700;}
+.qc-name{text-align:center;font-size:24px;font-weight:800;margin:0;}
+.qc-scene{position:relative;height:min(46vw,230px);display:flex;align-items:flex-end;justify-content:center;margin-top:4px;}
+.qc-glow{position:absolute;left:50%;top:48%;width:70%;height:76%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(201,168,76,.20),rgba(201,168,76,0) 72%);}
+.qc-cart{position:relative;z-index:1;height:94%;animation:qcFloat 4.2s ease-in-out infinite;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55));}
+.qc-cart img{display:block;width:100%;height:100%;}
+.qc-paint{position:absolute;inset:0;mix-blend-mode:multiply;transition:background-color .5s ease;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
+.qc-shadow{position:absolute;bottom:0;left:50%;width:52%;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,0));animation:qcShadow 4.2s ease-in-out infinite;}
+@keyframes qcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes qcShadow{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.9}50%{transform:translateX(-50%) scaleX(.84);opacity:.55}}
+@keyframes qcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.qc-sec{margin:18px 0 0;}
+.qc-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px;margin-bottom:6px;}
+.qc-h b{font-size:15px;font-weight:700;letter-spacing:.3px;}
+.qc-h span{color:#C9A84C;font-size:13px;font-weight:600;}
+.qc-row{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 18px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.qc-row::-webkit-scrollbar{display:none}
+.qc-pod{flex:0 0 auto;scroll-snap-align:center;background:none;border:none;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+.qc-pod .qc-lbl{font-size:12.5px;font-weight:600;color:#cfc9bd;max-width:132px;line-height:1.3;text-align:center;}
+.qc-pod .qc-pr{font-size:11.5px;color:#8d887f;}
+.qc-pod.on{transform:translateY(-6px);}
+.qc-pod.on .qc-lbl{color:#E2C07A}
+/* sfere di colore: vernice lucida */
+.qc-orb{width:46px;height:46px;border-radius:50%;position:relative;animation:qcBob 3.6s ease-in-out infinite;
+  box-shadow:0 10px 16px rgba(0,0,0,.6), inset 0 -7px 12px rgba(0,0,0,.38), inset 0 3px 6px rgba(255,255,255,.18);}
+.qc-orb:before{content:"";position:absolute;left:18%;top:12%;width:42%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0));}
+.qc-pod.on .qc-orb{outline:2px solid #C9A84C;outline-offset:5px;box-shadow:0 0 24px rgba(201,168,76,.45),0 10px 16px rgba(0,0,0,.6), inset 0 -7px 12px rgba(0,0,0,.38);}
+.qc-orb.sm{width:36px;height:36px}
+/* posti: sagome viste dall'alto */
+.qc-seat{width:78px;height:96px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));border:1px solid rgba(201,168,76,.18);
+  box-shadow:0 12px 22px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:border-color .3s, box-shadow .3s;}
+.qc-pod.on .qc-seat{border-color:#C9A84C;box-shadow:0 0 22px rgba(201,168,76,.32),0 12px 22px rgba(0,0,0,.45);}
+/* sedili: oggetti che emergono dal buio */
+.qc-obj{width:132px;height:104px;border-radius:20px;overflow:hidden;position:relative;animation:qcBob 4s ease-in-out infinite;
+  -webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);}
+.qc-obj img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.95) contrast(1.05);}
+.qc-pod.on .qc-obj{-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);}
+.qc-ring{position:absolute;inset:6px;border-radius:50%;border:1px solid transparent;pointer-events:none;}
+.qc-pod.on .qc-objwrap{filter:drop-shadow(0 0 14px rgba(201,168,76,.35));}
+.qc-note{color:#8d887f;font-size:12px;padding:0 18px;line-height:1.5;}
+.qc-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:350;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:20px;
+  background:rgba(20,18,14,.72);border:1px solid rgba(201,168,76,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.6);}
+.qc-tot{flex:1;min-width:0}
+.qc-tot small{display:block;color:#8d887f;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;}
+.qc-tot b{font-size:22px;color:#E2C07A;font-variant-numeric:tabular-nums;}
+.qc-next{border:none;border-radius:14px;padding:14px 20px;font-size:15px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#000;white-space:nowrap;}
+@media (min-width:900px){
+  .qc-inner{max-width:760px;margin:0 auto}
+  .qc-scene{height:300px}
+  .qc-bar{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw);}
+  .qc-row{flex-wrap:wrap;justify-content:center;overflow:visible}
+}
+@media (prefers-reduced-motion: reduce){.qc-cart,.qc-shadow,.qc-orb,.qc-obj{animation:none}}
+`;
+function SeatLayoutIcon({ id }) {
+  // sagome dei posti viste dall'alto: file di sedili, quelle "+2" rivolte all'indietro
+  const rows = { "2":[["f"]], "2+2":[["f"],["b"]], "4":[["f"],["f"]], "4+2":[["f"],["f"],["b"]], "6":[["f"],["f"],["f"]], "8":[["f"],["f"],["f"],["f"]], "10":[["f"],["f"],["f"],["f"],["f"]], "12":[["f"],["f"],["f"],["f"],["f"],["f"]] }[id] || [["f"]];
+  const n = rows.length, h = 12, gap = 4, total = n*h + (n-1)*gap, y0 = (70 - total)/2;
+  return (
+    <svg viewBox="0 0 50 70" width="44" height="62" aria-hidden="true">
+      <rect x="5" y="2" width="40" height="66" rx="12" fill="none" stroke="#C9A84C" strokeOpacity=".35"/>
+      {rows.map((r,i)=>{ const y = y0 + i*(h+gap); const back = r[0]==="b";
+        return (<g key={i}>
+          <rect x="11" y={y} width="12.5" height={h} rx="3" fill={back?"none":"#C9A84C"} stroke="#C9A84C" strokeWidth="1.2"/>
+          <rect x="26.5" y={y} width="12.5" height={h} rx="3" fill={back?"none":"#C9A84C"} stroke="#C9A84C" strokeWidth="1.2"/>
+        </g>);})}
+    </svg>
+  );
+}
+function useAnimatedNumber(value) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = performance.now(), a = from.current, b = value, dur = 450;
+    if (a === b) return undefined;
+    let raf;
+    const step = (now) => { const k = Math.min(1, (now - start) / dur); const e = 1 - Math.pow(1 - k, 3); setShown(Math.round(a + (b - a) * e)); if (k < 1) raf = requestAnimationFrame(step); else from.current = b; };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); from.current = b; };
+  }, [value]);
+  return shown;
+}
+function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, RAL_COLORS, SEAT_TYPES, SEAT_COLORS, seatTypePrice, defaultMotorFor, defaultBatteryFor, IMGS }) {
+  const shownTotal = useAnimatedNumber(total);
+  const model = MODELS.find(m => m.id === cfg.model) || MODELS[0];
+  const mid = model.id, low = mid.toLowerCase();
+  const nm = (o) => t(o.en, o.es, o.it);
+  const money = (n) => "$" + n.toLocaleString("en-US");
+  const seats = SEATS_OPTIONS.filter(s => s.id !== "12" || mid === "A");
+  const defaultSeatId = mid === "A" ? "standard" : "sport";
+  const seatTypes = [SEAT_TYPES.find(s => s.id === defaultSeatId), ...SEAT_TYPES.filter(s => s.id !== "standard" && s.id !== defaultSeatId)].filter(Boolean);
+  const seatTypeExtra = (id) => (id === "sport" && mid !== "A") ? 0 : seatTypePrice(mid, id);
+  const chooseSeats = (id) => {
+    upd("seats", id); upd("motor", defaultMotorFor(mid, id)); upd("battery", defaultBatteryFor(id));
+    if (id !== "2+2" && id !== "4+2") setCfg(p => ({ ...p, optionals: p.optionals.filter(x => x !== "rear-platform") }));
+  };
+  const paint = cfg.bodyColor && cfg.bodyColor.hex ? cfg.bodyColor.hex : "#FFFFFF";
+  const maskUrl = "url(/images/modelli-scontornati/carrozzeria-modello-" + low + ".png)";
+  const curSeat = SEATS_OPTIONS.find(s => s.id === cfg.seats);
+  const curType = SEAT_TYPES.find(s => s.id === cfg.seatType);
+  return (
+    <div className="qc">
+      <style>{QC_CSS}</style>
+      <div className="qc-inner">
+        <div className="qc-top">
+          <button className="qc-back" onClick={onBack}>← {t6("Models","Modelos","Modelli","Modèles","Modele","Модели")}</button>
+          <div className="qc-step">2 / 4 · {t6("Make it yours","Hazlo tuyo","Rendilo tuo","Faites-le vôtre","Uczyń go swoim","Сделайте его своим")}</div>
+        </div>
+        <div className="qc-stage">
+          <div className="qc-title">{model.tag}</div>
+          <h1 className="qc-name">{t(model.name.split(" / ")[0], model.name.split(" / ")[1], model.name.split(" / ")[2])}</h1>
+          <div className="qc-scene">
+            <div className="qc-glow"/>
+            <div className="qc-cart" style={{aspectRatio: QC_RATIO[mid]}}>
+              <picture>
+                <source srcSet={"/images/modelli-scontornati/golf-cart-modello-"+low+".webp"} type="image/webp"/>
+                <img src={"/images/modelli-scontornati/golf-cart-modello-"+low+".png"} alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico")+" "+mid+" – "+nm(cfg.bodyColor||RAL_COLORS[0])} decoding="async"/>
+              </picture>
+              <div className="qc-paint" style={{backgroundColor: paint, WebkitMaskImage: maskUrl, maskImage: maskUrl}}/>
+            </div>
+            <div className="qc-shadow"/>
+          </div>
+        </div>
+
+        <section className="qc-sec">
+          <div className="qc-h"><b>{t6("Seats","Plazas","Posti","Places","Miejsca","Места")}</b><span>{curSeat ? nm(curSeat) : ""}</span></div>
+          <div className="qc-row">
+            {seats.map(s => {
+              const extra = (SEAT_PRICE_EXTRA[mid] && SEAT_PRICE_EXTRA[mid][s.id]);
+              const onReq = extra === undefined;
+              return (
+                <button key={s.id} className={"qc-pod"+(cfg.seats===s.id?" on":"")} onClick={()=>chooseSeats(s.id)} aria-pressed={cfg.seats===s.id}>
+                  <div className="qc-seat"><SeatLayoutIcon id={s.id}/></div>
+                  <div className="qc-lbl">{s.id}</div>
+                  <div className="qc-pr">{onReq ? t6("On request","Bajo pedido","Su richiesta","Sur demande","Na zamówienie","По запросу") : (extra ? "+"+money(extra) : t6("Included","Incluido","Incluso","Inclus","W cenie","Включено"))}</div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="qc-sec">
+          <div className="qc-h"><b>{t6("Body colour","Color de carrocería","Colore carrozzeria","Couleur de carrosserie","Kolor nadwozia","Цвет кузова")}</b><span>{cfg.bodyColor ? nm(cfg.bodyColor) : ""}</span></div>
+          <div className="qc-row">
+            {RAL_COLORS.map((c,i) => (
+              <button key={c.code} className={"qc-pod"+(cfg.bodyColor&&cfg.bodyColor.code===c.code?" on":"")} onClick={()=>upd("bodyColor",c)} aria-label={nm(c)+" · "+c.code} aria-pressed={!!(cfg.bodyColor&&cfg.bodyColor.code===c.code)}>
+                <div className="qc-orb" style={{background:c.hex, animationDelay:(-(i%7)*0.5)+"s"}}/>
+              </button>
+            ))}
+          </div>
+          <div className="qc-note">{cfg.bodyColor ? cfg.bodyColor.code : ""} · {t6("Indicative preview: the final shade follows the RAL code.","Vista previa indicativa: el tono final sigue el código RAL.","Anteprima indicativa: la tinta finale segue il codice RAL.","Aperçu indicatif : la teinte finale suit le code RAL.","Podgląd poglądowy: ostateczny odcień zgodny z kodem RAL.","Примерный вид: итоговый оттенок соответствует коду RAL.")}</div>
+        </section>
+
+        <section className="qc-sec">
+          <div className="qc-h"><b>{t6("Seats style","Estilo de asientos","Stile sedili","Style des sièges","Styl siedzeń","Стиль сидений")}</b><span>{curType ? nm(curType) : ""}</span></div>
+          <div className="qc-row">
+            {seatTypes.map((s,i) => {
+              const ex = seatTypeExtra(s.id);
+              return (
+                <button key={s.id} className={"qc-pod"+(cfg.seatType===s.id?" on":"")} onClick={()=>upd("seatType",s.id)} aria-pressed={cfg.seatType===s.id}>
+                  <div className="qc-objwrap"><div className="qc-obj" style={{animationDelay:(-i*0.8)+"s"}}><img src={IMGS[s.imgKey]} alt="" loading="lazy" decoding="async"/></div></div>
+                  <div className="qc-lbl">{nm(s)}</div>
+                  <div className="qc-pr">{ex ? "+"+money(ex) : t6("Included","Incluido","Incluso","Inclus","W cenie","Включено")}</div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="qc-sec">
+          <div className="qc-h"><b>{t6("Seat colour","Color de asientos","Colore sedili","Couleur des sièges","Kolor siedzeń","Цвет сидений")}</b><span>{cfg.seatColor ? nm(cfg.seatColor) : ""}</span></div>
+          <div className="qc-row">
+            {SEAT_COLORS.map((c,i) => (
+              <button key={c.id} className={"qc-pod"+(cfg.seatColor&&cfg.seatColor.id===c.id?" on":"")} onClick={()=>upd("seatColor",c)} aria-label={nm(c)} aria-pressed={!!(cfg.seatColor&&cfg.seatColor.id===c.id)}>
+                <div className="qc-orb sm" style={{background:c.hex, animationDelay:(-(i%6)*0.6)+"s"}}/>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="qc-bar">
+        <div className="qc-tot"><small>{t6("Total","Total","Totale","Total","Razem","Итого")}</small><b>{money(shownTotal)}</b> <span style={{color:"#8d887f",fontSize:12}}>USD</span></div>
+        <button className="qc-next" onClick={onNext}>{t6("Next","Siguiente","Avanti","Suivant","Dalej","Далее")} →</button>
+      </div>
+    </div>
+  );
+}
+
 // ── Nuovo percorso d'acquisto · Tappa 1: scelta del modello con golf cart fluttuanti ──
 // Mobile: un golf cart alla volta, si scorre col dito (scroll-snap nativo). Computer: i 4 modelli affiancati.
 // Home è definito dentro App e viene ricostruito a ogni cambio di stato: l'indice vive in App (qpIndex)
@@ -2232,16 +2437,18 @@ function ReadyGallery({ photos, index, setIndex, onClose, t6 }) {
 }
 
 export default function App() {
-  const VALID_PAGES = ["home","about","configurator","service","maintenance","contact","faq","privacy","model-a","model-b","model-c","model-d","choose-your-golf-cart","golf-carts-dominican-republic","golf-carts-bayahibe","guias","como-elegir-carrito-de-golf-republica-dominicana","bateria-litio-vs-plomo-carrito-de-golf","48v-vs-72v-carrito-de-golf","carrito-de-golf-2-4-o-6-plazas","que-revisar-antes-de-comprar-carrito-de-golf","mantenimiento-carrito-de-golf-cerca-del-mar","chooseMode","readyModels","blog"];
+  const VALID_PAGES = ["home","about","configurator","service","maintenance","contact","faq","privacy","model-a","model-b","model-c","model-d","choose-your-golf-cart","golf-carts-dominican-republic","golf-carts-bayahibe","guias","como-elegir-carrito-de-golf-republica-dominicana","bateria-litio-vs-plomo-carrito-de-golf","48v-vs-72v-carrito-de-golf","carrito-de-golf-2-4-o-6-plazas","que-revisar-antes-de-comprar-carrito-de-golf","mantenimiento-carrito-de-golf-cerca-del-mar","chooseMode","readyModels","blog","quickConfig"];
   const pathToPage = (pathname) => {
     const clean = pathname.replace(/^\/+|\/+$/g, "");
     if (!clean) return "home";
     if (clean === "modelli-configurati") return "readyModels";
+    if (clean === "configura") return "quickConfig";
     return VALID_PAGES.includes(clean) ? clean : "home";
   };
   const pageToPath = (p) => {
     if (p === "home") return "/";
     if (p === "readyModels") return "/modelli-configurati";
+    if (p === "quickConfig") return "/configura";
     return "/" + p;
   };
 
@@ -2600,6 +2807,24 @@ export default function App() {
           "Des guides pratiques pour vous aider à choisir, configurer et mieux comprendre les voiturettes de golf électriques en République Dominicaine.",
           "Praktyczne poradniki, które pomogą Ci wybrać, skonfigurować i lepiej poznać elektryczne wózki golfowe na Dominikanie.",
           "Практические гайды, которые помогут выбрать, настроить и лучше понять электрические гольф-кары в Доминиканской Республике."
+        ),
+      },
+      "quickConfig": {
+        title: t6(
+          "Configure your electric golf cart | TAAAC Solutions",
+          "Configura tu carrito de golf eléctrico | TAAAC Solutions",
+          "Configura il tuo golf cart elettrico | TAAAC Solutions",
+          "Configurez votre voiturette de golf électrique | TAAAC Solutions",
+          "Skonfiguruj swój elektryczny wózek golfowy | TAAAC Solutions",
+          "Настройте свой электрический гольф-кар | TAAAC Solutions"
+        ),
+        description: t6(
+          "Choose seats, colour and seats style of your electric golf cart in a few taps, with the price always in view.",
+          "Elige plazas, color y estilo de asientos de tu carrito de golf eléctrico en pocos toques, con el precio siempre a la vista.",
+          "Scegli posti, colore e stile dei sedili del tuo golf cart elettrico in pochi tocchi, con il prezzo sempre in vista.",
+          "Choisissez places, couleur et style des sièges de votre voiturette électrique en quelques gestes, prix toujours visible.",
+          "Wybierz miejsca, kolor i styl siedzeń swojego elektrycznego wózka golfowego w kilku dotknięciach, z ceną zawsze na widoku.",
+          "Выберите места, цвет и стиль сидений электрического гольф-кара в несколько касаний, цена всегда на виду."
         ),
       },
       "blog": {
@@ -2993,7 +3218,7 @@ export default function App() {
 
   // Nuovo percorso d'acquisto (tappa 1): scelta del modello dalla Home.
   // Stesse impostazioni iniziali della scelta del modello nel configuratore (ConfiguratorPage, step 0);
-  // per ora porta al passo successivo del configuratore attuale (colore).
+  // porta alla schermata "Rendilo tuo" (tappa 2).
   const chooseModelQuick = (id) => {
     upd("model",id);
     upd("motor",defaultMotorFor(id,"2"));
@@ -3004,8 +3229,7 @@ export default function App() {
     upd("steering",id==="A"?"standard":"sport");
     upd("tire","offroad-12");
     setPrevPage(page);
-    setPage("configurator");
-    setStep(1);
+    setPage("quickConfig");
     window.scrollTo({top:0});
   };
 
@@ -4298,6 +4522,13 @@ export default function App() {
         </Suspense>
       )}
       {page==="guias"&&<GuidesPage/>}
+      {page==="quickConfig"&&(
+        <QuickConfig cfg={cfg} setCfg={setCfg} upd={upd} t={t} t6={t6} total={totalPrice()}
+          onBack={()=>{setPage("home");window.scrollTo({top:0});}}
+          onNext={()=>{setPrevPage("quickConfig");setPage("configurator");setStep(4);window.scrollTo({top:0});}}
+          MODELS={MODELS} SEATS_OPTIONS={SEATS_OPTIONS} SEAT_PRICE_EXTRA={SEAT_PRICE_EXTRA} RAL_COLORS={RAL_COLORS} SEAT_TYPES={SEAT_TYPES} SEAT_COLORS={SEAT_COLORS}
+          seatTypePrice={seatTypePrice} defaultMotorFor={defaultMotorFor} defaultBatteryFor={defaultBatteryFor} IMGS={IMGS}/>
+      )}
       {page==="blog"&&(
         <Suspense fallback={
           <div style={{minHeight:"40vh",display:"flex",alignItems:"center",justifyContent:"center",color:"#888"}}>
@@ -4468,7 +4699,7 @@ export default function App() {
           </div>
         </>
       )}
-      {!(page==="configurator" && step===7) && (
+      {!(page==="configurator" && step===7) && page!=="quickConfig" && (
       <a href={"https://wa.me/18494100261?text="+encodeURIComponent(
           (page==="configurator" && cfg.model)
             ? t6("Hi, I have a question about the Model "+cfg.model+" golf cart.","Hola, tengo una pregunta sobre el golf cart Modelo "+cfg.model+".","Ciao, ho una domanda sui golf cart modello "+cfg.model+".","Bonjour, j'ai une question sur la voiturette de golf Modèle "+cfg.model+".","Cześć, mam pytanie dotyczące wózka golfowego Model "+cfg.model+".","Здравствуйте, у меня вопрос о гольф-каре Модель "+cfg.model+".")
