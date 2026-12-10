@@ -2273,8 +2273,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
           <div className="qc-step">2 / 4 · {t6("Make it yours","Hazlo tuyo","Rendilo tuo","Faites-le vôtre","Uczyń go swoim","Сделайте его своим")}</div>
         </div>
         <div className="qc-stage">
-          <div className="qc-title">{model.tag}</div>
-          <h1 className="qc-name">{t(model.name.split(" / ")[0], model.name.split(" / ")[1], model.name.split(" / ")[2])}</h1>
+          <h1 className="qc-name">{model.tag}</h1>
           {isA ? (
             <div style={{position:"relative"}}>
               <div className="qc-glow"/>
@@ -2289,7 +2288,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
             <div className="qc-cart" style={{aspectRatio: QC_RATIO[mid]}}>
               <picture>
                 <source srcSet={"/images/modelli-scontornati/golf-cart-modello-"+low+".webp"} type="image/webp"/>
-                <img src={"/images/modelli-scontornati/golf-cart-modello-"+low+".png"} alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico")+" "+mid+" – "+nm(cfg.bodyColor||RAL_COLORS[0])} decoding="async"/>
+                <img src={"/images/modelli-scontornati/golf-cart-modello-"+low+".png"} alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico")+" "+model.tag+" – "+nm(cfg.bodyColor||RAL_COLORS[0])} decoding="async"/>
               </picture>
               <div className="qc-paint" style={{backgroundColor: paint, WebkitMaskImage: maskUrl, maskImage: maskUrl}}/>
             </div>
@@ -2370,8 +2369,8 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
 const QP_CSS = `
 .qp-hero{position:relative;overflow:hidden;text-align:center;padding:0 0 30px;
   background:radial-gradient(120% 70% at 50% 38%,#1a1710 0%,#0c0c0c 55%,#080808 100%);}
-.qp-logo{display:block;width:min(128px,34vw);margin:0 auto 2px;mix-blend-mode:lighten;}
-.qp-h1{margin:0 auto 12px;font-size:clamp(1.35rem,5.6vw,2.6rem);font-weight:800;letter-spacing:.5px;line-height:1.1;
+.qp-logo{display:block;width:min(200px,54vw);margin:4px auto 10px;mix-blend-mode:lighten;}
+.qp-h1{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;font-size:clamp(1.35rem,5.6vw,2.6rem);font-weight:800;letter-spacing:.5px;line-height:1.1;
   background:linear-gradient(135deg,#F5F0E8 0%,#C9A84C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 .qp-claim{display:none;color:#9a958c;font-size:14px;line-height:1.5;max-width:420px;margin:0 auto 18px;padding:0 20px;}
 .qp-kicker{color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
@@ -2404,9 +2403,13 @@ const QP_CSS = `
 .qp-more{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:22px;padding:0 16px;}
 .qp-link{background:none;border:none;color:#C9A84C;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9A84C66;}
 .qp-dot{color:#4a463e}
+.qp-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 0;}
+.qp-dots button{width:7px;height:7px;padding:0;border:none;border-radius:4px;background:#3a352a;cursor:pointer;transition:all .3s ease;}
+.qp-dots button.on{width:20px;background:linear-gradient(90deg,#C9A84C,#E2C07A);}
 @media (min-width:900px){
   .qp-hero{padding:10px 0 48px}
-  .qp-logo{width:190px}
+  .qp-logo{width:280px}
+  .qp-dots{display:none}
   .qp-claim{display:block}
   .qp-tabs,.qp-hint{display:none}
   .qp-track{overflow:visible;scroll-snap-type:none;justify-content:center;gap:18px;padding:0 24px;max-width:1180px;margin:0 auto;}
@@ -2444,11 +2447,6 @@ function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
     <div className="qp">
       <style>{QP_CSS}</style>
       <div className="qp-kicker">{t6("Choose your golf cart","Elige tu golf cart","Scegli il tuo golf cart","Choisissez votre golf cart","Wybierz swój wózek golfowy","Выберите свой гольф-кар")}</div>
-      <div className="qp-tabs" role="tablist">
-        {models.map((m,i)=>(
-          <button key={m.id} role="tab" aria-selected={i===index} className={"qp-tab"+(i===index?" on":"")} onClick={()=>goTo(i)}>{m.id}</button>
-        ))}
-      </div>
       <div className="qp-track" ref={trackRef} onScroll={onScroll}>
         {models.map((m,i)=>(
           <div className="qp-slide" key={m.id}>
@@ -2457,21 +2455,21 @@ function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
               <picture style={{display:"contents"}}>
                 <source srcSet={"/images/modelli-scontornati/golf-cart-modello-"+m.id.toLowerCase()+".webp"} type="image/webp"/>
                 <img className="qp-cart" src={"/images/modelli-scontornati/golf-cart-modello-"+m.id.toLowerCase()+".png"}
-                  alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico")+" "+t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])}
+                  alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico")+" "+m.tag}
                   loading={i===0?"eager":"lazy"} decoding="async" fetchPriority={i===0?"high":"auto"} style={{animationDelay:(-i*0.9)+"s"}}/>
               </picture>
               <div className="qp-shadow" style={{animationDelay:(-i*0.9)+"s"}}/>
             </div>
-            <div className="qp-tag">{m.tag}</div>
-            <div className="qp-name">{t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])}</div>
+            <div className="qp-name">{m.tag}</div>
             <div className="qp-desc">{t(m.desc.en, m.desc.es, m.desc.it)}</div>
             <div className="qp-price">{t("from","desde","da")}<b>${m.price.toLocaleString("en-US")}</b> USD</div>
             <button className="qp-cta" onClick={()=>onChoose(m.id)}>
-              {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])} →
+              {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {m.tag} →
             </button>
           </div>
         ))}
       </div>
+      <div className="qp-dots">{models.map((m,i)=>(<button key={m.id} className={i===index?"on":""} onClick={()=>goTo(i)} aria-label={m.tag}/>))}</div>
       <div className="qp-hint">{t6("Swipe to see all models","Desliza para ver todos los modelos","Scorri per vedere tutti i modelli","Faites glisser pour voir tous les modèles","Przesuń, aby zobaczyć wszystkie modele","Проведите, чтобы увидеть все модели")}</div>
     </div>
   );
