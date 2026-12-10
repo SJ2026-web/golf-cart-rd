@@ -2074,6 +2074,11 @@ const QC_CSS = `
 .qc-grid7 .qc-orb{width:min(38px,calc((100vw - 64px) / 7));height:min(38px,calc((100vw - 64px) / 7));}
 .qc-grid7 .qc-pod.on{transform:translateY(-4px);}
 .qc-grid7 .qc-pod.on .qc-orb{outline-offset:3px;}
+.qc-grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 6px;padding:14px 14px 10px;justify-items:center;max-width:420px;margin:0 auto;}
+.qc-grid6 .qc-pod{gap:0}
+.qc-grid6 .qc-orb{width:min(36px,calc((100vw - 64px) / 6));height:min(36px,calc((100vw - 64px) / 6));}
+.qc-grid6 .qc-pod.on{transform:translateY(-4px);}
+.qc-grid6 .qc-pod.on .qc-orb{outline-offset:3px;}
 /* posti: sagome viste dall'alto */
 .qc-seat{width:78px;height:96px;border-radius:18px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));border:1px solid rgba(201,168,76,.18);
@@ -2340,7 +2345,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
 
         <section className="qc-sec">
           <div className="qc-h"><b>{t6("Seat colour","Color de asientos","Colore sedili","Couleur des sièges","Kolor siedzeń","Цвет сидений")}</b><span>{cfg.seatColor ? nm(cfg.seatColor) : ""}</span></div>
-          <div className="qc-row">
+          <div className="qc-grid6">
             {SEAT_COLORS.map((c,i) => (
               <button key={c.id} className={"qc-pod"+(cfg.seatColor&&cfg.seatColor.id===c.id?" on":"")} onClick={()=>upd("seatColor",c)} aria-label={nm(c)} aria-pressed={!!(cfg.seatColor&&cfg.seatColor.id===c.id)}>
                 <div className="qc-orb sm" style={{background:c.hex, animationDelay:(-(i%6)*0.6)+"s"}}/>
