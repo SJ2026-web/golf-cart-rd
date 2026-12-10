@@ -2088,6 +2088,10 @@ const QC_CSS = `
 .qc-obj{width:132px;height:104px;position:relative;animation:qcBob 4s ease-in-out infinite;}
 .qc-obj img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6));}
 .qc-ring{position:absolute;inset:6px;border-radius:50%;border:1px solid transparent;pointer-events:none;}
+/* colore sedile: tinge solo schienale e seduta del Sedile Standard (maschera ricavata dalla foto) */
+.qc-seatpaint{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;transition:background-color .5s ease;
+  -webkit-mask-image:url(/images/sedili/imbottitura-standard.png);mask-image:url(/images/sedili/imbottitura-standard.png);
+  -webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
 .qc-pod.on .qc-objwrap{border-radius:20px;box-shadow:0 0 0 2px #2ECC71,0 0 14px rgba(46,204,113,.35);}
 .qc-objwrap{padding:4px;border-radius:20px;}
 .qc-more{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;color:#C9A84C;font-size:12.5px;font-weight:700;padding:6px 4px;}
@@ -2339,7 +2343,11 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
               const ex = seatTypeExtra(s.id);
               return (
                 <button key={s.id} className={"qc-pod"+(cfg.seatType===s.id?" on":"")} onClick={()=>upd("seatType",s.id)} aria-pressed={cfg.seatType===s.id}>
-                  <div className="qc-objwrap"><div className="qc-obj" style={{animationDelay:(-i*0.8)+"s"}}><img src={IMGS[s.imgKey]} alt="" loading="lazy" decoding="async"/></div></div>
+                  <div className="qc-objwrap"><div className="qc-obj" style={{animationDelay:(-i*0.8)+"s"}}><img src={IMGS[s.imgKey]} alt="" loading="lazy" decoding="async"/>
+                    {s.id==="standard" && cfg.seatColor && (
+                      <div className="qc-seatpaint" style={{backgroundColor:cfg.seatColor.hex}}/>
+                    )}
+                  </div></div>
                   <div className="qc-lbl">{nm(s)}</div>
                   <div className="qc-pr">{ex ? "+"+money(ex) : t6("Included","Incluido","Incluso","Inclus","W cenie","Включено")}</div>
                 </button>
