@@ -1710,36 +1710,27 @@ const TIRE_PRICE_EXTRA = {
 
 const RAL_COLORS = [
   {code:"RAL 9010",hex:"#FFFFFF",it:"Bianco puro",es:"Blanco puro",en:"Pure white"},
-  {code:"RAL 9001",hex:"#FDF4E3",it:"Bianco crema",es:"Blanco crema",en:"Cream white"},
-  {code:"RAL 9002",hex:"#E7EBDA",it:"Bianco grigiastro",es:"Blanco grisáceo",en:"Grey white"},
-  {code:"RAL 9003",hex:"#F4F4F4",it:"Bianco",es:"Blanco",en:"White"},
-  {code:"RAL 9016",hex:"#F6F6F6",it:"Bianco",es:"Blanco",en:"White"},
-  {code:"RAL 7035",hex:"#D7D7D7",it:"Grigio chiaro",es:"Gris claro",en:"Light grey"},
+  {code:"RAL 9001",hex:"#FDF4E3",it:"Bianco crema",es:"Blanco crema",en:"Cream"},
+  {code:"RAL 7035",hex:"#D7D7D7",it:"Grigio luce",es:"Gris luminoso",en:"Light grey"},
   {code:"RAL 7001",hex:"#8A9597",it:"Grigio argento",es:"Gris plata",en:"Silver grey"},
   {code:"RAL 7016",hex:"#293133",it:"Grigio antracite",es:"Gris antracita",en:"Anthracite grey"},
-  {code:"RAL 7021",hex:"#23282B",it:"Grigio nero",es:"Gris negro",en:"Black grey"},
-  {code:"RAL 9004",hex:"#282828",it:"Nero",es:"Negro",en:"Black"},
   {code:"RAL 9005",hex:"#0A0A0A",it:"Nero intenso",es:"Negro intenso",en:"Jet black"},
-  {code:"RAL 9011",hex:"#1C1C1C",it:"Nero grafite",es:"Negro grafito",en:"Graphite black"},
-  {code:"RAL 3000",hex:"#AF2B1E",it:"Rosso fiamma",es:"Rojo llama",en:"Flame red"},
-  {code:"RAL 3002",hex:"#A52019",it:"Rosso carminio",es:"Rojo carmín",en:"Carmine red"},
-  {code:"RAL 3020",hex:"#CC0500",it:"Rosso",es:"Rojo",en:"Red"},
-  {code:"RAL 2000",hex:"#ED760E",it:"Arancio",es:"Naranja",en:"Orange"},
-  {code:"RAL 2009",hex:"#F54021",it:"Arancio",es:"Naranja",en:"Orange"},
-  {code:"RAL 1003",hex:"#F9A800",it:"Giallo",es:"Amarillo",en:"Yellow"},
-  {code:"RAL 1018",hex:"#F3DA0B",it:"Giallo zinco",es:"Amarillo zinc",en:"Zinc yellow"},
+  {code:"RAL 3020",hex:"#CC0500",it:"Rosso traffico",es:"Rojo tráfico",en:"Traffic red"},
+  {code:"RAL 3000",hex:"#AF2B1E",it:"Rosso fuoco",es:"Rojo vivo",en:"Flame red"},
+  {code:"RAL 2009",hex:"#F54021",it:"Arancio traffico",es:"Naranja tráfico",en:"Traffic orange"},
+  {code:"RAL 2000",hex:"#ED760E",it:"Arancio giallastro",es:"Naranja amarillento",en:"Yellow orange"},
+  {code:"RAL 1003",hex:"#F9A800",it:"Giallo segnale",es:"Amarillo señales",en:"Signal yellow"},
+  {code:"RAL 1018",hex:"#F3DA0B",it:"Giallo zinco",es:"Amarillo de zinc",en:"Zinc yellow"},
   {code:"RAL 6001",hex:"#28713E",it:"Verde smeraldo",es:"Verde esmeralda",en:"Emerald green"},
-  {code:"RAL 6010",hex:"#35682D",it:"Verde erba",es:"Verde hierba",en:"Grass green"},
-  {code:"RAL 6018",hex:"#57A639",it:"Giallo-verde",es:"Amarillo-verde",en:"Yellow-green"},
-  {code:"RAL 6024",hex:"#008754",it:"Verde",es:"Verde",en:"Green"},
-  {code:"RAL 5002",hex:"#20214F",it:"Blu ultramarino",es:"Azul ultramarino",en:"Ultramarine blue"},
-  {code:"RAL 5005",hex:"#1F3438",it:"Blu",es:"Azul",en:"Blue"},
-  {code:"RAL 5015",hex:"#2271B3",it:"Blu cielo",es:"Azul cielo",en:"Sky blue"},
-  {code:"RAL 5017",hex:"#065F8D",it:"Blu",es:"Azul",en:"Blue"},
+  {code:"RAL 6018",hex:"#57A639",it:"Verde giallastro",es:"Verde amarillento",en:"Yellow green"},
+  {code:"RAL 6024",hex:"#008754",it:"Verde traffico",es:"Verde tráfico",en:"Traffic green"},
+  {code:"RAL 5002",hex:"#20214F",it:"Blu oltremare",es:"Azul ultramar",en:"Ultramarine blue"},
+  {code:"RAL 5017",hex:"#065F8D",it:"Blu traffico",es:"Azul tráfico",en:"Traffic blue"},
+  {code:"RAL 5015",hex:"#2271B3",it:"Blu cielo",es:"Azul celeste",en:"Sky blue"},
   {code:"RAL 5024",hex:"#6A93B0",it:"Blu pastello",es:"Azul pastel",en:"Pastel blue"},
-  {code:"RAL 4006",hex:"#A03472",it:"Viola",es:"Violeta",en:"Purple"},
-  {code:"RAL 8001",hex:"#955F20",it:"Marrone ocra",es:"Marrón ocre",en:"Ochre brown"},
-  {code:"RAL 8017",hex:"#45322E",it:"Marrone cioccolato",es:"Marrón chocolate",en:"Chocolate brown"},
+  {code:"RAL 4006",hex:"#A03472",it:"Porpora traffico",es:"Púrpura tráfico",en:"Traffic purple"},
+  {code:"RAL 8001",hex:"#955F20",it:"Marrone ocra",es:"Pardo ocre",en:"Ochre brown"},
+  {code:"RAL 8017",hex:"#45322E",it:"Marrone cioccolato",es:"Marrón chocolate",en:"Chocolate brown"}
 ];
 
 const SEAT_COLORS = [
@@ -2077,6 +2068,12 @@ const QC_CSS = `
 .qc-orb:before{content:"";position:absolute;left:18%;top:12%;width:42%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0));}
 .qc-pod.on .qc-orb{outline:2px solid #C9A84C;outline-offset:5px;box-shadow:0 0 24px rgba(201,168,76,.45),0 10px 16px rgba(0,0,0,.6), inset 0 -7px 12px rgba(0,0,0,.38);}
 .qc-orb.sm{width:36px;height:36px}
+/* colori: righe da 7, tutti visibili senza scorrere */
+.qc-grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:14px 6px;padding:14px 14px 10px;justify-items:center;max-width:460px;margin:0 auto;}
+.qc-grid7 .qc-pod{gap:0}
+.qc-grid7 .qc-orb{width:min(38px,calc((100vw - 64px) / 7));height:min(38px,calc((100vw - 64px) / 7));}
+.qc-grid7 .qc-pod.on{transform:translateY(-4px);}
+.qc-grid7 .qc-pod.on .qc-orb{outline-offset:3px;}
 /* posti: sagome viste dall'alto */
 .qc-seat{width:78px;height:96px;border-radius:18px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));border:1px solid rgba(201,168,76,.18);
@@ -2316,15 +2313,15 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
         </section>}
 
         <section className="qc-sec">
-          <div className="qc-h"><b>{t6("Body colour","Color de carrocería","Colore carrozzeria","Couleur de carrosserie","Kolor nadwozia","Цвет кузова")}</b><span>{cfg.bodyColor ? nm(cfg.bodyColor) : ""}</span></div>
-          <div className="qc-row">
+          <div className="qc-h"><b>{t6("Body colour","Color de carrocería","Colore carrozzeria","Couleur de carrosserie","Kolor nadwozia","Цвет кузова")}</b><span>{cfg.bodyColor ? nm(cfg.bodyColor)+" · "+cfg.bodyColor.code.replace("RAL ","RAL\u00a0") : ""}</span></div>
+          <div className="qc-grid7">
             {RAL_COLORS.map((c,i) => (
               <button key={c.code} className={"qc-pod"+(cfg.bodyColor&&cfg.bodyColor.code===c.code?" on":"")} onClick={()=>upd("bodyColor",c)} aria-label={nm(c)+" · "+c.code} aria-pressed={!!(cfg.bodyColor&&cfg.bodyColor.code===c.code)}>
                 <div className="qc-orb" style={{background:c.hex, animationDelay:(-(i%7)*0.5)+"s"}}/>
               </button>
             ))}
           </div>
-          <div className="qc-note">{cfg.bodyColor ? cfg.bodyColor.code : ""} · {t6("Indicative preview: the final shade follows the RAL code.","Vista previa indicativa: el tono final sigue el código RAL.","Anteprima indicativa: la tinta finale segue il codice RAL.","Aperçu indicatif : la teinte finale suit le code RAL.","Podgląd poglądowy: ostateczny odcień zgodny z kodem RAL.","Примерный вид: итоговый оттенок соответствует коду RAL.")}</div>
+          <div className="qc-note">{t6("Indicative preview: the final shade follows the RAL code.","Vista previa indicativa: el tono final sigue el código RAL.","Anteprima indicativa: la tinta finale segue il codice RAL.","Aperçu indicatif : la teinte finale suit le code RAL.","Podgląd poglądowy: ostateczny odcień zgodny z kodem RAL.","Примерный вид: итоговый оттенок соответствует коду RAL.")}</div>
         </section>
 
         <section className="qc-sec">
