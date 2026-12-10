@@ -2066,7 +2066,7 @@ const QC_CSS = `
 .qc-orb{width:46px;height:46px;border-radius:50%;position:relative;animation:qcBob 3.6s ease-in-out infinite;
   box-shadow:0 10px 16px rgba(0,0,0,.6), inset 0 -7px 12px rgba(0,0,0,.38), inset 0 3px 6px rgba(255,255,255,.18);}
 .qc-orb:before{content:"";position:absolute;left:18%;top:12%;width:42%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0));}
-.qc-pod.on .qc-orb{outline:2px solid #C9A84C;outline-offset:5px;box-shadow:0 0 24px rgba(201,168,76,.45),0 10px 16px rgba(0,0,0,.6), inset 0 -7px 12px rgba(0,0,0,.38);}
+.qc-pod.on .qc-orb{outline:2px solid #2ECC71;outline-offset:5px;box-shadow:0 0 16px rgba(46,204,113,.45),0 10px 16px rgba(0,0,0,.6), inset 0 -7px 12px rgba(0,0,0,.38);}
 .qc-orb.sm{width:36px;height:36px}
 /* colori: righe da 7, tutti visibili senza scorrere */
 .qc-grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:14px 6px;padding:14px 14px 10px;justify-items:center;max-width:460px;margin:0 auto;}
@@ -2088,7 +2088,10 @@ const QC_CSS = `
 .qc-obj{width:132px;height:104px;position:relative;animation:qcBob 4s ease-in-out infinite;}
 .qc-obj img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6));}
 .qc-ring{position:absolute;inset:6px;border-radius:50%;border:1px solid transparent;pointer-events:none;}
-.qc-pod.on .qc-objwrap{filter:drop-shadow(0 0 14px rgba(201,168,76,.35));}
+.qc-pod.on .qc-objwrap{border-radius:20px;box-shadow:0 0 0 2px #2ECC71,0 0 14px rgba(46,204,113,.35);}
+.qc-objwrap{padding:4px;border-radius:20px;}
+.qc-more{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;color:#C9A84C;font-size:12.5px;font-weight:700;padding:6px 4px;}
+.qc-more-ic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,168,76,.45);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;background:rgba(201,168,76,.06);}
 .qc-note{color:#8d887f;font-size:12px;padding:0 18px;line-height:1.5;}
 .qc-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:350;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:20px;
   background:rgba(20,18,14,.72);border:1px solid rgba(201,168,76,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.6);}
@@ -2264,6 +2267,9 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
   const maskUrl = "url(/images/modelli-scontornati/carrozzeria-modello-" + low + ".png)";
   const curSeat = SEATS_OPTIONS.find(s => s.id === cfg.seats);
   const curType = SEAT_TYPES.find(s => s.id === cfg.seatType);
+  const [moreSeats, setMoreSeats] = useState(false);
+  // di default si vede solo il sedile di serie (più quello scelto, se diverso); gli altri si aprono con "Altri sedili"
+  const seatTypesShown = moreSeats ? seatTypes : seatTypes.filter((s,i) => i === 0 || s.id === cfg.seatType);
   return (
     <div className="qc">
       <style>{QC_CSS}</style>
@@ -2329,7 +2335,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
         <section className="qc-sec">
           <div className="qc-h"><b>{t6("Seats style","Estilo de asientos","Stile sedili","Style des sièges","Styl siedzeń","Стиль сидений")}</b><span>{curType ? nm(curType) : ""}</span></div>
           <div className="qc-row">
-            {seatTypes.map((s,i) => {
+            {seatTypesShown.map((s,i) => {
               const ex = seatTypeExtra(s.id);
               return (
                 <button key={s.id} className={"qc-pod"+(cfg.seatType===s.id?" on":"")} onClick={()=>upd("seatType",s.id)} aria-pressed={cfg.seatType===s.id}>
@@ -2339,6 +2345,12 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
                 </button>
               );
             })}
+            {seatTypes.length > 1 && (
+              <button className="qc-more" onClick={() => setMoreSeats(v => !v)} aria-expanded={moreSeats}>
+                <span className="qc-more-ic">{moreSeats ? "−" : "+"}</span>
+                <span>{moreSeats ? t6("Fewer seats","Menos asientos","Meno sedili","Moins de sièges","Mniej siedzeń","Меньше сидений") : t6("Other seats","Otros asientos","Altri sedili","Autres sièges","Inne siedzenia","Другие сиденья")}</span>
+              </button>
+            )}
           </div>
         </section>
 
