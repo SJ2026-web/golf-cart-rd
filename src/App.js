@@ -2146,7 +2146,7 @@ const seatFile = (id) => id.replace("+", "p");
 // Libro sfogliabile: trascinando, la pagina corrente ruota attorno al "dorso" come una pagina di un libro;
 // rilasciando oltre la soglia gira del tutto e compare la configurazione successiva.
 // È definito a livello di modulo e montato da QuickConfig (stabile), quindi può tenere stato e riferimenti propri.
-function SeatBook({ ids, value, onChange, paint, caption, priceLabel, altText, hint, t6 }) {
+function SeatBook({ ids, value, onChange, paint, seatPaint, caption, priceLabel, altText, hint, t6 }) {
   const idx = Math.max(0, ids.indexOf(value));
   const [anim, setAnim] = useState(null);
   const [touched, setTouched] = useState(false);
@@ -2194,6 +2194,7 @@ function SeatBook({ ids, value, onChange, paint, caption, priceLabel, altText, h
       <div key={ids[i] + (cls || "")} ref={ref} className={"sb-page " + (cls || "")} style={extraStyle}>
         <img src={"/images/modello-a/golf-cart-a-" + f + ".webp"} alt={altText(ids[i])} decoding="async" draggable="false"/>
         <div className="qc-paint" style={{ backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>
+        {seatPaint && <div className="qc-paint" style={{ backgroundColor: seatPaint, WebkitMaskImage: "url(/images/modello-a/sedili-a-" + f + ".png)", maskImage: "url(/images/modello-a/sedili-a-" + f + ".png)" }}/>}
       </div>
     );
   };
@@ -2208,7 +2209,7 @@ function SeatBook({ ids, value, onChange, paint, caption, priceLabel, altText, h
         <button className="sb-arrow r" onClick={() => go(1)} disabled={idx === ids.length - 1} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
         <div style={{ display: "none" }} aria-hidden="true">
           {[idx - 1, idx + 1].filter(i => i >= 0 && i < ids.length).map(i => (
-            <span key={i}><img src={"/images/modello-a/golf-cart-a-" + seatFile(ids[i]) + ".webp"} alt=""/><img src={"/images/modello-a/carrozzeria-a-" + seatFile(ids[i]) + ".png"} alt=""/></span>
+            <span key={i}><img src={"/images/modello-a/golf-cart-a-" + seatFile(ids[i]) + ".webp"} alt=""/><img src={"/images/modello-a/carrozzeria-a-" + seatFile(ids[i]) + ".png"} alt=""/><img src={"/images/modello-a/sedili-a-" + seatFile(ids[i]) + ".png"} alt=""/></span>
           ))}
         </div>
       </div>
@@ -2293,7 +2294,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
           {isA ? (
             <div style={{position:"relative"}}>
               <div className="qc-glow"/>
-              <SeatBook ids={A_SEAT_BOOK} value={cfg.seats} onChange={chooseSeats} paint={paint} t6={t6}
+              <SeatBook ids={A_SEAT_BOOK} value={cfg.seats} onChange={chooseSeats} paint={paint} seatPaint={cfg.seatColor ? cfg.seatColor.hex : null} t6={t6}
                 caption={(cfg.seats || "2") + " " + seatsWord} priceLabel={seatPriceLabel(cfg.seats || "2")}
                 hint={t6("Swipe to choose the seats","Desliza para elegir las plazas","Scorri per scegliere i posti","Glissez pour choisir les places","Przesuń, aby wybrać miejsca","Листайте, чтобы выбрать места")}
                 altText={(id) => t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " A " + id + " " + seatsWord}/>
