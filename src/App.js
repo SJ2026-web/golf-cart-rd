@@ -2090,8 +2090,8 @@ const QC_CSS = `
 .qc-ring{position:absolute;inset:6px;border-radius:50%;border:1px solid transparent;pointer-events:none;}
 /* colore sedile: tinge solo schienale e seduta del Sedile Standard (maschera ricavata dalla foto) */
 .qc-seatpaint{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;transition:background-color .5s ease;
-  -webkit-mask-image:url(/images/sedili/imbottitura-standard.png);mask-image:url(/images/sedili/imbottitura-standard.png);
   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
+.qc-seatneutral{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
 .qc-pod.on .qc-objwrap{border-radius:20px;box-shadow:0 0 0 2px #2ECC71,0 0 14px rgba(46,204,113,.35);}
 .qc-objwrap{padding:4px;border-radius:20px;}
 .qc-more{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;color:#C9A84C;font-size:12.5px;font-weight:700;padding:6px 4px;}
@@ -2246,6 +2246,12 @@ function useAnimatedNumber(value) {
   }, [value]);
   return shown;
 }
+// sedili che si possono ricolorare: maschera di schienale/seduta/poggiatesta; per quelli marroni una versione neutra su cui tingere
+const SEAT_PAINT = {
+  standard: { mask:"/images/sedili/imbottitura-standard.png" },
+  premium: { mask:"/images/sedili/imbottitura-premium.png", neutral:"/images/sedili/neutro-premium.webp" },
+  "premium-headrest": { mask:"/images/sedili/imbottitura-premium-poggiatesta.png", neutral:"/images/sedili/neutro-premium-poggiatesta.webp" },
+};
 function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, RAL_COLORS, SEAT_TYPES, SEAT_COLORS, seatTypePrice, defaultMotorFor, defaultBatteryFor, IMGS }) {
   const shownTotal = useAnimatedNumber(total);
   const model = MODELS.find(m => m.id === cfg.model) || MODELS[0];
@@ -2344,8 +2350,11 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
               return (
                 <button key={s.id} className={"qc-pod"+(cfg.seatType===s.id?" on":"")} onClick={()=>upd("seatType",s.id)} aria-pressed={cfg.seatType===s.id}>
                   <div className="qc-objwrap"><div className="qc-obj" style={{animationDelay:(-i*0.8)+"s"}}><img src={IMGS[s.imgKey]} alt="" loading="lazy" decoding="async"/>
-                    {s.id==="standard" && cfg.seatColor && (
-                      <div className="qc-seatpaint" style={{backgroundColor:cfg.seatColor.hex}}/>
+                    {cfg.seatType===s.id && cfg.seatColor && SEAT_PAINT[s.id] && (
+                      <>
+                        {SEAT_PAINT[s.id].neutral && <img className="qc-seatneutral" src={SEAT_PAINT[s.id].neutral} alt="" decoding="async"/>}
+                        <div className="qc-seatpaint" style={{backgroundColor:cfg.seatColor.hex, WebkitMaskImage:"url("+SEAT_PAINT[s.id].mask+")", maskImage:"url("+SEAT_PAINT[s.id].mask+")"}}/>
+                      </>
                     )}
                   </div></div>
                   <div className="qc-lbl">{nm(s)}</div>
