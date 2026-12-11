@@ -2029,7 +2029,7 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 // Showroom: il golf cart scelto fluttua in alto (resta visibile mentre si scorre) e cambia colore dal vivo
 // grazie a una maschera della carrozzeria (multiply). Le opzioni sono oggetti fluttuanti, non pulsanti piatti.
 // Prezzi e regole sono quelli del configuratore: stessi dati (SEAT_PRICE_EXTRA, seatTypePrice, totalPrice).
-const QC_RATIO = { A: "900 / 972", B: "900 / 933", C: "900 / 833", D: "900 / 949" };
+const QC_RATIO = { A: "900 / 878", B: "900 / 874", C: "900 / 833", D: "900 / 949" };
 const QC_CSS = `
 .qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:120px;}
 .qc-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;}
@@ -2141,12 +2141,17 @@ const QC_CSS = `
 
 // Modello A: le 10 configurazioni posti, nell'ordine in cui si sfogliano.
 const A_SEAT_BOOK = ["2","2+2","4","4+2","6","6+2","8","8+2","10","10+2"];
+// Modelli con il libro dei posti: foto per configurazione; paintable = ci sono già le maschere colore (carrozzeria/sedili)
+const SEAT_BOOKS = {
+  A: { ids: A_SEAT_BOOK, dir: "modello-a", pfx: "a", paintable: true },
+  B: { ids: ["2","2+2","4","4+2","6","6+2"], dir: "modello-b", pfx: "b", paintable: false },
+};
 const seatFile = (id) => id.replace("+", "p");
 
 // Libro sfogliabile: trascinando, la pagina corrente ruota attorno al "dorso" come una pagina di un libro;
 // rilasciando oltre la soglia gira del tutto e compare la configurazione successiva.
 // È definito a livello di modulo e montato da QuickConfig (stabile), quindi può tenere stato e riferimenti propri.
-function SeatBook({ ids, value, onChange, paint, seatPaint, caption, priceLabel, altText, hint, t6 }) {
+function SeatBook({ ids, dir = "modello-a", pfx = "a", paintable = true, value, onChange, paint, seatPaint, caption, priceLabel, altText, hint, t6 }) {
   const idx = Math.max(0, ids.indexOf(value));
   const [anim, setAnim] = useState(null);
   const [touched, setTouched] = useState(false);
@@ -2189,12 +2194,13 @@ function SeatBook({ ids, value, onChange, paint, seatPaint, caption, priceLabel,
   };
   const page = (i, cls, extraStyle, ref) => {
     const f = seatFile(ids[i]);
-    const mask = "url(/images/modello-a/carrozzeria-a-" + f + ".png)";
+    const base = "/images/" + dir + "/";
+    const mask = "url(" + base + "carrozzeria-" + pfx + "-" + f + ".png)";
     return (
       <div key={ids[i] + (cls || "")} ref={ref} className={"sb-page " + (cls || "")} style={extraStyle}>
-        <img src={"/images/modello-a/golf-cart-a-" + f + ".webp"} alt={altText(ids[i])} decoding="async" draggable="false"/>
-        <div className="qc-paint" style={{ backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>
-        {seatPaint && <div className="qc-paint" style={{ backgroundColor: seatPaint, WebkitMaskImage: "url(/images/modello-a/sedili-a-" + f + ".png)", maskImage: "url(/images/modello-a/sedili-a-" + f + ".png)" }}/>}
+        <img src={base + "golf-cart-" + pfx + "-" + f + ".webp"} alt={altText(ids[i])} decoding="async" draggable="false"/>
+        {paintable && <div className="qc-paint" style={{ backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>}
+        {paintable && seatPaint && <div className="qc-paint" style={{ backgroundColor: seatPaint, WebkitMaskImage: "url(" + base + "sedili-" + pfx + "-" + f + ".png)", maskImage: "url(" + base + "sedili-" + pfx + "-" + f + ".png)" }}/>}
       </div>
     );
   };
@@ -2209,7 +2215,7 @@ function SeatBook({ ids, value, onChange, paint, seatPaint, caption, priceLabel,
         <button className="sb-arrow r" onClick={() => go(1)} disabled={idx === ids.length - 1} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
         <div style={{ display: "none" }} aria-hidden="true">
           {[idx - 1, idx + 1].filter(i => i >= 0 && i < ids.length).map(i => (
-            <span key={i}><img src={"/images/modello-a/golf-cart-a-" + seatFile(ids[i]) + ".webp"} alt=""/><img src={"/images/modello-a/carrozzeria-a-" + seatFile(ids[i]) + ".png"} alt=""/><img src={"/images/modello-a/sedili-a-" + seatFile(ids[i]) + ".png"} alt=""/></span>
+            <span key={i}><img src={"/images/" + dir + "/golf-cart-" + pfx + "-" + seatFile(ids[i]) + ".webp"} alt=""/>{paintable && <><img src={"/images/" + dir + "/carrozzeria-" + pfx + "-" + seatFile(ids[i]) + ".png"} alt=""/><img src={"/images/" + dir + "/sedili-" + pfx + "-" + seatFile(ids[i]) + ".png"} alt=""/></>}</span>
           ))}
         </div>
       </div>
@@ -2259,7 +2265,8 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
   const mid = model.id, low = mid.toLowerCase();
   const nm = (o) => t(o.en, o.es, o.it);
   const money = (n) => "$" + n.toLocaleString("en-US");
-  const isA = mid === "A";
+  const book = SEAT_BOOKS[mid];
+  const isA = !!book;
   const seats = SEATS_OPTIONS.filter(s => s.id !== "12");
   const seatsWord = t6("seats","plazas","posti","places","miejsc","мест");
   const seatPriceLabel = (id) => {
@@ -2294,10 +2301,10 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
           {isA ? (
             <div style={{position:"relative"}}>
               <div className="qc-glow"/>
-              <SeatBook ids={A_SEAT_BOOK} value={cfg.seats} onChange={chooseSeats} paint={paint} seatPaint={cfg.seatColor ? cfg.seatColor.hex : null} t6={t6}
+              <SeatBook ids={book.ids} dir={book.dir} pfx={book.pfx} paintable={book.paintable} value={cfg.seats} onChange={chooseSeats} paint={paint} seatPaint={cfg.seatColor ? cfg.seatColor.hex : null} t6={t6}
                 caption={(cfg.seats || "2") + " " + seatsWord} priceLabel={seatPriceLabel(cfg.seats || "2")}
                 hint={t6("Swipe to choose the seats","Desliza para elegir las plazas","Scorri per scegliere i posti","Glissez pour choisir les places","Przesuń, aby wybrać miejsca","Листайте, чтобы выбрать места")}
-                altText={(id) => t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " A " + id + " " + seatsWord}/>
+                altText={(id) => t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " " + model.tag + " " + id + " " + seatsWord}/>
             </div>
           ) : (
           <div className="qc-scene">
@@ -3227,7 +3234,7 @@ export default function App() {
       return "4kw";
     }
     // Modelli B, C, D
-    if(seatsId === "6" || seatsId === "8" || seatsId === "10") return "5kw";
+    if(["6","6+2","8","10"].includes(seatsId)) return "5kw";
     return "4kw";
   };
   const motorPrice = (mdl, seatsId, motorId) => {
@@ -3235,7 +3242,7 @@ export default function App() {
     if(motorId === "4kw") return (mdl==="A" && seatsId==="2") ? 60 : 0;
     if(motorId === "5kw") {
       // Gratuito quando è già il motore di serie per quella configurazione posti.
-      const fivekwIncluded = mdl==="A" ? ["6","6+2","8","8+2","10","10+2","12"] : ["6","8","10"];
+      const fivekwIncluded = mdl==="A" ? ["6","6+2","8","8+2","10","10+2","12"] : ["6","6+2","8","10"];
       return (seatsId==="other" || fivekwIncluded.includes(seatsId)) ? 0 : 250;
     }
     if(motorId === "7.5kw") return 550;
