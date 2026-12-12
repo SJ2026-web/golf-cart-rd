@@ -2029,7 +2029,7 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 // Showroom: il golf cart scelto fluttua in alto (resta visibile mentre si scorre) e cambia colore dal vivo
 // grazie a una maschera della carrozzeria (multiply). Le opzioni sono oggetti fluttuanti, non pulsanti piatti.
 // Prezzi e regole sono quelli del configuratore: stessi dati (SEAT_PRICE_EXTRA, seatTypePrice, totalPrice).
-const QC_RATIO = { A: "900 / 878", B: "900 / 874", C: "900 / 935", D: "900 / 949" };
+const QC_RATIO = { A: "900 / 878", B: "900 / 874", C: "900 / 935", D: "900 / 860" };
 const QC_CSS = `
 .qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:120px;}
 .qc-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;}
@@ -2146,6 +2146,7 @@ const SEAT_BOOKS = {
   A: { ids: A_SEAT_BOOK, dir: "modello-a", pfx: "a", paintable: true, seatPaintable: true },
   B: { ids: ["2","2+2","4","4+2","6","6+2"], dir: "modello-b", pfx: "b", paintable: true, seatPaintable: false },
   C: { ids: ["2","2+2","4","4+2","6","6+2"], dir: "modello-c", pfx: "c", paintable: false, seatPaintable: false },
+  D: { ids: ["2","2+2","4","4+2"], dir: "modello-d", pfx: "d", paintable: false, seatPaintable: false },
 };
 const seatFile = (id) => id.replace("+", "p");
 
