@@ -2442,7 +2442,7 @@ const QP_CSS = `
 .qp-more{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:22px;padding:0 16px;}
 .qp-link{background:none;border:none;color:#C9A84C;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9A84C66;}
 .qp-dot{color:#4a463e}
-.qp-chip{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.55);color:#E2C07A;font-size:13px;font-weight:700;letter-spacing:.3px;border-radius:999px;padding:9px 18px;cursor:pointer;transition:background .2s ease;}
+.qp-chip{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.55);color:#E2C07A;font-size:15px;font-weight:700;letter-spacing:.3px;border-radius:999px;padding:12px 26px;cursor:pointer;transition:background .2s ease;}
 .qp-chip:active,.qp-chip:hover{background:rgba(201,168,76,.18)}
 .qp-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 0;}
 .qp-dots button{width:7px;height:7px;padding:0;border:none;border-radius:4px;background:#3a352a;cursor:pointer;transition:all .3s ease;}
@@ -2514,7 +2514,7 @@ let QG_HINTED = false;
 // colori di prova sulla scheda (stessi codici RAL del configuratore)
 const QG_COLORS = ["RAL 9010","RAL 7016","RAL 3020","RAL 5015","RAL 6018"];
 const QG_SEATS = { A: "2–10+2", B: "2–6+2", C: "2–10+2", D: "2–4+2" };
-const QG_BADGE = { A: "top", D: "new" };
+const QG_BADGE = { C: "top", D: "new" };
 function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   const N = models.length;
   const [cur, setCur] = useState(() => (QG_LAST !== null ? QG_LAST : index) % N);
@@ -3573,7 +3573,7 @@ export default function App() {
           <QuickPick models={MODELS} index={qpIndex} setIndex={setQpIndex} onChoose={chooseModelQuick} t={t} t6={t6}/>
 
           <div className="qp-more">
-            <button className="qp-chip" onClick={()=>setPage("readyModels")}>{t6("Choose ready for delivery","Elige entrega inmediata","Scegli pronta consegna","Choisir livraison immédiate","Wybierz dostępne od ręki","Выбрать из наличия")}</button>
+            <button className="qp-chip" onClick={()=>setPage("readyModels")}>{t6("Choose a ready-for-delivery model","Elige un modelo de entrega inmediata","Scegli un modello pronta consegna","Choisir un modèle en livraison immédiate","Wybierz model dostępny od ręki","Выбрать модель из наличия")}</button>
           </div>
         </div>
 
