@@ -2491,7 +2491,6 @@ const QP_CSS = `
 .qg-arr{position:absolute;top:150px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:rgba(20,18,14,.85);
   color:#C9A84C;font-size:24px;line-height:1;z-index:200;cursor:pointer;padding:0;}
 .qg-arr.l{left:0}.qg-arr.r{right:0}
-.qg-desc{color:#9a958c;font-size:13.5px;line-height:1.45;max-width:320px;min-height:39px;margin:12px auto 0;}
 .qg .qp-cta{margin-top:12px}
 .qp > .qp-track,.qp > .qp-dots,.qp > .qp-hint{display:none!important}
 @media (min-width:900px){
@@ -2615,11 +2614,9 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
         <button className="qg-arr r" onClick={() => go(1)} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
       </div>
       <div className="qp-dots" style={{display:"flex"}}>{models.map((md, i) => (<button key={md.id} className={i === cur ? "on" : ""} onClick={() => go(Math.round(wrap(i - Math.round(pos.current))))} aria-label={md.tag}/>))}</div>
-      <div className="qg-desc">{t(m.desc.en, m.desc.es, m.desc.it)}</div>
       <button className="qp-cta" onClick={() => choose(cur)}>
         {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {m.tag} →
       </button>
-      <div className="qp-hint" style={{display:"block"}}>‹ {t6("Swipe to choose the model","Desliza para elegir el modelo","Scorri per scegliere il modello","Faites glisser pour choisir le modèle","Przesuń, aby wybrać model","Проведите, чтобы выбрать модель")} ›</div>
     </div>
   );
 }
