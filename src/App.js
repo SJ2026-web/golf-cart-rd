@@ -3759,7 +3759,7 @@ export default function App() {
                   </div>
                   <div style={{fontSize:16}}>
                     <span style={{color:"#e05555",textDecoration:"line-through",marginRight:10}}>$297</span>
-                    <span style={{color:"#5fbf6e",fontWeight:800}}>$247.50</span>
+                    <span style={{color:"#5fbf6e",fontWeight:800}}>$250</span>
                   </div>
                 </div>
 
@@ -3793,7 +3793,7 @@ export default function App() {
                   </div>
                   <div style={{fontSize:16}}>
                     <span style={{color:"#e05555",textDecoration:"line-through",marginRight:10}}>$447</span>
-                    <span style={{color:"#5fbf6e",fontWeight:800}}>$372.50</span>
+                    <span style={{color:"#5fbf6e",fontWeight:800}}>$370</span>
                   </div>
                 </div>
 
@@ -3848,7 +3848,7 @@ export default function App() {
                   </div>
                   <div style={{fontSize:16}}>
                     <span style={{color:"#e05555",textDecoration:"line-through",marginRight:10}}>$747</span>
-                    <span style={{color:"#5fbf6e",fontWeight:800}}>$622.50</span>
+                    <span style={{color:"#5fbf6e",fontWeight:800}}>$620</span>
                   </div>
                 </div>
 
