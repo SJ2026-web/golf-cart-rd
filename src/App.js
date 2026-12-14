@@ -2461,40 +2461,69 @@ const QP_CSS = `
 }
 @media (prefers-reduced-motion: reduce){.qp-cart,.qp-shadow{animation:none}}
 .qg{display:block;width:100%;max-width:430px;margin:0 auto;padding:4px 16px 0;}
-.qg-wheel{position:relative;height:318px;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
-.qg-card{position:absolute;left:50%;top:6px;width:70%;height:300px;margin-left:-35%;border-radius:22px;text-align:left;
+.qg-wheel{position:relative;height:376px;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.qg-card{position:absolute;left:50%;top:8px;width:72%;height:358px;margin-left:-36%;border-radius:22px;text-align:left;
   background:linear-gradient(160deg,#25221c 0%,#141310 70%);border:1px solid rgba(201,168,76,.28);box-shadow:0 18px 40px rgba(0,0,0,.55);
   overflow:hidden;cursor:pointer;transform-origin:100% 50%;will-change:transform;-webkit-tap-highlight-color:transparent;
   transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s,filter .55s;}
 .qg-card.on{border-color:#C9A84C;box-shadow:0 0 0 1px #C9A84C,0 22px 50px rgba(0,0,0,.7),0 0 30px rgba(201,168,76,.18);}
-.qg-card img{position:absolute;left:6%;top:22px;width:88%;height:190px;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6));pointer-events:none;}
-.qg-letter{position:absolute;right:16px;top:12px;font-size:12px;color:#8d887f;letter-spacing:.15em;}
-.qg-info{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
+.qg-ph{position:absolute;left:4%;width:86%;top:26px;aspect-ratio:900/760;}
+.qg-card.on .qg-ph{animation:qgFloat 4.2s ease-in-out infinite;}
+@keyframes qgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.qg-ph img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6));pointer-events:none;}
+.qg-paint{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:background-color .45s ease;pointer-events:none;}
+.qg-badge{position:absolute;left:12px;top:10px;z-index:3;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#1a1608;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;}
+.qg-letter{position:absolute;right:14px;top:11px;font-size:12px;color:#8d887f;letter-spacing:.15em;}
+.qg-sw{position:absolute;right:10px;top:42px;display:flex;flex-direction:column;gap:8px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s;}
+.qg-card.on .qg-sw{opacity:1;pointer-events:auto;}
+.qg-sw button{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;}
+.qg-sw button.sel{border-color:#C9A84C;box-shadow:0 0 0 2px rgba(201,168,76,.35);}
+.qg-info{position:absolute;left:14px;right:14px;bottom:14px;}
+.qg-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
 .qg-tag{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#C9A84C;}
 .qg-nm{font-size:21px;font-weight:800;color:#F5F0E8;margin-top:2px;}
 .qg-pr{font-size:12px;color:#cfc9bd;text-align:right;white-space:nowrap;}
 .qg-pr b{display:block;font-size:17px;color:#E2C07A;}
-.qg-arr{position:absolute;top:128px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:rgba(20,18,14,.85);
+.qg-chips{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.qg-chips span{font-size:10.5px;color:#d8d2c4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;white-space:nowrap;}
+.qg-go{display:none;margin-top:9px;font-size:12.5px;font-weight:800;color:#C9A84C;}
+.qg-card.on .qg-go{display:block;}
+.qg-arr{position:absolute;top:150px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:rgba(20,18,14,.85);
   color:#C9A84C;font-size:24px;line-height:1;z-index:200;cursor:pointer;padding:0;}
 .qg-arr.l{left:0}.qg-arr.r{right:0}
 .qg-desc{color:#9a958c;font-size:13.5px;line-height:1.45;max-width:320px;min-height:39px;margin:12px auto 0;}
 .qg .qp-cta{margin-top:12px}
-@media (min-width:900px){.qg{display:none}}
-@media (max-width:899px){.qp > .qp-track,.qp > .qp-dots,.qp > .qp-hint{display:none!important}}
-@media (prefers-reduced-motion: reduce){.qg-card{transition:none}}
+.qp > .qp-track,.qp > .qp-dots,.qp > .qp-hint{display:none!important}
+@media (min-width:900px){
+  .qg{max-width:900px}
+  .qg-wheel{height:470px}
+  .qg-card{width:42%;margin-left:-21%;height:450px}
+  .qg-ph{top:36px}
+  .qg-nm{font-size:26px}
+  .qg-arr{top:200px}.qg-arr.l{left:40px}.qg-arr.r{right:40px}
+  .qg .qp-cta{max-width:380px}
+}
+@media (prefers-reduced-motion: reduce){.qg-card{transition:none}.qg-card.on .qg-ph{animation:none}}
 `;
 // Girello dei modelli (telefono): scheda scelta al centro, la precedente inclinata a sinistra,
 // le successive impilate a destra; si sfoglia col dito da destra a sinistra o con le frecce, a giro continuo.
 // Home viene ricostruito a ogni cambio di stato di App: l'indice vive qui e in QG_LAST (sopravvive ai rimontaggi);
 // ad App passa solo quando si sceglie il modello.
 let QG_LAST = null;
+let QG_HINTED = false;
+// colori di prova sulla scheda (stessi codici RAL del configuratore)
+const QG_COLORS = ["RAL 9010","RAL 7016","RAL 3020","RAL 5015","RAL 6018"];
+const QG_SEATS = { A: "2–10+2", B: "2–6+2", C: "2–6+2", D: "2–4+2" };
+const QG_BADGE = { A: "top", D: "new" };
 function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   const N = models.length;
   const [cur, setCur] = useState(() => (QG_LAST !== null ? QG_LAST : index) % N);
+  const [cols, setCols] = useState({});
   const pos = useRef(cur);
   const cardsRef = useRef([]);
   const drag = useRef(null);
   const moved = useRef(false);
+  const palette = QG_COLORS.map(code => RAL_COLORS.find(c => c.code === code)).filter(Boolean);
   const wrap = (x) => { let r = ((x % N) + N) % N; if (r > N - 2) r -= N; return r; };
   const place = (anim) => {
     cardsRef.current.forEach((c, i) => {
@@ -2510,17 +2539,29 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
       c.style.filter = Math.abs(r) > 0.05 ? "brightness(" + br + ")" : "none";
     });
   };
-  useEffect(() => { place(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    place(false);
+    if (QG_HINTED) return undefined;
+    QG_HINTED = true;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return undefined;
+    const t1 = setTimeout(() => { if (drag.current) return; const p0 = pos.current; pos.current = p0 + 0.22; place(true);
+      setTimeout(() => { pos.current = p0; place(true); }, 420); }, 900);
+    return () => clearTimeout(t1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const settle = (p) => {
+    const before = Math.round(pos.current);
     pos.current = p; place(true);
     const c = ((p % N) + N) % N; QG_LAST = c; setCur(c);
+    if (Math.round(p) !== before && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) { /* non supportato */ } }
   };
   const go = (d) => settle(Math.round(pos.current) + d);
-  const onDown = (e) => { if (e.target.closest(".qg-arr")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
+  const choose = (i) => { setIndex(i); onChoose(models[i].id, cols[models[i].id]); };
+  const onDown = (e) => { if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { d.on = true; moved.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} } else if (Math.abs(dy) > 10) { drag.current = null; return; } else return; }
+    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { d.on = true; moved.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* ok */ } } else if (Math.abs(dy) > 10) { drag.current = null; return; } else return; }
     pos.current = d.p0 + Math.max(-1.2, Math.min(1.2, -dx / 240)); place(false);
   };
   const onUp = () => {
@@ -2529,28 +2570,53 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     setTimeout(() => { moved.current = false; }, 60);
   };
   const m = models[cur];
+  const badgeTxt = { top: t6("Most popular","Más elegido","Più scelto","Le plus choisi","Najczęściej wybierany","Самый популярный"), new: t6("New","Novedad","Novità","Nouveau","Nowość","Новинка") };
   return (
     <div className="qg">
       <div className="qg-wheel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        {models.map((md, i) => (
+        {models.map((md, i) => {
+          const k = md.id.toLowerCase();
+          const mask = "url(/images/modello-" + k + "/carrozzeria-" + k + "-2.png)";
+          const col = cols[md.id] || palette[0];
+          const sp = (md.specs && md.specs.en) || {};
+          return (
           <div key={md.id} ref={el => { cardsRef.current[i] = el; }} className={"qg-card" + (i === cur ? " on" : "")}
-            onClick={() => { if (moved.current) return; const r = wrap(i - Math.round(pos.current)); if (Math.round(r)) go(Math.round(r)); }}
-            role="button" aria-label={md.tag} aria-pressed={i === cur}>
+            onClick={() => { if (moved.current) return; const r = Math.round(wrap(i - Math.round(pos.current))); if (r) go(r); else choose(i); }}
+            role="button" aria-label={md.tag}>
+            {QG_BADGE[md.id] && <span className="qg-badge">{badgeTxt[QG_BADGE[md.id]]}</span>}
             <span className="qg-letter">{md.id}</span>
-            <img src={"/images/modelli-scontornati/golf-cart-modello-" + md.id.toLowerCase() + ".webp"} alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " " + md.tag}
-              loading={i < 2 || i === N - 1 ? "eager" : "lazy"} decoding="async" draggable="false"/>
+            <div className="qg-ph">
+              <img src={"/images/modello-" + k + "/golf-cart-" + k + "-2.webp"} alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " " + md.tag}
+                loading={i < 2 || i === N - 1 ? "eager" : "lazy"} decoding="async" draggable="false"/>
+              <div className="qg-paint" style={{ backgroundColor: col ? col.hex : "#FFFFFF", WebkitMaskImage: mask, maskImage: mask }}/>
+            </div>
+            <div className="qg-sw" onClick={e => e.stopPropagation()}>
+              {palette.map(c => (
+                <button key={c.code} className={col && col.code === c.code ? "sel" : ""} style={{ background: c.hex }}
+                  aria-label={t(c.en, c.es, c.it)} title={t(c.en, c.es, c.it)}
+                  onClick={(e) => { e.stopPropagation(); setCols(o => ({ ...o, [md.id]: c })); }}/>
+              ))}
+            </div>
             <div className="qg-info">
-              <div><div className="qg-tag">{md.tag}</div><div className="qg-nm">{t6("Model","Modelo","Modello","Modèle","Model","Модель")} {md.id}</div></div>
-              <div className="qg-pr">{t("from","desde","da")}<b>${md.price.toLocaleString("en-US")}</b></div>
+              <div className="qg-row">
+                <div><div className="qg-tag">{md.tag}</div><div className="qg-nm">{t6("Model","Modelo","Modello","Modèle","Model","Модель")} {md.id}</div></div>
+                <div className="qg-pr">{t("from","desde","da")}<b>${md.price.toLocaleString("en-US")}</b></div>
+              </div>
+              <div className="qg-chips">
+                {sp.Motor && <span>{sp.Motor.replace(" AC","")}</span>}
+                {sp.Range && <span>{sp.Range}</span>}
+                <span>{QG_SEATS[md.id]} {t6("seats","plazas","posti","places","miejsc","мест")}</span>
+              </div>
+              <div className="qg-go">{t6("Tap to configure it","Toca para configurarlo","Tocca per configurarlo","Touchez pour le configurer","Dotknij, aby skonfigurować","Нажмите, чтобы настроить")} →</div>
             </div>
           </div>
-        ))}
+        ); })}
         <button className="qg-arr l" onClick={() => go(-1)} aria-label={t6("Previous","Anterior","Precedente","Précédent","Poprzedni","Назад")}>‹</button>
         <button className="qg-arr r" onClick={() => go(1)} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
       </div>
-      <div className="qp-dots" style={{display:"flex"}}>{models.map((md, i) => (<button key={md.id} className={i === cur ? "on" : ""} onClick={() => go(wrap(i - Math.round(pos.current)))} aria-label={md.tag}/>))}</div>
+      <div className="qp-dots" style={{display:"flex"}}>{models.map((md, i) => (<button key={md.id} className={i === cur ? "on" : ""} onClick={() => go(Math.round(wrap(i - Math.round(pos.current))))} aria-label={md.tag}/>))}</div>
       <div className="qg-desc">{t(m.desc.en, m.desc.es, m.desc.it)}</div>
-      <button className="qp-cta" onClick={() => { setIndex(cur); onChoose(m.id); }}>
+      <button className="qp-cta" onClick={() => choose(cur)}>
         {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {m.tag} →
       </button>
       <div className="qp-hint" style={{display:"block"}}>‹ {t6("Swipe to choose the model","Desliza para elegir el modelo","Scorri per scegliere il modello","Faites glisser pour choisir le modèle","Przesuń, aby wybrać model","Проведите, чтобы выбрать модель")} ›</div>
@@ -3482,12 +3548,12 @@ export default function App() {
   // Nuovo percorso d'acquisto (tappa 1): scelta del modello dalla Home.
   // Stesse impostazioni iniziali della scelta del modello nel configuratore (ConfiguratorPage, step 0);
   // porta alla schermata "Rendilo tuo" (tappa 2).
-  const chooseModelQuick = (id) => {
+  const chooseModelQuick = (id, color) => {
     upd("model",id);
     upd("motor",defaultMotorFor(id,"2"));
     upd("battery",defaultBatteryFor("2"));
     upd("seats","2");
-    upd("bodyColor",{code:"RAL 9010",hex:"#FFFFFF",it:"Bianco puro",es:"Blanco puro",en:"Pure white"});
+    upd("bodyColor",color||{code:"RAL 9010",hex:"#FFFFFF",it:"Bianco puro",es:"Blanco puro",en:"Pure white"});
     upd("seatType",id==="A"?"standard":"sport");
     upd("steering",id==="A"?"standard":"sport");
     upd("tire","offroad-12");
