@@ -2513,7 +2513,7 @@ let QG_LAST = null;
 let QG_HINTED = false;
 // colori di prova sulla scheda (stessi codici RAL del configuratore)
 const QG_COLORS = ["RAL 9010","RAL 7016","RAL 3020","RAL 5015","RAL 6018"];
-const QG_SEATS = { A: "2–10+2", B: "2–6+2", C: "2–6+2", D: "2–4+2" };
+const QG_SEATS = { A: "2–10+2", B: "2–6+2", C: "2–10+2", D: "2–4+2" };
 const QG_BADGE = { A: "top", D: "new" };
 function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   const N = models.length;
