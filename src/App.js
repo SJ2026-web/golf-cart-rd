@@ -2056,6 +2056,10 @@ const QC_CSS = `
 .qc-h span{color:#C9A84C;font-size:13px;font-weight:600;}
 .qc-row{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 18px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .qc-row::-webkit-scrollbar{display:none}
+.qc-row.fit{gap:10px;justify-content:center;}
+.qc-row.fit .qc-pod{flex:1 1 0;min-width:0;max-width:140px;}
+.qc-row.fit .qc-objwrap{width:100%;box-sizing:border-box;}
+.qc-row.fit .qc-obj{width:100%;height:auto;aspect-ratio:132/104;}
 .qc-pod{flex:0 0 auto;scroll-snap-align:center;background:none;border:none;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;
   transition:transform .35s cubic-bezier(.2,.8,.2,1);}
 .qc-pod .qc-lbl{font-size:12.5px;font-weight:600;color:#cfc9bd;max-width:132px;line-height:1.3;text-align:center;}
@@ -2287,9 +2291,8 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
   const maskUrl = "url(/images/modelli-scontornati/carrozzeria-modello-" + low + ".png)";
   const curSeat = SEATS_OPTIONS.find(s => s.id === cfg.seats);
   const curType = SEAT_TYPES.find(s => s.id === cfg.seatType);
-  const [moreSeats, setMoreSeats] = useState(false);
-  // di default si vede solo il sedile di serie (più quello scelto, se diverso); gli altri si aprono con "Altri sedili"
-  const seatTypesShown = moreSeats ? seatTypes : seatTypes.filter((s,i) => i === 0 || s.id === cfg.seatType);
+  // tutti gli stili di sedile sono visibili uno accanto all'altro
+  const seatTypesShown = seatTypes;
   return (
     <div className="qc">
       <style>{QC_CSS}</style>
@@ -2354,7 +2357,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
 
         <section className="qc-sec">
           <div className="qc-h"><b>{t6("Seats style","Estilo de asientos","Stile sedili","Style des sièges","Styl siedzeń","Стиль сидений")}</b><span>{curType ? nm(curType) : ""}</span></div>
-          <div className="qc-row">
+          <div className="qc-row fit">
             {seatTypesShown.map((s,i) => {
               const ex = seatTypeExtra(s.id);
               return (
@@ -2372,12 +2375,6 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
                 </button>
               );
             })}
-            {seatTypes.length > 1 && (
-              <button className="qc-more" onClick={() => setMoreSeats(v => !v)} aria-expanded={moreSeats}>
-                <span className="qc-more-ic">{moreSeats ? "−" : "+"}</span>
-                <span>{moreSeats ? t6("Fewer seats","Menos asientos","Meno sedili","Moins de sièges","Mniej siedzeń","Меньше сидений") : t6("Other seats","Otros asientos","Altri sedili","Autres sièges","Inne siedzenia","Другие сиденья")}</span>
-              </button>
-            )}
           </div>
         </section>
 

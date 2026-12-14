@@ -691,6 +691,18 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
     const stdSteer = STEERING.find(s=>s.id===defaultSteerId);
     const stdTire = TIRES.find(tire=>tire.id==="offroad-12");
     const stdWind = WINDSHIELDS.find(w=>w.id==="standard");
+    // Volante, ruote e parabrezza: oggetti fluttuanti in fila, come i sedili;
+    // la scelta attiva ha il contorno verde.
+    const steerList = cfg.model==="A" ? STEERING.filter(s=>s.id==="standard") : [stdSteer, ...STEERING.filter(s=>s.id!=="standard" && s.id!==defaultSteerId)].filter(Boolean);
+    const tireList = [stdTire, ...TIRES.filter(tire=>tire.id==="offroad-14"), ...TIRES.filter(tire=>tire.type==="grass" && (cfg.model==="A" || tire.id!=="grass-10"))].filter(Boolean);
+    void stdWind;
+    const pod = (o, i, on, onClick, extra) => (
+      <button key={o.id} type="button" className={"cf-pod"+(on?" on":"")} onClick={onClick} aria-pressed={on}>
+        <div className="cf-wrap"><div className="cf-obj" style={{animationDelay:(-i*0.8)+"s"}}><Img k={o.imgKey} eager={false} style={{width:"100%",height:"100%"}}/></div></div>
+        <div className="cf-lbl">{t(o.en, o.es, o.it)}</div>
+        <div className="cf-pr">{extra>0 ? "+$"+extra : t("Included","Incluido","Incluso")}</div>
+      </button>
+    );
     return (
       <div>
         <SummaryBar/>
@@ -714,49 +726,24 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             "Выбери руль, который ты будешь чувствовать своим в каждой поездке."
           )}
         </div>
-        {stdSteer && (
-          <div onClick={()=>upd("steering",defaultSteerId)} style={{background:cfg.steering===defaultSteerId?"linear-gradient(135deg,#C9A84C20,#C9A84C08)":"#1a1a1a",border:cfg.steering===defaultSteerId?"2px solid #C9A84C":"1.5px solid #333",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
-            <div style={{background:"#070707",borderRadius:12,minWidth:90,minHeight:90,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
-              <Img k={stdSteer.imgKey} style={{width:"100%",maxHeight:100}}/>
-            </div>
-            <div style={{flex:1}}>
-              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
-                <div style={{color:cfg.steering===defaultSteerId?C.gold:C.white,fontWeight:800,fontSize:15}}>{t(stdSteer.en, stdSteer.es, stdSteer.it)}</div>
-                {cfg.steering===defaultSteerId && <span style={{background:"#C9A84C22",color:C.gold,fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
-                {cfg.steering!==defaultSteerId && <span style={{background:"#22222244",color:"#666",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>{t("Default","Por defecto","Predefinito")}</span>}
-              </div>
-              <div style={{color:C.muted,fontSize:13,lineHeight:1.6}}>{t(stdSteer.descEn, stdSteer.descEs, stdSteer.descIt)}</div>
-            </div>
-          </div>
-        )}
-        {cfg.model!=="A" && (!showSteerOpts ? (
-          <div style={{textAlign:"center",marginBottom:16}}>
-            <button style={{...S.goldBtn,width:"100%",maxWidth:420}} onClick={()=>setShowSteerOpts(true)}>
-              ⚙️ {t("Other steering options","Otras opciones de volante","Altre opzioni volante")}
-            </button>
-          </div>
-        ) : (
-          <div>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
-              <div style={{color:C.muted,fontSize:13}}>{t("Choose your steering wheel","Elige tu volante","Scegli il volante")}</div>
-              <button style={S.outBtn} onClick={()=>setShowSteerOpts(false)}>✕ {t("Close","Cerrar","Chiudi")}</button>
-            </div>
-            <div style={{...S.grid3,marginBottom:16}}>
-              {STEERING.filter(s=>s.id!=="standard" && s.id!==defaultSteerId).map(s=>(
-                <div key={s.id} style={S.card(cfg.steering===s.id)} onClick={()=>upd("steering",s.id)}>
-                  <div style={{background:"#070707",borderRadius:10,marginBottom:10,display:"flex",justifyContent:"center",alignItems:"center",minHeight:100,overflow:"hidden"}}>
-                    <Img k={s.imgKey} style={{width:"100%",maxHeight:120}}/>
-                  </div>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}}>
-                    <div style={{color:cfg.steering===s.id?C.gold:C.white,fontWeight:700,fontSize:13}}>{t(s.en, s.es, s.it)}</div>
-                    {s.price&&<span style={{color:C.goldLight,fontSize:12,fontWeight:800,marginLeft:8}}>+${s.price}</span>}
-                  </div>
-                  <div style={{color:C.muted,fontSize:12}}>{t(s.descEn, s.descEs, s.descIt)}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+        <style>{`
+@keyframes cfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.cf-row{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 4px 18px;margin:0 -4px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cf-row::-webkit-scrollbar{display:none}
+.cf-pod{flex:0 0 auto;scroll-snap-align:center;background:none;border:none;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+.cf-wrap{padding:4px;border-radius:20px;transition:box-shadow .3s;}
+.cf-pod.on{transform:translateY(-6px);}
+.cf-pod.on .cf-wrap{box-shadow:0 0 0 2px #2ECC71,0 0 14px rgba(46,204,113,.35);}
+.cf-obj{width:132px;height:104px;animation:cfBob 4s ease-in-out infinite;}
+.cf-obj img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6));}
+.cf-lbl{font-size:12.5px;font-weight:600;color:#cfc9bd;max-width:132px;line-height:1.3;text-align:center;}
+.cf-pod.on .cf-lbl{color:#E2C07A}
+.cf-pr{font-size:11.5px;color:#8d887f;}
+@media (prefers-reduced-motion: reduce){.cf-obj{animation:none}}
+`}</style>
+        <div className="cf-row">
+          {steerList.map((s,i)=>pod(s, i, cfg.steering===s.id, ()=>upd("steering",s.id), s.id===defaultSteerId ? 0 : (s.price||0)))}
+        </div>
 
         <div style={{borderTop:"1px solid #222",marginTop:8,paddingTop:20}}>
           {/* WHEELS */}
@@ -768,80 +755,8 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             "Jaki charakter będzie mieć {name}?",
             "Какой характер будет у {name}?"
           )}</h2>
-          {stdTire && (
-            <div onClick={()=>upd("tire","offroad-12")} style={{background:cfg.tire==="offroad-12"?"linear-gradient(135deg,#C9A84C20,#C9A84C08)":"#1a1a1a",border:cfg.tire==="offroad-12"?"2px solid #C9A84C":"1.5px solid #333",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
-              <div style={{background:"#070707",borderRadius:12,minWidth:90,minHeight:90,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
-                <Img k={stdTire.imgKey} style={{width:"100%",maxHeight:100}}/>
-              </div>
-              <div style={{flex:1}}>
-                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
-                  <div style={{color:cfg.tire==="offroad-12"?C.gold:C.white,fontWeight:800,fontSize:15}}>{t(stdTire.en, stdTire.es, stdTire.it)}</div>
-                  {cfg.tire==="offroad-12" && <span style={{background:"#C9A84C22",color:C.gold,fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
-                  {cfg.tire!=="offroad-12" && <span style={{background:"#22222244",color:"#666",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>{t("Default","Por defecto","Predefinito")}</span>}
-                </div>
-                <div style={{color:C.muted,fontSize:13,lineHeight:1.6}}>{t(stdTire.descEn, stdTire.descEs, stdTire.descIt)}</div>
-              </div>
-            </div>
-          )}
-          <div style={{marginBottom:12}}>
-            {!showOtherInch ? (
-              <button style={{...S.goldBtn,width:"100%",maxWidth:420}} onClick={()=>setShowOtherInch(true)}>
-                ⚙️ {t("Other inches","Otros pulgadas","Altri pollici")}
-              </button>
-            ) : (
-              <div>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
-                  <div style={{color:C.muted,fontSize:13}}>🏔️ {t('Off-Road 14"','Todoterreno 14"','Off-Road 14"')}</div>
-                  <button style={S.outBtn} onClick={()=>setShowOtherInch(false)}>✕ {t("Close","Cerrar","Chiudi")}</button>
-                </div>
-                <div style={{...S.grid3,marginBottom:12}}>
-                  {TIRES.filter(tire=>tire.id==="offroad-14").map(tire=>{
-                    const tp = (cfg.model && TIRE_PRICE_EXTRA[cfg.model] && TIRE_PRICE_EXTRA[cfg.model][tire.id]) || 0;
-                    return (
-                    <div key={tire.id} style={S.card(cfg.tire===tire.id)} onClick={()=>upd("tire",tire.id)}>
-                      <div style={{background:"#070707",borderRadius:10,marginBottom:10,display:"flex",justifyContent:"center",alignItems:"center",minHeight:110,overflow:"hidden"}}>
-                        <Img k={tire.imgKey} style={{width:"100%",maxHeight:130}}/>
-                      </div>
-                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                        <div style={{color:cfg.tire===tire.id?C.gold:C.white,fontWeight:700,fontSize:13}}>{t(tire.en, tire.es, tire.it)}</div>
-                        {tp>0&&<span style={{color:C.goldLight,fontSize:12,fontWeight:800,marginLeft:8}}>+${tp}</span>}
-                      </div>
-                      <div style={{color:C.muted,fontSize:12,marginTop:4}}>{t(tire.descEn, tire.descEs, tire.descIt)}</div>
-                    </div>
-                    );})}
-                </div>
-              </div>
-            )}
-          </div>
-          <div style={{marginBottom:12}}>
-            {!showGrass ? (
-              <button style={{...S.outBtn,width:"100%",maxWidth:420}} onClick={()=>setShowGrass(true)}>
-                🌿 {t("Grass tires","Neumáticos de césped","Da Erba")}
-              </button>
-            ) : (
-              <div>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
-                  <div style={{color:C.muted,fontSize:13}}>🌿 {t("Grass tires","Neumáticos de césped","Pneumatici da Erba")}</div>
-                  <button style={S.outBtn} onClick={()=>setShowGrass(false)}>✕ {t("Close","Cerrar","Chiudi")}</button>
-                </div>
-                <div style={{...S.grid3,marginBottom:12}}>
-                  {TIRES.filter(tire=>tire.type==="grass" && (cfg.model==="A" || tire.id!=="grass-10")).map(tire=>{
-                    const tp = (cfg.model && TIRE_PRICE_EXTRA[cfg.model] && TIRE_PRICE_EXTRA[cfg.model][tire.id]) || 0;
-                    return (
-                    <div key={tire.id} style={S.card(cfg.tire===tire.id)} onClick={()=>upd("tire",tire.id)}>
-                      <div style={{background:"#070707",borderRadius:10,marginBottom:10,display:"flex",justifyContent:"center",alignItems:"center",minHeight:110,overflow:"hidden"}}>
-                        <Img k={tire.imgKey} style={{width:"100%",maxHeight:130}}/>
-                      </div>
-                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                        <div style={{color:cfg.tire===tire.id?C.gold:C.white,fontWeight:700,fontSize:13}}>{t(tire.en, tire.es, tire.it)}</div>
-                        {tp>0&&<span style={{color:C.goldLight,fontSize:12,fontWeight:800,marginLeft:8}}>+${tp}</span>}
-                      </div>
-                      <div style={{color:C.muted,fontSize:12,marginTop:4}}>{t(tire.descEn, tire.descEs, tire.descIt)}</div>
-                    </div>
-                    );})}
-                </div>
-              </div>
-            )}
+          <div className="cf-row">
+            {tireList.map((tire,i)=>pod(tire, i+1, cfg.tire===tire.id, ()=>upd("tire",tire.id), (cfg.model && TIRE_PRICE_EXTRA[cfg.model] && TIRE_PRICE_EXTRA[cfg.model][tire.id]) || 0))}
           </div>
         </div>
 
@@ -855,7 +770,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             "Jak chcesz przeżywać drogę z {name}?",
             "Как ты хочешь ощущать дорогу с {name}?"
           )}</h2>
-          <div style={{color:C.muted,fontSize:13,marginBottom:16}}>
+          <div style={{color:C.muted,fontSize:13,marginBottom:4}}>
             {tName(
               "Choose the windshield that will accompany every journey.",
               "Elige el parabrisas que acompañará cada viaje.",
@@ -865,49 +780,9 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
               "Выбери лобовое стекло, которое будет сопровождать каждую поездку."
             )}
           </div>
-          {stdWind && (
-            <div onClick={()=>upd("windshield","standard")} style={{background:cfg.windshield==="standard"?"linear-gradient(135deg,#C9A84C20,#C9A84C08)":"#1a1a1a",border:cfg.windshield==="standard"?"2px solid #C9A84C":"1.5px solid #333",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
-              <div style={{background:"#070707",borderRadius:12,minWidth:90,minHeight:90,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
-                <Img k={stdWind.imgKey} style={{width:"100%",maxHeight:100}}/>
-              </div>
-              <div style={{flex:1}}>
-                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
-                  <div style={{color:cfg.windshield==="standard"?C.gold:C.white,fontWeight:800,fontSize:15}}>{t(stdWind.en, stdWind.es, stdWind.it)}</div>
-                  {cfg.windshield==="standard" && <span style={{background:"#C9A84C22",color:C.gold,fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
-                  {cfg.windshield!=="standard" && <span style={{background:"#22222244",color:"#666",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>{t("Default","Por defecto","Predefinito")}</span>}
-                </div>
-                <div style={{color:C.muted,fontSize:13,lineHeight:1.6}}>{t(stdWind.descEn, stdWind.descEs, stdWind.descIt)}</div>
-              </div>
-            </div>
-          )}
-          {!showWindOpts ? (
-            <div style={{textAlign:"center",marginBottom:16}}>
-              <button style={{...S.goldBtn,width:"100%",maxWidth:420}} onClick={()=>setShowWindOpts(true)}>
-                ⚙️ {t("Other windshield options","Otras opciones de parabrisas","Altre opzioni parabrezza")}
-              </button>
-            </div>
-          ) : (
-            <div>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
-                <div style={{color:C.muted,fontSize:13}}>{t("Choose your windshield","Elige tu parabrisas","Scegli il parabrezza")}</div>
-                <button style={S.outBtn} onClick={()=>setShowWindOpts(false)}>✕ {t("Close","Cerrar","Chiudi")}</button>
-              </div>
-              <div style={{...S.grid2,marginBottom:16}}>
-                {WINDSHIELDS.filter(w=>w.id!=="standard").map(w=>(
-                  <div key={w.id} style={S.card(cfg.windshield===w.id)} onClick={()=>upd("windshield",w.id)}>
-                    <div style={{background:"#070707",borderRadius:10,marginBottom:10,display:"flex",justifyContent:"center",alignItems:"center",minHeight:100,overflow:"hidden"}}>
-                      <Img k={w.imgKey} style={{width:"100%",maxHeight:120}}/>
-                    </div>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:2}}>
-                      <div style={{color:cfg.windshield===w.id?C.gold:C.white,fontWeight:700,fontSize:13}}>{t(w.en, w.es, w.it)}</div>
-                      {w.price&&<span style={{color:C.goldLight,fontSize:12,fontWeight:800,marginLeft:8}}>+${w.price}</span>}
-                    </div>
-                    <div style={{color:C.muted,fontSize:12}}>{t(w.descEn, w.descEs, w.descIt)}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="cf-row">
+            {WINDSHIELDS.map((w,i)=>pod(w, i+2, cfg.windshield===w.id, ()=>upd("windshield",w.id), w.price||0))}
+          </div>
         </div>
 
         <div style={{marginTop:24,display:"flex",justifyContent:"space-between"}}>

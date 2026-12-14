@@ -222,7 +222,7 @@ test('7. il supplemento pneumatici (Off-Road 14") viene sommato correttamente al
   await selectModel('A');
   await advanceFromStep(1, 4); // step 1 -> ... -> step 4 (sterzo/pneumatici/parabrezza)
 
-  await clickText(/Other inches/i);
+  // le ruote ora sono tutte visibili in fila (niente pannello da aprire)
   // NB: dopo l'apertura del pannello sono presenti due elementi contenenti
   // "Off-Road 14": l'etichetta informativa del pannello (con emoji 🏔️) e la
   // card cliccabile. Usiamo un match esatto (con ancore) per selezionare
