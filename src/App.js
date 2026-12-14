@@ -2075,6 +2075,10 @@ const QC_CSS = `
 /* colori: righe da 7, tutti visibili senza scorrere */
 .qc-grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:14px 6px;padding:14px 14px 10px;justify-items:center;max-width:460px;margin:0 auto;}
 .qc-grid7 .qc-pod{gap:0}
+.qc-colmore{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px auto 0;background:none;border:none;color:#C9A84C;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.4px;padding:4px 12px;}
+.qc-colmore svg{transition:transform .35s ease;animation:qcNudge 2.4s ease-in-out infinite;}
+.qc-colmore.open svg{transform:rotate(180deg);animation:none;}
+@keyframes qcNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 .qc-grid7 .qc-orb{width:min(38px,calc((100vw - 64px) / 7));height:min(38px,calc((100vw - 64px) / 7));}
 .qc-grid7 .qc-pod.on{transform:translateY(-4px);}
 .qc-grid7 .qc-pod.on .qc-orb{outline-offset:3px;}
@@ -2293,6 +2297,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
   const curType = SEAT_TYPES.find(s => s.id === cfg.seatType);
   // tutti gli stili di sedile sono visibili uno accanto all'altro
   const seatTypesShown = seatTypes;
+  const [moreColors, setMoreColors] = useState(false);
   return (
     <div className="qc">
       <style>{QC_CSS}</style>
@@ -2346,12 +2351,16 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
         <section className="qc-sec">
           <div className="qc-h"><b>{t6("Body colour","Color de carrocería","Colore carrozzeria","Couleur de carrosserie","Kolor nadwozia","Цвет кузова")}</b><span>{cfg.bodyColor ? nm(cfg.bodyColor)+" · "+cfg.bodyColor.code.replace("RAL ","RAL\u00a0") : ""}</span></div>
           <div className="qc-grid7">
-            {RAL_COLORS.map((c,i) => (
+            {(moreColors ? RAL_COLORS : (() => { const f = RAL_COLORS.slice(0,7); const si = cfg.bodyColor ? RAL_COLORS.findIndex(c=>c.code===cfg.bodyColor.code) : -1; if (si >= 7) f[6] = RAL_COLORS[si]; return f; })()).map((c,i) => (
               <button key={c.code} className={"qc-pod"+(cfg.bodyColor&&cfg.bodyColor.code===c.code?" on":"")} onClick={()=>upd("bodyColor",c)} aria-label={nm(c)+" · "+c.code} aria-pressed={!!(cfg.bodyColor&&cfg.bodyColor.code===c.code)}>
                 <div className="qc-orb" style={{background:c.hex, animationDelay:(-(i%7)*0.5)+"s"}}/>
               </button>
             ))}
           </div>
+          <button type="button" className={"qc-colmore"+(moreColors?" open":"")} onClick={()=>setMoreColors(v=>!v)} aria-expanded={moreColors} aria-label={moreColors ? t6("Fewer colours","Menos colores","Meno colori","Moins de couleurs","Mniej kolorów","Меньше цветов") : t6("More colours","Más colores","Altri colori","Plus de couleurs","Więcej kolorów","Больше цветов")}>
+            <span className="qc-colmore-txt">{moreColors ? t6("Fewer colours","Menos colores","Meno colori","Moins de couleurs","Mniej kolorów","Меньше цветов") : t6("Other colours","Otros colores","Altri colori","Autres couleurs","Inne kolory","Другие цвета")}</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
           <div className="qc-note">{t6("Indicative preview: the final shade follows the RAL code.","Vista previa indicativa: el tono final sigue el código RAL.","Anteprima indicativa: la tinta finale segue il codice RAL.","Aperçu indicatif : la teinte finale suit le code RAL.","Podgląd poglądowy: ostateczny odcień zgodny z kodem RAL.","Примерный вид: итоговый оттенок соответствует коду RAL.")}</div>
         </section>
 
