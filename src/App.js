@@ -2442,6 +2442,8 @@ const QP_CSS = `
 .qp-more{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:22px;padding:0 16px;}
 .qp-link{background:none;border:none;color:#C9A84C;font-size:13.5px;font-weight:600;cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9A84C66;}
 .qp-dot{color:#4a463e}
+.qp-chip{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.55);color:#E2C07A;font-size:13px;font-weight:700;letter-spacing:.3px;border-radius:999px;padding:9px 18px;cursor:pointer;transition:background .2s ease;}
+.qp-chip:active,.qp-chip:hover{background:rgba(201,168,76,.18)}
 .qp-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 0;}
 .qp-dots button{width:7px;height:7px;padding:0;border:none;border-radius:4px;background:#3a352a;cursor:pointer;transition:all .3s ease;}
 .qp-dots button.on{width:20px;background:linear-gradient(90deg,#C9A84C,#E2C07A);}
@@ -2458,7 +2460,103 @@ const QP_CSS = `
   .qp-name{font-size:24px}
 }
 @media (prefers-reduced-motion: reduce){.qp-cart,.qp-shadow{animation:none}}
+.qg{display:block;width:100%;max-width:430px;margin:0 auto;padding:4px 16px 0;}
+.qg-wheel{position:relative;height:318px;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.qg-card{position:absolute;left:50%;top:6px;width:70%;height:300px;margin-left:-35%;border-radius:22px;text-align:left;
+  background:linear-gradient(160deg,#25221c 0%,#141310 70%);border:1px solid rgba(201,168,76,.28);box-shadow:0 18px 40px rgba(0,0,0,.55);
+  overflow:hidden;cursor:pointer;transform-origin:100% 50%;will-change:transform;-webkit-tap-highlight-color:transparent;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s,filter .55s;}
+.qg-card.on{border-color:#C9A84C;box-shadow:0 0 0 1px #C9A84C,0 22px 50px rgba(0,0,0,.7),0 0 30px rgba(201,168,76,.18);}
+.qg-card img{position:absolute;left:6%;top:22px;width:88%;height:190px;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6));pointer-events:none;}
+.qg-letter{position:absolute;right:16px;top:12px;font-size:12px;color:#8d887f;letter-spacing:.15em;}
+.qg-info{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
+.qg-tag{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#C9A84C;}
+.qg-nm{font-size:21px;font-weight:800;color:#F5F0E8;margin-top:2px;}
+.qg-pr{font-size:12px;color:#cfc9bd;text-align:right;white-space:nowrap;}
+.qg-pr b{display:block;font-size:17px;color:#E2C07A;}
+.qg-arr{position:absolute;top:128px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:rgba(20,18,14,.85);
+  color:#C9A84C;font-size:24px;line-height:1;z-index:200;cursor:pointer;padding:0;}
+.qg-arr.l{left:0}.qg-arr.r{right:0}
+.qg-desc{color:#9a958c;font-size:13.5px;line-height:1.45;max-width:320px;min-height:39px;margin:12px auto 0;}
+.qg .qp-cta{margin-top:12px}
+@media (min-width:900px){.qg{display:none}}
+@media (max-width:899px){.qp > .qp-track,.qp > .qp-dots,.qp > .qp-hint{display:none!important}}
+@media (prefers-reduced-motion: reduce){.qg-card{transition:none}}
 `;
+// Girello dei modelli (telefono): scheda scelta al centro, la precedente inclinata a sinistra,
+// le successive impilate a destra; si sfoglia col dito da destra a sinistra o con le frecce, a giro continuo.
+// Home viene ricostruito a ogni cambio di stato di App: l'indice vive qui e in QG_LAST (sopravvive ai rimontaggi);
+// ad App passa solo quando si sceglie il modello.
+let QG_LAST = null;
+function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
+  const N = models.length;
+  const [cur, setCur] = useState(() => (QG_LAST !== null ? QG_LAST : index) % N);
+  const pos = useRef(cur);
+  const cardsRef = useRef([]);
+  const drag = useRef(null);
+  const moved = useRef(false);
+  const wrap = (x) => { let r = ((x % N) + N) % N; if (r > N - 2) r -= N; return r; };
+  const place = (anim) => {
+    cardsRef.current.forEach((c, i) => {
+      if (!c) return;
+      const r = wrap(i - pos.current);
+      let x, y, sc, rot, op, br;
+      if (r < 0) { const k = Math.min(1, -r); x = -k * 72; y = k * 14; sc = 1 - k * 0.1; rot = -k * 8; op = 1 - k * 0.25; br = 1 - k * 0.35; }
+      else { x = r * 7; y = 0; sc = 1 - r * 0.09; rot = r * 1.2; op = r > 2.5 ? 1 - (r - 2.5) * 0.9 : 1; br = 1 - r * 0.2; }
+      c.style.transition = anim ? "" : "none";
+      c.style.transform = "translate(" + x + "%," + y + "px) scale(" + sc + ") rotate(" + rot + "deg)";
+      c.style.zIndex = String(Math.round(100 - Math.abs(r) * 10 - (r < 0 ? 5 : 0)));
+      c.style.opacity = String(op);
+      c.style.filter = Math.abs(r) > 0.05 ? "brightness(" + br + ")" : "none";
+    });
+  };
+  useEffect(() => { place(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const settle = (p) => {
+    pos.current = p; place(true);
+    const c = ((p % N) + N) % N; QG_LAST = c; setCur(c);
+  };
+  const go = (d) => settle(Math.round(pos.current) + d);
+  const onDown = (e) => { if (e.target.closest(".qg-arr")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
+  const onMove = (e) => {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { d.on = true; moved.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} } else if (Math.abs(dy) > 10) { drag.current = null; return; } else return; }
+    pos.current = d.p0 + Math.max(-1.2, Math.min(1.2, -dx / 240)); place(false);
+  };
+  const onUp = () => {
+    const d = drag.current; drag.current = null; if (!d || !d.on) return;
+    const f = pos.current - d.p0; settle(d.p0 + (f > 0.18 ? 1 : f < -0.18 ? -1 : 0));
+    setTimeout(() => { moved.current = false; }, 60);
+  };
+  const m = models[cur];
+  return (
+    <div className="qg">
+      <div className="qg-wheel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        {models.map((md, i) => (
+          <div key={md.id} ref={el => { cardsRef.current[i] = el; }} className={"qg-card" + (i === cur ? " on" : "")}
+            onClick={() => { if (moved.current) return; const r = wrap(i - Math.round(pos.current)); if (Math.round(r)) go(Math.round(r)); }}
+            role="button" aria-label={md.tag} aria-pressed={i === cur}>
+            <span className="qg-letter">{md.id}</span>
+            <img src={"/images/modelli-scontornati/golf-cart-modello-" + md.id.toLowerCase() + ".webp"} alt={t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " " + md.tag}
+              loading={i < 2 || i === N - 1 ? "eager" : "lazy"} decoding="async" draggable="false"/>
+            <div className="qg-info">
+              <div><div className="qg-tag">{md.tag}</div><div className="qg-nm">{t6("Model","Modelo","Modello","Modèle","Model","Модель")} {md.id}</div></div>
+              <div className="qg-pr">{t("from","desde","da")}<b>${md.price.toLocaleString("en-US")}</b></div>
+            </div>
+          </div>
+        ))}
+        <button className="qg-arr l" onClick={() => go(-1)} aria-label={t6("Previous","Anterior","Precedente","Précédent","Poprzedni","Назад")}>‹</button>
+        <button className="qg-arr r" onClick={() => go(1)} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
+      </div>
+      <div className="qp-dots" style={{display:"flex"}}>{models.map((md, i) => (<button key={md.id} className={i === cur ? "on" : ""} onClick={() => go(wrap(i - Math.round(pos.current)))} aria-label={md.tag}/>))}</div>
+      <div className="qg-desc">{t(m.desc.en, m.desc.es, m.desc.it)}</div>
+      <button className="qp-cta" onClick={() => { setIndex(cur); onChoose(m.id); }}>
+        {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {m.tag} →
+      </button>
+      <div className="qp-hint" style={{display:"block"}}>‹ {t6("Swipe to choose the model","Desliza para elegir el modelo","Scorri per scegliere il modello","Faites glisser pour choisir le modèle","Przesuń, aby wybrać model","Проведите, чтобы выбрать модель")} ›</div>
+    </div>
+  );
+}
 function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
   const trackRef = useRef(null);
   const timer = useRef(null);
@@ -2486,6 +2584,7 @@ function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
     <div className="qp">
       <style>{QP_CSS}</style>
       <div className="qp-kicker">{t6("Choose your golf cart","Elige tu golf cart","Scegli il tuo golf cart","Choisissez votre golf cart","Wybierz swój wózek golfowy","Выберите свой гольф-кар")}</div>
+      <ModelWheel models={models} index={index} setIndex={setIndex} onChoose={onChoose} t={t} t6={t6}/>
       <div className="qp-track" ref={trackRef} onScroll={onScroll}>
         {models.map((m,i)=>(
           <div className="qp-slide" key={m.id}>
@@ -3408,11 +3507,7 @@ export default function App() {
           <QuickPick models={MODELS} index={qpIndex} setIndex={setQpIndex} onChoose={chooseModelQuick} t={t} t6={t6}/>
 
           <div className="qp-more">
-            <button className="qp-link" onClick={()=>{upd("model",null);setPrevPage(page);setPage("configurator");setStep(-1);}}>{t("Configure your own","Configura el tuyo","Configura il tuo")}</button>
-            <span className="qp-dot">·</span>
-            <button className="qp-link" onClick={()=>setPage("readyModels")}>{t("Pre-configured models","Modelos preconfigurados","Modelli configurati")}</button>
-            <span className="qp-dot">·</span>
-            <button className="qp-link" onClick={()=>setPage("service")}>{t("Service","Asistencia","Assistenza")}</button>
+            <button className="qp-chip" onClick={()=>setPage("readyModels")}>{t6("Ready for delivery","Entrega inmediata","Pronta consegna","Livraison immédiate","Dostępne od ręki","В наличии")}</button>
           </div>
         </div>
 
@@ -3428,12 +3523,12 @@ export default function App() {
               {icon:"☀️",
                 title:t6("500 W Solar","Solar 500 W","Solare 500 W","Solaire 500 W","Solar 500 W","Солнечная панель 500 Вт"),
                 sub:t6("Included","Incluido","Incluso","Inclus","W cenie","Включено")},
-              {icon:"🚚",
-                title:t6("Standard Delivery","Entrega estándar","Consegna standard","Livraison standard","Standardowa dostawa","Стандартная доставка"),
-                sub:t6("Dominican Republic","República Dominicana","Repubblica Dominicana","République dominicaine","Dominikana","Доминиканская Республика")},
+              {icon:"🤝",
+                title:t6("Direct Assistance","Asistencia directa","Assistenza diretta","Assistance directe","Bezpośrednia pomoc","Прямая поддержка"),
+                sub:t6("One direct contact from configuration to delivery.","Un contacto directo desde la configuración hasta la entrega.","Un contatto diretto dalla configurazione fino alla consegna.","Un contact direct de la configuration jusqu'à la livraison.","Jeden bezpośredni kontakt od konfiguracji aż po dostawę.","Один прямой контакт — от конфигурации до доставки.")},
               {icon:"🛡️",
                 title:t6("12-Month Warranty","Garantía 12 meses","Garanzia 12 mesi","Garantie 12 mois","12 miesięcy gwarancji","Гарантия 12 месяцев"),
-                sub:t6("Included","Incluida","Inclusa","Incluse","W cenie","Включена")},
+                sub:t6("On the vehicle · 5 years on the battery","En el vehículo · 5 años en la batería","Sul veicolo · 5 anni sulla batteria","Sur le véhicule · 5 ans sur la batterie","Na pojazd · 5 lat na baterię","На автомобиль · 5 лет на батарею")},
               {icon:"🎨",
                 title:t6("Customizable","Personalizable","Personalizzabile","Personnalisable","Personalizowany","Настраиваемый"),
                 sub:t6("Your choices","Tú eliges","Scegli tu","À vous de choisir","Ty wybierasz","Вы выбираете")},
@@ -3447,207 +3542,6 @@ export default function App() {
           </div>
           <div style={{color:C.muted,fontSize:13.5,fontStyle:"italic",marginTop:24,maxWidth:560,marginLeft:"auto",marginRight:"auto"}}>
             {t6("The starting price already includes the essentials. Customize only what you want to change or add.","El precio inicial ya incluye lo esencial. Personaliza solo lo que quieras cambiar o añadir.","Il prezzo iniziale include già l'essenziale. Personalizza solo ciò che vuoi cambiare o aggiungere.","Le prix de départ inclut déjà l'essentiel. Personnalisez uniquement ce que vous souhaitez modifier ou ajouter.","Cena początkowa obejmuje już najważniejsze elementy. Personalizuj tylko to, co chcesz zmienić lub dodać.","Начальная цена уже включает всё необходимое. Настраивайте только то, что хотите изменить или добавить.")}
-          </div>
-        </div>
-
-        <div style={{...S.sec,borderTop:"1px solid #222"}}>
-          <div style={{color:C.gold,fontSize:10,letterSpacing:4,fontWeight:700,marginBottom:14,textTransform:"uppercase"}}>
-            {t("Our categories","Nuestras categorías","Le nostre categorie")}
-          </div>
-          <h2 style={S.title}>{t("Golf Cart for every need","Golf Cart para cada necesidad","Golf Cart per ogni esigenza")}</h2>
-          <div style={{color:"#666",fontSize:13,marginBottom:24,lineHeight:1.7}}>
-            {t(
-              "We deliver electric golf carts across the whole country — see our ",
-              "Entregamos golf carts eléctricos en todo el país — consulta nuestros ",
-              "Consegniamo golf cart elettrici in tutto il paese — scopri i nostri "
-            )}
-            <a href="/golf-carts-dominican-republic" onClick={(e)=>navigateTo("/golf-carts-dominican-republic", e)} style={{color:C.gold,textDecoration:"underline",fontWeight:600}}>
-              {t("golf carts available across the Dominican Republic","golf carts disponibles en toda República Dominicana","golf cart disponibili in tutta la Repubblica Dominicana")}
-            </a>.{" "}
-            {t6(
-              "Based in Bayahibe? Discover our ",
-              "¿Estás en Bayahibe? Descubre nuestros ",
-              "Sei a Bayahibe? Scopri i nostri ",
-              "Vous êtes à Bayahibe ? Découvrez nos ",
-              "Jesteś w Bayahibe? Odkryj nasze ",
-              "Находитесь в Bayahibe? Ознакомьтесь с нашими "
-            )}
-            <a href="/golf-carts-bayahibe" onClick={(e)=>navigateTo("/golf-carts-bayahibe", e)} style={{color:C.gold,textDecoration:"underline",fontWeight:600}}>
-              {t6("golf carts in Bayahibe","golf carts en Bayahibe","golf cart a Bayahibe","voiturettes de golf à Bayahibe","wózki golfowe w Bayahibe","гольф-кары в Bayahibe")}
-            </a>.
-          </div>
-          <div style={S.goldLine}/>
-          <div style={S.grid2}>
-            {[
-              {icon:"⛳",en:"For Golf",es:"Para el Golf",it:"Per il Golf",items:[{en:"Golf courses",es:"Campos de golf",it:"Campi da golf"},{en:"Resorts",es:"Resorts",it:"Resort"},{en:"Hotels",es:"Hoteles",it:"Hotel"},{en:"Golfers",es:"Golfistas",it:"Golfisti"}]},
-              {icon:"🏡",en:"Road Use",es:"Uso Vial",it:"Uso Stradale",items:[{en:"Private residences",es:"Residencias privadas",it:"Residence private"},{en:"Gated communities",es:"Comunidades cerradas",it:"Comunità chiuse"},{en:"Bayahibe",es:"Bayahibe",it:"Bayahibe"},{en:"Casa de Campo",es:"Casa de Campo",it:"Casa de Campo"},{en:"Villas",es:"Villas",it:"Ville"}]},
-            ].map(cat=>(
-              <div key={cat.it} style={{background:C.card,border:"1px solid #222",borderRadius:20,padding:24}}>
-                <div style={{fontSize:32,marginBottom:10}}>{cat.icon}</div>
-                <div style={{color:C.gold,fontWeight:700,fontSize:18,marginBottom:12}}>{t(cat.en, cat.es, cat.it)}</div>
-                <ul style={{listStyle:"none",padding:0,margin:0}}>
-                  {cat.items.map(item=>(
-                    <li key={item.it} style={{color:C.muted,padding:"6px 0",borderBottom:"1px solid #222",fontSize:13}}>
-                      <span style={{color:C.gold}}>✦</span> {t(item.en, item.es, item.it)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div style={{marginTop:48}}>
-            <div style={{color:C.gold,fontSize:10,letterSpacing:4,fontWeight:700,marginBottom:14,textTransform:"uppercase",textAlign:"center"}}>
-              {t("Our Models","Nuestros Modelos","I Nostri Modelli")}
-            </div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12}}>
-              {MODELS.map(m=>(
-                <div key={m.id} onClick={()=>setPage("model-"+m.id.toLowerCase())} style={{background:C.card,border:"1px solid #222",borderRadius:16,padding:16,textAlign:"center",cursor:"pointer"}}>
-                  <div style={{height:80,display:"flex",alignItems:"center",justifyContent:"center",marginBottom:8}}>
-                    <Img k={m.imgKey} style={{maxHeight:"100%",maxWidth:"100%",objectFit:"contain"}}/>
-                  </div>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:13}}>{t(m.name.split(" / ")[0], m.name.split(" / ")[1], m.name.split(" / ")[2])}</div>
-                  <div style={{color:C.muted,fontSize:12,marginTop:2}}>{t("from","desde","da")} ${m.price.toLocaleString('en-US')}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={{marginTop:48,background:"linear-gradient(160deg,#151515,#0d0d0d)",border:"1.5px solid #C9A84C44",borderRadius:20,padding:"36px 28px",textAlign:"center"}}>
-            <div style={{color:C.gold,fontSize:10,letterSpacing:4,fontWeight:700,marginBottom:14,textTransform:"uppercase"}}>
-              {t6("The TAAAC Way","Modo TAAAC","Modo TAAAC","Mode TAAAC","Styl TAAAC","Стиль TAAAC")}
-            </div>
-            <h2 style={{...S.title,marginBottom:14}}>
-              {t6("Your golf cart, made around you.","Tu golf cart, hecho a tu medida.","Il tuo golf cart, fatto su misura per te.","Votre golf cart, conçu sur mesure pour vous.","Twój golf cart, dopasowany do Ciebie.","Ваш гольф-кар, созданный под вас.")}
-            </h2>
-            <p style={{color:C.muted,fontSize:14.5,lineHeight:1.8,maxWidth:560,margin:"0 auto 16px"}}>
-              {t6(
-                "Start with a complete configuration and personalize it to suit your style and needs. You choose the details; we take care of making it a reality and delivering it in the Dominican Republic.",
-                "Empieza con una configuración completa y personalízala según tu estilo y tus necesidades. Tú eliges los detalles; nosotros nos encargamos de hacerlo realidad y entregártelo en República Dominicana.",
-                "Parti da una configurazione completa e personalizzala in base al tuo stile e alle tue esigenze. Tu scegli i dettagli; noi ci occupiamo di realizzarla e consegnartela in Repubblica Dominicana.",
-                "Partez d'une configuration complète et personnalisez-la selon votre style et vos besoins. Vous choisissez les détails ; nous nous chargeons de la réaliser et de vous la livrer en République dominicaine.",
-                "Zacznij od kompletnej konfiguracji i dopasuj ją do swojego stylu oraz potrzeb. Ty wybierasz szczegóły, a my zajmujemy się realizacją i dostawą na terenie Dominikany.",
-                "Начните с полной комплектации и настройте её под свой стиль и потребности. Вы выбираете детали, а мы воплощаем конфигурацию в жизнь и доставляем гольф-кар по Доминиканской Республике."
-              )}
-            </p>
-            <div style={{color:C.goldLight,fontSize:13,fontWeight:600,fontStyle:"italic",maxWidth:520,margin:"0 auto 24px"}}>
-              {t6(
-                "A direct process, a clear configuration and a price based on what you actually choose.",
-                "Un proceso directo, una configuración clara y un precio basado en lo que realmente eliges.",
-                "Un processo diretto, una configurazione chiara e un prezzo basato su ciò che scegli davvero.",
-                "Un processus direct, une configuration claire et un prix basé sur ce que vous choisissez réellement.",
-                "Prosty proces, przejrzysta konfiguracja i cena oparta na tym, co naprawdę wybierasz.",
-                "Простой процесс, понятная конфигурация и цена, основанная на том, что вы действительно выбираете."
-              )}
-            </div>
-            <button style={S.goldBtn} onClick={()=>{upd("model",null);setPrevPage(page);setPage("configurator");setStep(-1);}}>
-              {t6("Configure your Golf Cart","Configura tu Golf Cart","Configura il tuo Golf Cart","Configurez votre Golf Cart","Skonfiguruj swój Golf Cart","Настройте свой Golf Cart")}
-            </button>
-          </div>
-
-          <div style={{marginTop:48,background:"linear-gradient(160deg,#171410,#0d0d0d)",border:"1.5px solid #C9A84C",borderRadius:22,padding:"40px 28px",textAlign:"center",boxShadow:"0 16px 44px rgba(201,168,76,0.12)"}}>
-            <h2 style={{...S.title,marginBottom:10}}>
-              {t6("Create your TAAAC.","Crea tu TAAAC.","Crea il tuo TAAAC.","Créez votre TAAAC.","Stwórz swojego TAAAC.","Создайте свой TAAAC.")}
-            </h2>
-            <p style={{color:C.muted,fontSize:14.5,lineHeight:1.7,maxWidth:520,margin:"0 auto 12px"}}>
-              {t6("Choose your model and personalize it around your style and needs.","Elige tu modelo y personalízalo según tu estilo y tus necesidades.","Scegli il tuo modello e personalizzalo in base al tuo stile e alle tue esigenze.","Choisissez votre modèle et personnalisez-le selon votre style et vos besoins.","Wybierz model i spersonalizuj go zgodnie ze swoim stylem i potrzebami.","Выберите модель и настройте её под свой стиль и потребности.")}
-            </p>
-            <div style={{color:C.goldLight,fontSize:13,fontWeight:600,fontStyle:"italic",maxWidth:480,margin:"0 auto 32px"}}>
-              {t6("See your configuration and price as you build.","Ve tu configuración y el precio mientras personalizas.","Vedi la tua configurazione e il prezzo mentre personalizzi.","Visualisez votre configuration et son prix pendant que vous la personnalisez.","Zobacz swoją konfigurację i cenę podczas personalizacji.","Смотрите свою конфигурацию и цену по мере настройки.")}
-            </div>
-
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:14,maxWidth:680,margin:"0 auto 32px"}}>
-              {[
-                t6("Choose your model","Elige tu modelo","Scegli il tuo modello","Choisissez votre modèle","Wybierz model","Выберите модель"),
-                t6("Personalize it","Personalízalo","Personalizzalo","Personnalisez-le","Spersonalizuj go","Настройте его"),
-                t6("Review your configuration","Revisa tu configuración","Controlla la tua configurazione","Vérifiez votre configuration","Sprawdź swoją konfigurację","Проверьте конфигурацию"),
-                t6("Send your request","Envía tu solicitud","Invia la tua richiesta","Envoyez votre demande","Wyślij zapytanie","Отправьте запрос"),
-              ].map((label,i)=>(
-                <div key={i} style={{background:"#0000002a",border:"1px solid #C9A84C33",borderRadius:14,padding:"16px 10px"}}>
-                  <div style={{width:26,height:26,borderRadius:"50%",background:"linear-gradient(135deg,#C9A84C,#E2C07A)",color:"#000",fontWeight:800,fontSize:13,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 8px"}}>{i+1}</div>
-                  <div style={{color:C.white,fontWeight:600,fontSize:12.5,lineHeight:1.4}}>{label}</div>
-                </div>
-              ))}
-            </div>
-
-            <button style={S.goldBtn} onClick={()=>{upd("model",null);setPrevPage(page);setPage("configurator");setStep(-1);}}>
-              {t6("Configure your Golf Cart","Configura tu Golf Cart","Configura il tuo Golf Cart","Configurez votre Golf Cart","Skonfiguruj swój Golf Cart","Настройте свой Golf Cart")}
-            </button>
-            <div style={{marginTop:14}}>
-              <span onClick={()=>setPage("readyModels")} style={{color:C.muted,fontSize:13.5,textDecoration:"underline",cursor:"pointer"}}>
-                {t6("Prefer one already configured? View available models.","¿Prefieres uno ya configurado? Ver modelos disponibles.","Preferisci un modello già configurato? Vedi i modelli disponibili.","Vous préférez un modèle déjà configuré ? Voir les modèles disponibles.","Wolisz gotową konfigurację? Zobacz dostępne modele.","Предпочитаете готовую конфигурацию? Посмотрите доступные модели.")}
-              </span>
-            </div>
-          </div>
-
-          <div style={{marginTop:48,background:C.card,border:"1px solid #222",borderRadius:20,padding:"36px 28px",textAlign:"center"}}>
-            <h2 style={{...S.title,marginBottom:10}}>
-              {t6("Support you can count on.","Un soporte en el que puedes confiar.","Un supporto su cui puoi contare.","Un accompagnement sur lequel vous pouvez compter.","Wsparcie, na którym możesz polegać.","Поддержка, на которую можно рассчитывать.")}
-            </h2>
-            <p style={{color:C.muted,fontSize:14,lineHeight:1.7,maxWidth:540,margin:"0 auto 28px"}}>
-              {t6("Direct assistance from your first configuration through delivery and beyond.","Atención directa desde tu primera configuración hasta la entrega y después.","Assistenza diretta dalla prima configurazione fino alla consegna e anche dopo.","Un accompagnement direct dès votre première configuration, jusqu'à la livraison et au-delà.","Bezpośrednie wsparcie od pierwszej konfiguracji, przez dostawę i również później.","Прямая поддержка от первой конфигурации до доставки и после неё.")}
-            </p>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:16,maxWidth:760,margin:"0 auto"}}>
-              {[
-                {icon:"🛡️",
-                  title:t6("12-Month Warranty","Garantía de 12 meses","Garanzia di 12 mesi","Garantie de 12 mois","12-miesięczna gwarancja","Гарантия 12 месяцев"),
-                  desc:t6("Clear coverage from delivery.","Cobertura clara desde la entrega.","Copertura chiara dalla consegna.","Une couverture claire dès la livraison.","Jasne warunki ochrony od momentu dostawy.","Понятные условия гарантии с момента доставки.")},
-                {icon:"🚚",
-                  title:t6("Standard Delivery","Entrega estándar","Consegna standard","Livraison standard","Standardowa dostawa","Стандартная доставка"),
-                  desc:t6("Standard delivery included for Bayahibe and Dominicus; other areas are quoted separately.","Entrega estándar incluida para Bayahibe y Dominicus; otras zonas se cotizan aparte.","Consegna standard inclusa per Bayahibe e Dominicus; per le altre zone il costo va calcolato a parte.","Livraison standard incluse pour Bayahibe et Dominicus ; les autres zones sont calculées séparément.","Standardowa dostawa wliczona dla Bayahibe i Dominicus; inne strefy są wyceniane osobno.","Стандартная доставка включена для Баяибе и Доминикуса; другие зоны рассчитываются отдельно.")},
-                {icon:"🤝",
-                  title:t6("Direct Support","Atención directa","Assistenza diretta","Assistance directe","Bezpośrednie wsparcie","Прямая поддержка"),
-                  desc:t6("One direct point of contact from configuration to delivery.","Un contacto directo desde la configuración hasta la entrega.","Un contatto diretto dalla configurazione fino alla consegna.","Un contact direct de la configuration jusqu'à la livraison.","Jeden bezpośredni kontakt od konfiguracji aż po dostawę.","Один прямой контакт от конфигурации до доставки.")},
-              ].map((pillar,i)=>(
-                <div key={i} style={{background:"#0000002a",border:"1px solid #C9A84C33",borderRadius:14,padding:"20px 14px"}}>
-                  <div style={{fontSize:26,marginBottom:8}}>{pillar.icon}</div>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:14,marginBottom:6}}>{pillar.title}</div>
-                  <div style={{color:C.muted,fontSize:13.5,lineHeight:1.5}}>{pillar.desc}</div>
-                </div>
-              ))}
-            </div>
-            <div style={{marginTop:20}}>
-              <span onClick={()=>setPage("maintenance")} style={{color:C.muted,fontSize:12.5,textDecoration:"underline",cursor:"pointer"}}>
-                {t6("Want even more peace of mind? Discover TAAAC Care →","¿Quieres aún más tranquilidad? Descubre TAAAC Care →","Vuoi ancora più tranquillità? Scopri TAAAC Care →","Vous voulez encore plus de tranquillité d'esprit ? Découvrez TAAAC Care →","Chcesz jeszcze więcej spokoju ducha? Poznaj TAAAC Care →","Хотите ещё больше спокойствия? Узнайте о TAAAC Care →")}
-              </span>
-            </div>
-          </div>
-
-          <div style={{marginTop:48}}>
-            <h2 style={{...S.title,textAlign:"center",marginBottom:8}}>
-              {t6("Golf Cart Guides","Guías de Golf Cart","Guide Golf Cart","Guides Golf Cart","Poradniki Golf Cart","Гайды по гольф-карам")}
-            </h2>
-            <p style={{color:C.muted,fontSize:14,lineHeight:1.7,textAlign:"center",maxWidth:560,margin:"0 auto 24px"}}>
-              {t6("Practical advice to help you choose, configure and understand your golf cart.","Consejos prácticos para ayudarte a elegir, configurar y conocer mejor tu golf cart.","Consigli pratici per aiutarti a scegliere, configurare e conoscere meglio il tuo golf cart.","Des conseils pratiques pour vous aider à choisir, configurer et mieux comprendre votre golf cart.","Praktyczne porady, które pomogą Ci wybrać, skonfigurować i lepiej poznać swój golf cart.","Практические советы, которые помогут выбрать, настроить и лучше понять ваш гольф-кар.")}
-            </p>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:14,marginBottom:20}}>
-              {[
-                {slug:"como-elegir-carrito-de-golf-republica-dominicana",
-                  title:t6("How to Choose a Golf Cart in the Dominican Republic","Cómo Elegir un Carrito de Golf en República Dominicana","Come Scegliere un Golf Cart nella Repubblica Dominicana","Comment Choisir un Golf Cart en République Dominicaine","Jak Wybrać Wózek Golfowy w Dominikanie","Как Выбрать Гольф-кар в Доминиканской Республике")},
-                {slug:"bateria-litio-vs-plomo-carrito-de-golf",
-                  title:t6("Lithium vs Lead Battery for a Golf Cart","Batería de Litio vs Plomo para Carrito de Golf","Batteria al Litio vs Piombo per un Golf Cart","Batterie Lithium vs Plomb pour un Golf Cart","Bateria Litowa czy Ołowiowa do Wózka Golfowego","Литиевая или Свинцовая Батарея для Гольф-кара")},
-                {slug:"carrito-de-golf-2-4-o-6-plazas",
-                  title:t6("2, 4, or 6-Seat Golf Cart: Which Should You Choose?","Carrito de Golf de 2, 4 o 6 Plazas: ¿Cuál Elegir?","Golf Cart da 2, 4 o 6 Posti: Quale Scegliere?","Golf Cart 2, 4 ou 6 Places : Lequel Choisir ?","Wózek Golfowy na 2, 4 czy 6 Miejsc: Który Wybrać?","Гольф-кар на 2, 4 или 6 Мест: Что Выбрать?")},
-              ].map(guide=>(
-                <a key={guide.slug} href={`/${guide.slug}`} onClick={(e)=>navigateTo(`/${guide.slug}`, e)} style={{...S.card(false),textDecoration:"none",color:"inherit",display:"block"}}>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:14,lineHeight:1.4,marginBottom:10}}>{guide.title}</div>
-                  <div style={{color:C.gold,fontWeight:600,fontSize:12.5}}>{t6("Read the guide →","Leer la guía →","Leggi la guida →","Lire le guide →","Przeczytaj poradnik →","Читать гайд →")}</div>
-                </a>
-              ))}
-            </div>
-            <div style={{textAlign:"center"}}>
-              <a href="/guias" onClick={(e)=>navigateTo("/guias", e)} style={{color:C.gold,textDecoration:"underline",cursor:"pointer",fontWeight:600,fontSize:13}}>
-                {t6("View all guides","Ver todas las guías","Vedi tutte le guide","Voir tous les guides","Zobacz wszystkie poradniki","Смотреть все гайды")}
-              </a>
-            </div>
-          </div>
-
-          <div style={{marginTop:48,background:"linear-gradient(135deg,#C9A84C12,#C9A84C04)",border:"1.5px solid #C9A84C44",borderRadius:20,padding:"32px 24px",textAlign:"center"}}>
-            <div style={{fontSize:32,marginBottom:10}}>🤝</div>
-            <div style={{color:C.white,fontWeight:800,fontSize:18,marginBottom:20}}>{t("Want to grow with us?","¿Quieres crecer con nosotros?","Vuoi crescere con noi?")}</div>
-            <button style={S.goldBtn} onClick={()=>setPage("partner")}>
-              {t("Partner with us","Colabora con nosotros","Collabora con noi")}
-            </button>
           </div>
         </div>
 

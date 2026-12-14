@@ -31,10 +31,19 @@ async function clickText(matcher) {
   fireEvent.click(screen.getByText(matcher));
 }
 
+// Dalla Home apre il configuratore completo passando da "Ready for delivery" -> "Configure your own personal model".
+async function openOwnConfigurator() {
+  fireEvent.click(screen.getByText(/Ready for delivery/i));
+  await waitFor(() => {
+    expect(screen.getByText(/Configure your own personal model/i)).toBeInTheDocument();
+  }, { timeout: 15000 });
+  fireEvent.click(screen.getByText(/Configure your own personal model/i));
+}
+
 // Apre il configuratore dalla Home e arriva allo step -1 ("Name your Golf Cart").
 async function openConfigurator() {
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
   await waitFor(() => {
     expect(screen.getByText(/Name your Golf Cart/i)).toBeInTheDocument();
   }, { timeout: 15000 });
@@ -83,6 +92,7 @@ async function expectLiveTotal(expectedAmount) {
 // (non ha alcun impatto sulla logica testata).
 beforeAll(() => {
   window.scrollTo = jest.fn();
+  Element.prototype.scrollTo = jest.fn();
 });
 
 // Il sito salva automaticamente in localStorage la configurazione in corso (funzione "riprendi bozza"),
@@ -105,7 +115,7 @@ test('1. il sito si carica senza errori (smoke test base)', () => {
 
 test('2. il configuratore si apre dalla Home e mostra "Name your Golf Cart"', async () => {
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
 
   // ConfiguratorPage e' lazy-loaded: aspettiamo che il chunk venga caricato.
   // Timeout esteso a 3s: con PropTypes attivo (solo in sviluppo/test), i controlli aggiuntivi
@@ -117,7 +127,7 @@ test('2. il configuratore si apre dalla Home e mostra "Name your Golf Cart"', as
 
 test('3. il bottone Indietro dal configuratore riporta alla Home (fix bug prevPage)', async () => {
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
 
   await waitFor(() => {
     expect(screen.getByText(/Name your Golf Cart/i)).toBeInTheDocument();
@@ -125,10 +135,9 @@ test('3. il bottone Indietro dal configuratore riporta alla Home (fix bug prevPa
 
   fireEvent.click(screen.getByText(/← Back/i));
 
-  // Dopo "Indietro" dobbiamo essere tornati sulla Home, non su "chooseMode".
-  // Verifichiamo che la card "Configure your own" della Home sia di nuovo visibile.
+  // Dopo "Indietro" dobbiamo essere tornati alla pagina di partenza ("Ready for delivery"), non su "chooseMode".
   await waitFor(() => {
-    expect(screen.getByText(/Configure your own/i)).toBeInTheDocument();
+    expect(screen.getByText(/Configure your own personal model/i)).toBeInTheDocument();
   }, { timeout: 15000 });
   // E che la schermata del configuratore non sia piu' presente.
   expect(screen.queryByText(/Name your Golf Cart/i)).not.toBeInTheDocument();
@@ -136,7 +145,7 @@ test('3. il bottone Indietro dal configuratore riporta alla Home (fix bug prevPa
 
 test('4. il prezzo base del Modello A ($10,950) viene mostrato correttamente nel configuratore', async () => {
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
 
   await waitFor(() => {
     expect(screen.getByText(/Name your Golf Cart/i)).toBeInTheDocument();
@@ -167,7 +176,7 @@ afterEach(() => {
 
 test('5. i prezzi base dei 4 modelli (A/B/C/D) sono mostrati correttamente', async () => {
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
   await waitFor(() => {
     expect(screen.getByText(/Name your Golf Cart/i)).toBeInTheDocument();
   }, { timeout: 15000 });
@@ -387,7 +396,7 @@ test('11. la navigazione base del configuratore rispetta le regole di step (Next
 
 test('12. la configurazione in corso viene salvata e proposta per la ripresa (localStorage)', async () => {
   const { unmount } = render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
   await waitFor(() => {
     expect(screen.getByText(/Name your Golf Cart/i)).toBeInTheDocument();
   }, { timeout: 15000 });
@@ -412,7 +421,7 @@ test('12. la configurazione in corso viene salvata e proposta per la ripresa (lo
   unmount();
   window.history.pushState({}, '', '/');
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
 
   // Il banner di ripresa bozza deve comparire con il testo atteso.
   await waitFor(() => {
@@ -429,7 +438,7 @@ test('12. la configurazione in corso viene salvata e proposta per la ripresa (lo
 
 test('13. il cambio lingua (EN -> FR) aggiorna il testo dell\'interfaccia', async () => {
   render(<App />);
-  expect(screen.getByText(/Configure your own/i)).toBeInTheDocument();
+  expect(screen.getByText(/Ready for delivery/i)).toBeInTheDocument();
 
   fireEvent.click(screen.getByText(/Select your language/i));
   const frButton = screen.getByText((content, element) =>
@@ -438,9 +447,9 @@ test('13. il cambio lingua (EN -> FR) aggiorna il testo dell\'interfaccia', asyn
   fireEvent.click(frButton);
 
   await waitFor(() => {
-    expect(screen.getByText(/Configurez la vôtre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Livraison immédiate/i)).toBeInTheDocument();
   }, { timeout: 15000 });
-  expect(screen.queryByText(/Configure your own/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Ready for delivery/i)).not.toBeInTheDocument();
 });
 
 test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre WhatsApp con il numero e il totale corretti, e il messaggio email interno riporta totale e schema di pagamento 40/40/20', async () => {
@@ -532,7 +541,7 @@ test('15. una bozza salvata più vecchia di 5 giorni non viene proposta per la r
   localStorage.setItem('golfcart_draft', JSON.stringify(staleDraft));
 
   render(<App />);
-  fireEvent.click(screen.getByText(/Configure your own/i));
+  await openOwnConfigurator();
 
   // Il banner di ripresa bozza non deve comparire: la bozza è scaduta.
   await waitFor(() => {
