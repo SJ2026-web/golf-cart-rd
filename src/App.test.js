@@ -33,7 +33,7 @@ async function clickText(matcher) {
 
 // Dalla Home apre il configuratore completo passando da "Ready for delivery" -> "Configure your own personal model".
 async function openOwnConfigurator() {
-  fireEvent.click(screen.getByText(/Ready for delivery/i));
+  fireEvent.click(screen.getByText(/Choose ready for delivery/i));
   await waitFor(() => {
     expect(screen.getByText(/Configure your own personal model/i)).toBeInTheDocument();
   }, { timeout: 15000 });
@@ -438,7 +438,7 @@ test('12. la configurazione in corso viene salvata e proposta per la ripresa (lo
 
 test('13. il cambio lingua (EN -> FR) aggiorna il testo dell\'interfaccia', async () => {
   render(<App />);
-  expect(screen.getByText(/Ready for delivery/i)).toBeInTheDocument();
+  expect(screen.getByText(/Choose ready for delivery/i)).toBeInTheDocument();
 
   fireEvent.click(screen.getByText(/Select your language/i));
   const frButton = screen.getByText((content, element) =>
@@ -447,9 +447,9 @@ test('13. il cambio lingua (EN -> FR) aggiorna il testo dell\'interfaccia', asyn
   fireEvent.click(frButton);
 
   await waitFor(() => {
-    expect(screen.getByText(/Livraison immédiate/i)).toBeInTheDocument();
+    expect(screen.getByText(/Choisir livraison immédiate/i)).toBeInTheDocument();
   }, { timeout: 15000 });
-  expect(screen.queryByText(/Ready for delivery/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Choose ready for delivery/i)).not.toBeInTheDocument();
 });
 
 test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre WhatsApp con il numero e il totale corretti, e il messaggio email interno riporta totale e schema di pagamento 40/40/20', async () => {

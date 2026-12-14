@@ -3573,7 +3573,7 @@ export default function App() {
           <QuickPick models={MODELS} index={qpIndex} setIndex={setQpIndex} onChoose={chooseModelQuick} t={t} t6={t6}/>
 
           <div className="qp-more">
-            <button className="qp-chip" onClick={()=>setPage("readyModels")}>{t6("Ready for delivery","Entrega inmediata","Pronta consegna","Livraison immédiate","Dostępne od ręki","В наличии")}</button>
+            <button className="qp-chip" onClick={()=>setPage("readyModels")}>{t6("Choose ready for delivery","Elige entrega inmediata","Scegli pronta consegna","Choisir livraison immédiate","Wybierz dostępne od ręki","Выбрать из наличия")}</button>
           </div>
         </div>
 
