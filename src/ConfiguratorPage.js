@@ -696,6 +696,11 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
     const steerList = cfg.model==="A" ? STEERING.filter(s=>s.id==="standard") : [stdSteer, ...STEERING.filter(s=>s.id!=="standard" && s.id!==defaultSteerId)].filter(Boolean);
     const tireList = [stdTire, ...TIRES.filter(tire=>tire.id==="offroad-14"), ...TIRES.filter(tire=>tire.type==="grass" && (cfg.model==="A" || tire.id!=="grass-10"))].filter(Boolean);
     void stdWind;
+    const tirePx = id => (cfg.model && TIRE_PRICE_EXTRA[cfg.model] && TIRE_PRICE_EXTRA[cfg.model][id]) || 0;
+    const tireGroups = [
+      {key:"grass", label:t("Grass","Césped","Da prato"), sizes:TIRES.filter(x=>x.type==="grass" && (cfg.model==="A" || x.id!=="grass-10"))},
+      {key:"offroad", label:t("Road","Carretera","Da strada"), sizes:TIRES.filter(x=>x.type==="offroad")},
+    ].map(g=>({...g, sizes:g.sizes.map(x=>({...x, inch:x.id.split("-")[1]}))})).filter(g=>g.sizes.length);
     const pod = (o, i, on, onClick, extra) => (
       <button key={o.id} type="button" className={"cf-pod"+(on?" on":"")} onClick={onClick} aria-pressed={on}>
         <div className="cf-wrap"><div className="cf-obj" style={{animationDelay:(-i*0.8)+"s"}}><Img k={o.imgKey} eager={false} style={{width:"100%",height:"100%"}}/></div></div>
@@ -739,6 +744,16 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
 .cf-lbl{font-size:12.5px;font-weight:600;color:#cfc9bd;max-width:132px;line-height:1.3;text-align:center;}
 .cf-pod.on .cf-lbl{color:#E2C07A}
 .cf-pr{font-size:11.5px;color:#8d887f;}
+.cf-fit{justify-content:center;overflow:visible;}
+.cf-fit .cf-wrap{background:none;border:none;cursor:pointer;color:inherit;}
+.cf-sizes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.cf-size{background:rgba(255,255,255,.04);border:1px solid #3a352c;border-radius:12px;color:#cfc9bd;font-family:inherit;font-size:13px;font-weight:700;padding:6px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;transition:all .25s;}
+.cf-size small{font-size:9.5px;font-weight:600;color:#8d887f;}
+.cf-size.on{border-color:#2ECC71;box-shadow:0 0 0 1px #2ECC71,0 0 10px rgba(46,204,113,.3);color:#E2C07A;}
+.cf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;padding:14px 0 18px;justify-items:center;}
+.cf-grid2 .cf-pod{width:100%;max-width:160px;}
+.cf-grid2 .cf-wrap{width:100%;box-sizing:border-box;}
+.cf-grid2 .cf-obj{width:100%;height:auto;aspect-ratio:132/104;}
 @media (prefers-reduced-motion: reduce){.cf-obj{animation:none}}
 `}</style>
         <div className="cf-row">
@@ -755,8 +770,26 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             "Jaki charakter będzie mieć {name}?",
             "Какой характер будет у {name}?"
           )}</h2>
-          <div className="cf-row">
-            {tireList.map((tire,i)=>pod(tire, i+1, cfg.tire===tire.id, ()=>upd("tire",tire.id), (cfg.model && TIRE_PRICE_EXTRA[cfg.model] && TIRE_PRICE_EXTRA[cfg.model][tire.id]) || 0))}
+          <div className="cf-row cf-fit">
+            {tireGroups.map((g,gi)=>{
+              const on = g.sizes.some(x=>x.id===cfg.tire);
+              const cur = g.sizes.find(x=>x.id===cfg.tire) || g.sizes[0];
+              return (
+                <div key={g.key} className={"cf-pod"+(on?" on":"")}>
+                  <button type="button" className="cf-wrap" onClick={()=>upd("tire",cur.id)} aria-pressed={on}>
+                    <div className="cf-obj" style={{animationDelay:(-gi*0.8-0.4)+"s"}}><Img k={cur.imgKey} eager={false} style={{width:"100%",height:"100%"}}/></div>
+                  </button>
+                  <div className="cf-lbl">{g.label}</div>
+                  <div className="cf-sizes">
+                    {g.sizes.map(x=>{ const xp=tirePx(x.id); return (
+                      <button key={x.id} type="button" className={"cf-size"+(cfg.tire===x.id?" on":"")} onClick={()=>upd("tire",x.id)} aria-pressed={cfg.tire===x.id}>
+                        {x.inch}"<small>{xp>0 ? "+$"+xp : t("Included","Incluido","Incluso")}</small>
+                      </button>
+                    );})}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -780,7 +813,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
               "Выбери лобовое стекло, которое будет сопровождать каждую поездку."
             )}
           </div>
-          <div className="cf-row">
+          <div className="cf-grid2">
             {WINDSHIELDS.map((w,i)=>pod(w, i+2, cfg.windshield===w.id, ()=>upd("windshield",w.id), w.price||0))}
           </div>
         </div>

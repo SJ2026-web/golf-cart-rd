@@ -222,16 +222,13 @@ test('7. il supplemento pneumatici (Off-Road 14") viene sommato correttamente al
   await selectModel('A');
   await advanceFromStep(1, 4); // step 1 -> ... -> step 4 (sterzo/pneumatici/parabrezza)
 
-  // le ruote ora sono tutte visibili in fila (niente pannello da aprire)
-  // NB: dopo l'apertura del pannello sono presenti due elementi contenenti
-  // "Off-Road 14": l'etichetta informativa del pannello (con emoji 🏔️) e la
-  // card cliccabile. Usiamo un match esatto (con ancore) per selezionare
-  // solo la card, che contiene unicamente il testo `Off-Road 14"`.
-  const tireCard = /^Off-Road 14"$/i;
+  // ruote: due tipi (Da prato / Da strada) con le misure sotto; tocchiamo il 14" da strada (+$205)
+  let tireBtn;
   await waitFor(() => {
-    expect(screen.getByText(tireCard)).toBeInTheDocument();
+    tireBtn = screen.getAllByRole('button').find(b => /^14"\s*\+\$205$/.test(b.textContent.trim()));
+    expect(tireBtn).toBeTruthy();
   }, { timeout: 15000 });
-  fireEvent.click(screen.getByText(tireCard));
+  fireEvent.click(tireBtn);
 
   // Modello A (11080) + supplemento pneumatici Off-Road 14" (205) = 11285
   await expectLiveTotal('11285');

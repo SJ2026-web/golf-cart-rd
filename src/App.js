@@ -2105,9 +2105,11 @@ const QC_CSS = `
 .qc-more{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;color:#C9A84C;font-size:12.5px;font-weight:700;padding:6px 4px;}
 .qc-more-ic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,168,76,.45);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;background:rgba(201,168,76,.06);}
 .qc-note{color:#8d887f;font-size:12px;padding:0 18px;line-height:1.5;}
-.qc-bar{position:relative;margin:28px 10px 0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:20px;
+.qc-bar{position:relative;margin:28px 10px 0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;
   background:rgba(20,18,14,.72);border:1px solid rgba(201,168,76,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.6);}
-.qc-tot{flex:1;min-width:0}
+.qc-tot{flex:1;min-width:0;text-align:center}
+.qc-prev{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:1px solid rgba(201,168,76,.4);border-radius:14px;color:#C9A84C;font-size:18px;font-weight:700;padding:8px 12px;cursor:pointer;font-family:inherit;line-height:1;}
+.qc-prev span{font-size:11px;letter-spacing:.3px;}
 .qc-tot small{display:block;color:#8d887f;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;}
 .qc-tot b{font-size:22px;color:#E2C07A;font-variant-numeric:tabular-nums;}
 .qc-next{border:none;border-radius:14px;padding:14px 20px;font-size:15px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#000;white-space:nowrap;}
@@ -2303,7 +2305,6 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
       <style>{QC_CSS}</style>
       <div className="qc-inner">
         <div className="qc-top">
-          <button className="qc-back" onClick={onBack}>← {t6("Models","Modelos","Modelli","Modèles","Modele","Модели")}</button>
           <div className="qc-step">2 / 4 · {t6("Make it yours","Hazlo tuyo","Rendilo tuo","Faites-le vôtre","Uczyń go swoim","Сделайте его своим")}</div>
         </div>
         <div className="qc-stage">
@@ -2400,6 +2401,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
       </div>
 
       <div className="qc-bar">
+        <button className="qc-prev" onClick={onBack} aria-label={t6("Back to models","Volver a los modelos","Torna ai modelli","Retour aux modèles","Wróć do modeli","Назад к моделям")}>←<span>{t6("Models","Modelos","Modelli","Modèles","Modele","Модели")}</span></button>
         <div className="qc-tot"><small>{t6("Total","Total","Totale","Total","Razem","Итого")}</small><b>{money(shownTotal)}</b> <span style={{color:"#8d887f",fontSize:12}}>USD</span></div>
         <button className="qc-next" onClick={onNext}>{t6("Next","Siguiente","Avanti","Suivant","Dalej","Далее")} →</button>
       </div>
