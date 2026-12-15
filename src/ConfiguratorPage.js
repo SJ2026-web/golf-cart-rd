@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useState, useRef } from "react";
 
-function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, ru, fr, pl, Img, cartDisplayName}) {
+function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, ru, fr, pl, Img, cartDisplayName, PaintedCart}) {
   const t = (en,es,it) => lang==="ru"?ru(en):lang==="fr"?fr(en):lang==="pl"?pl(en):lang==="es"?es:lang==="it"?it:en;
   const [sent, setSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -206,7 +206,7 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
         <div style={{color:"#F5F0E8",fontWeight:800,fontSize:"clamp(1.4rem,4.2vw,2rem)",lineHeight:1.4,marginBottom:28}}>
           {t("Every detail carries your signature.","Cada detalle lleva tu firma.","Ogni dettaglio porta la tua firma.")}
         </div>
-        <Img k={model?.imgKey} style={{maxHeight:200,maxWidth:"100%",objectFit:"contain"}}/>
+        {PaintedCart ? <PaintedCart cfg={cfg}/> : <Img k={model?.imgKey} style={{maxHeight:200,maxWidth:"100%",objectFit:"contain"}}/>}
         <div style={{color:"#666",fontSize:11,marginTop:6,marginBottom:18}}>{t("Demo photo","Foto ilustrativa","Foto dimostrativa")}</div>
         <div style={{color:"#C9A84C",fontWeight:900,fontSize:"clamp(1.5rem,5vw,2.1rem)",marginBottom:12}}>🚗 {cartName}</div>
         <div style={{color:"#E2C07A",fontWeight:800,fontSize:26,letterSpacing:2,textTransform:"uppercase"}}>{t("Your Creation","Tu Creación","La Tua Creazione")}</div>
@@ -342,7 +342,7 @@ const CF_CSS = `
 // contorno verde della scelta, come nelle pagine di colore, sedili, volante, ruote e parabrezza
 const GREEN_SEL = { border:"1.5px solid #2ECC71", boxShadow:"0 0 0 1px #2ECC71,0 0 14px rgba(46,204,113,.3)" };
 
-function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg, upd, lang, totalPrice, showOptionals, setShowOptionals, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, TIRE_PRICE_EXTRA, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, RAL_COLORS, SEAT_COLORS, Img, GolfCartPreview, defaultMotorFor, defaultBatteryFor, motorPrice, batteryPrice, seatTypePrice, toggleOpt, ru, fr, pl, tNamePrefix, cartDisplayName, showRobotHint, SummaryBar, showSeatOpts, setShowSeatOpts, showSteerOpts, setShowSteerOpts, showOtherInch, setShowOtherInch, showGrass, setShowGrass, showWindOpts, setShowWindOpts, showTip, setShowTip, showBattOpts, setShowBattOpts, showMotorOpts, setShowMotorOpts, prevPage }) {
+function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg, upd, lang, totalPrice, showOptionals, setShowOptionals, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, TIRE_PRICE_EXTRA, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, RAL_COLORS, SEAT_COLORS, Img, GolfCartPreview, PaintedCart, defaultMotorFor, defaultBatteryFor, motorPrice, batteryPrice, seatTypePrice, toggleOpt, ru, fr, pl, tNamePrefix, cartDisplayName, showRobotHint, SummaryBar, showSeatOpts, setShowSeatOpts, showSteerOpts, setShowSteerOpts, showOtherInch, setShowOtherInch, showGrass, setShowGrass, showWindOpts, setShowWindOpts, showTip, setShowTip, showBattOpts, setShowBattOpts, showMotorOpts, setShowMotorOpts, prevPage }) {
   const model = MODELS.find(m=>m.id===cfg.model);
   const cartNameRef = useRef();
   const previewNameRef = useRef();
@@ -1088,6 +1088,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
         pl={pl}
         Img={Img}
         cartDisplayName={cartDisplayName}
+        PaintedCart={PaintedCart}
       />
     );
   }

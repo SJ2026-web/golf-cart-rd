@@ -2163,6 +2163,36 @@ const seatFile = (id) => id.replace("+", "p");
 // Libro sfogliabile: trascinando, la pagina corrente ruota attorno al "dorso" come una pagina di un libro;
 // rilasciando oltre la soglia gira del tutto e compare la configurazione successiva.
 // È definito a livello di modulo e montato da QuickConfig (stabile), quindi può tenere stato e riferimenti propri.
+// Foto del golf cart scelto, con carrozzeria e sedili nel colore scelto (per il riepilogo).
+// Se per quei posti non c'è ancora la foto, usa la configurazione più grande disponibile.
+function PaintedCart({ cfg }) {
+  const book = SEAT_BOOKS[cfg.model];
+  if (!book) return null;
+  const sid = book.ids.includes(cfg.seats) ? cfg.seats : book.ids[book.ids.length - 1];
+  const f = seatFile(sid);
+  const base = "/images/" + book.dir + "/";
+  const paint = cfg.bodyColor && cfg.bodyColor.hex ? cfg.bodyColor.hex : "#FFFFFF";
+  const mask = "url(" + base + "carrozzeria-" + book.pfx + "-" + f + ".png)";
+  const smask = "url(" + base + "sedili-" + book.pfx + "-" + f + ".png)";
+  const pstyle = { position:"absolute", inset:0, mixBlendMode:"multiply", WebkitMaskSize:"100% 100%", maskSize:"100% 100%", pointerEvents:"none" };
+  return (
+    <div className="pc-wrap">
+      <style>{`.pc-wrap{position:relative;width:min(92vw,520px);margin:0 auto}
+.pc-ph{position:relative;width:100%;aspect-ratio:900/760;animation:pcFloat 4.2s ease-in-out infinite}
+.pc-ph img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(0,0,0,.6))}
+.pc-sh{width:60%;height:18px;margin:-14px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));animation:pcShadow 4.2s ease-in-out infinite}
+@keyframes pcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pcShadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.82);opacity:.55}}
+@media (prefers-reduced-motion: reduce){.pc-ph,.pc-sh{animation:none}}`}</style>
+      <div className="pc-ph">
+        <img src={base + "golf-cart-" + book.pfx + "-" + f + ".webp"} alt={"Golf cart " + cfg.model + " " + sid} decoding="async"/>
+        {book.paintable && <div style={{ ...pstyle, backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>}
+        {book.paintable && book.seatPaintable && cfg.seatColor && cfg.seatColor.hex && <div style={{ ...pstyle, backgroundColor: cfg.seatColor.hex, WebkitMaskImage: smask, maskImage: smask }}/>}
+      </div>
+      <div className="pc-sh"/>
+    </div>
+  );
+}
 // Girello dei posti: stesse schede sfogliabili dei modelli; la scheda al centro è la scelta (contorno verde).
 let QS_HINTED = false;
 function SeatWheel({ ids, dir, pfx, paintable = true, seatPaintable = true, value, onChange, paint, seatPaint, label, priceLabel, tag, altText, hint, t6 }) {
@@ -4800,7 +4830,7 @@ export default function App() {
                 Loading...
               </div>
             }>
-              <ConfiguratorPage t={t} tName={tName} S={S} C={C} setPage={setPage} step={step} setStep={setStep} cfg={cfg} setCfg={setCfg} upd={upd} lang={lang} totalPrice={totalPrice} showOptionals={showOptionals} setShowOptionals={setShowOptionals} MODELS={MODELS} SEATS_OPTIONS={SEATS_OPTIONS} SEAT_PRICE_EXTRA={SEAT_PRICE_EXTRA} TIRE_PRICE_EXTRA={TIRE_PRICE_EXTRA} BATTERIES={BATTERIES} MOTORS={MOTORS} SEAT_TYPES={SEAT_TYPES} TIRES={TIRES} STEERING={STEERING} WINDSHIELDS={WINDSHIELDS} OPTIONAL_ITEMS={OPTIONAL_ITEMS} RAL_COLORS={RAL_COLORS} SEAT_COLORS={SEAT_COLORS} Img={Img} GolfCartPreview={GolfCartPreview} defaultMotorFor={defaultMotorFor} defaultBatteryFor={defaultBatteryFor} motorPrice={motorPrice} batteryPrice={batteryPrice} seatTypePrice={seatTypePrice} toggleOpt={toggleOpt} ru={ru} fr={fr} pl={pl} tNamePrefix={tNamePrefix} cartDisplayName={cartDisplayName} showRobotHint={showRobotHint} SummaryBar={SummaryBar} showSeatOpts={showSeatOpts} setShowSeatOpts={setShowSeatOpts} showSteerOpts={showSteerOpts} setShowSteerOpts={setShowSteerOpts} showOtherInch={showOtherInch} setShowOtherInch={setShowOtherInch} showGrass={showGrass} setShowGrass={setShowGrass} showWindOpts={showWindOpts} setShowWindOpts={setShowWindOpts} showTip={showTip} setShowTip={setShowTip} showBattOpts={showBattOpts} setShowBattOpts={setShowBattOpts} showMotorOpts={showMotorOpts} setShowMotorOpts={setShowMotorOpts} prevPage={prevPage} />
+              <ConfiguratorPage t={t} tName={tName} S={S} C={C} setPage={setPage} step={step} setStep={setStep} cfg={cfg} setCfg={setCfg} upd={upd} lang={lang} totalPrice={totalPrice} showOptionals={showOptionals} setShowOptionals={setShowOptionals} MODELS={MODELS} SEATS_OPTIONS={SEATS_OPTIONS} SEAT_PRICE_EXTRA={SEAT_PRICE_EXTRA} TIRE_PRICE_EXTRA={TIRE_PRICE_EXTRA} BATTERIES={BATTERIES} MOTORS={MOTORS} SEAT_TYPES={SEAT_TYPES} TIRES={TIRES} STEERING={STEERING} WINDSHIELDS={WINDSHIELDS} OPTIONAL_ITEMS={OPTIONAL_ITEMS} RAL_COLORS={RAL_COLORS} SEAT_COLORS={SEAT_COLORS} Img={Img} GolfCartPreview={GolfCartPreview} PaintedCart={PaintedCart} defaultMotorFor={defaultMotorFor} defaultBatteryFor={defaultBatteryFor} motorPrice={motorPrice} batteryPrice={batteryPrice} seatTypePrice={seatTypePrice} toggleOpt={toggleOpt} ru={ru} fr={fr} pl={pl} tNamePrefix={tNamePrefix} cartDisplayName={cartDisplayName} showRobotHint={showRobotHint} SummaryBar={SummaryBar} showSeatOpts={showSeatOpts} setShowSeatOpts={setShowSeatOpts} showSteerOpts={showSteerOpts} setShowSteerOpts={setShowSteerOpts} showOtherInch={showOtherInch} setShowOtherInch={setShowOtherInch} showGrass={showGrass} setShowGrass={setShowGrass} showWindOpts={showWindOpts} setShowWindOpts={setShowWindOpts} showTip={showTip} setShowTip={setShowTip} showBattOpts={showBattOpts} setShowBattOpts={setShowBattOpts} showMotorOpts={showMotorOpts} setShowMotorOpts={setShowMotorOpts} prevPage={prevPage} />
             </Suspense>
           </div>
         </div>
