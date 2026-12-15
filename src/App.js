@@ -2031,7 +2031,7 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 // Prezzi e regole sono quelli del configuratore: stessi dati (SEAT_PRICE_EXTRA, seatTypePrice, totalPrice).
 const QC_RATIO = { A: "900 / 878", B: "900 / 874", C: "900 / 935", D: "900 / 860" };
 const QC_CSS = `
-.qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:24px;}
+.qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:24px;overflow-x:clip;}
 .qc-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;}
 .qc-back{background:none;border:none;color:#C9A84C;font-size:14px;font-weight:600;cursor:pointer;padding:8px 4px;}
 .qc-step{color:#8d887f;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;}
@@ -2163,77 +2163,99 @@ const seatFile = (id) => id.replace("+", "p");
 // Libro sfogliabile: trascinando, la pagina corrente ruota attorno al "dorso" come una pagina di un libro;
 // rilasciando oltre la soglia gira del tutto e compare la configurazione successiva.
 // È definito a livello di modulo e montato da QuickConfig (stabile), quindi può tenere stato e riferimenti propri.
-function SeatBook({ ids, dir = "modello-a", pfx = "a", paintable = true, seatPaintable = true, value, onChange, paint, seatPaint, caption, priceLabel, altText, hint, t6 }) {
-  const idx = Math.max(0, ids.indexOf(value));
-  const [anim, setAnim] = useState(null);
-  const [touched, setTouched] = useState(false);
-  const pageRef = useRef(null);
+// Girello dei posti: stesse schede sfogliabili dei modelli; la scheda al centro è la scelta (contorno verde).
+let QS_HINTED = false;
+function SeatWheel({ ids, dir, pfx, paintable = true, seatPaintable = true, value, onChange, paint, seatPaint, label, priceLabel, tag, altText, hint, t6 }) {
+  const N = ids.length;
+  const start = Math.max(0, ids.indexOf(value));
+  const [cur, setCur] = useState(start);
+  const pos = useRef(start);
+  const cardsRef = useRef([]);
   const drag = useRef(null);
-  const timer = useRef(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const go = (dir, a0) => {
-    const ni = idx + dir;
-    if (ni < 0 || ni >= ids.length) return false;
-    clearTimeout(timer.current);
-    setAnim({ from: idx, dir, a0: a0 || 0, key: Date.now() });
-    setTouched(true);
-    onChange(ids[ni]);
-    timer.current = setTimeout(() => setAnim(null), 600);
-    return true;
+  const moved = useRef(false);
+  const wrap = (x) => { let r = ((x % N) + N) % N; if (r > N - 2) r -= N; return r; };
+  const place = (anim) => {
+    cardsRef.current.forEach((c, i) => {
+      if (!c) return;
+      const r = wrap(i - pos.current);
+      let x, y, sc, rot, op, br;
+      if (r < 0) { const k = Math.min(1, -r); x = -k * 72; y = k * 14; sc = 1 - k * 0.1; rot = -k * 8; op = 1 - k * 0.25; br = 1 - k * 0.35; }
+      else { x = r * 7; y = 0; sc = 1 - r * 0.09; rot = r * 1.2; op = r > 2.5 ? Math.max(0, 1 - (r - 2.5) * 0.9) : 1; br = 1 - r * 0.2; }
+      c.style.transition = anim ? "" : "none";
+      c.style.transform = "translate(" + x + "%," + y + "px) scale(" + sc + ") rotate(" + rot + "deg)";
+      c.style.zIndex = String(Math.round(100 - Math.abs(r) * 10 - (r < 0 ? 5 : 0)));
+      c.style.opacity = String(op);
+      c.style.pointerEvents = op > 0 ? "" : "none";
+      c.style.filter = Math.abs(r) > 0.05 ? "brightness(" + br + ")" : "none";
+    });
   };
-  const setAngle = (deg, origin, smooth) => {
-    const el = pageRef.current; if (!el) return;
-    el.style.transition = smooth ? "transform .35s cubic-bezier(.2,.8,.2,1)" : "none";
-    el.style.transformOrigin = origin;
-    el.style.transform = deg ? "rotateY(" + deg + "deg)" : "";
+  useEffect(() => {
+    place(false);
+    if (QS_HINTED) return undefined;
+    QS_HINTED = true;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return undefined;
+    const t1 = setTimeout(() => { if (drag.current) return; const p0 = pos.current; pos.current = p0 + 0.22; place(true);
+      setTimeout(() => { pos.current = p0; place(true); }, 420); }, 900);
+    return () => clearTimeout(t1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const vi = ids.indexOf(value);
+    if (vi >= 0 && vi !== (((Math.round(pos.current) % N) + N) % N)) { pos.current = vi; setCur(vi); place(true); }
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const settle = (p) => {
+    const before = Math.round(pos.current);
+    pos.current = p; place(true);
+    const c = ((p % N) + N) % N; setCur(c);
+    if (ids[c] !== value) onChange(ids[c]);
+    if (Math.round(p) !== before && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) { /* non supportato */ } }
   };
-  const onDown = (e) => { drag.current = { x: e.clientX, y: e.clientY, on: false, w: e.currentTarget.offsetWidth || 300 }; };
+  const go = (d) => settle(Math.round(pos.current) + d);
+  const onDown = (e) => { if (e.target.closest(".qg-arr")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) d.on = true; else return; }
-    const canGo = dx < 0 ? idx < ids.length - 1 : idx > 0;
-    const k = canGo ? 75 : 14;
-    const deg = Math.max(-80, Math.min(80, dx / d.w * k));
-    d.deg = deg;
-    setAngle(deg, dx < 0 ? "12% 50%" : "88% 50%", false);
+    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { d.on = true; moved.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* ok */ } } else if (Math.abs(dy) > 10) { drag.current = null; return; } else return; }
+    pos.current = d.p0 + Math.max(-1.2, Math.min(1.2, -dx / 240)); place(false);
   };
-  const onUp = (e) => {
+  const onUp = () => {
     const d = drag.current; drag.current = null; if (!d || !d.on) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > Math.min(60, d.w * 0.18) && go(dx < 0 ? 1 : -1, d.deg)) { setAngle(0, "50% 50%", false); return; }
-    setAngle(0, dx < 0 ? "12% 50%" : "88% 50%", true);
+    const f = pos.current - d.p0; settle(d.p0 + (f > 0.18 ? 1 : f < -0.18 ? -1 : 0));
+    setTimeout(() => { moved.current = false; }, 60);
   };
-  const page = (i, cls, extraStyle, ref) => {
-    const f = seatFile(ids[i]);
-    const base = "/images/" + dir + "/";
-    const mask = "url(" + base + "carrozzeria-" + pfx + "-" + f + ".png)";
-    return (
-      <div key={ids[i] + (cls || "")} ref={ref} className={"sb-page " + (cls || "")} style={extraStyle}>
-        <img src={base + "golf-cart-" + pfx + "-" + f + ".webp"} alt={altText(ids[i])} decoding="async" draggable="false"/>
-        {paintable && <div className="qc-paint" style={{ backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>}
-        {paintable && seatPaintable && seatPaint && <div className="qc-paint" style={{ backgroundColor: seatPaint, WebkitMaskImage: "url(" + base + "sedili-" + pfx + "-" + f + ".png)", maskImage: "url(" + base + "sedili-" + pfx + "-" + f + ".png)" }}/>}
-      </div>
-    );
-  };
+  const base = "/images/" + dir + "/";
   return (
-    <div className="sb">
-      <div className="sb-scene" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div className="sb-float">
-          {page(idx, anim ? (anim.dir > 0 ? "sb-in-next" : "sb-in-prev") : "", { zIndex: 1 }, pageRef)}
-          {anim && page(anim.from, anim.dir > 0 ? "sb-out-next" : "sb-out-prev", { zIndex: 2, "--a0": anim.a0 + "deg" })}
-        </div>
-        <button className="sb-arrow l" onClick={() => go(-1)} disabled={idx === 0} aria-label={t6("Previous","Anterior","Precedente","Précédent","Poprzedni","Назад")}>‹</button>
-        <button className="sb-arrow r" onClick={() => go(1)} disabled={idx === ids.length - 1} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
-        <div style={{ display: "none" }} aria-hidden="true">
-          {[idx - 1, idx + 1].filter(i => i >= 0 && i < ids.length).map(i => (
-            <span key={i}><img src={"/images/" + dir + "/golf-cart-" + pfx + "-" + seatFile(ids[i]) + ".webp"} alt=""/>{paintable && <img src={"/images/" + dir + "/carrozzeria-" + pfx + "-" + seatFile(ids[i]) + ".png"} alt=""/>}{paintable && seatPaintable && <img src={"/images/" + dir + "/sedili-" + pfx + "-" + seatFile(ids[i]) + ".png"} alt=""/>}</span>
-          ))}
-        </div>
+    <div className="qg qs">
+      <div className="qg-wheel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        {ids.map((id, i) => {
+          const f = seatFile(id);
+          const near = Math.abs(wrap(i - cur)) <= 2;
+          const mask = "url(" + base + "carrozzeria-" + pfx + "-" + f + ".png)";
+          const smask = "url(" + base + "sedili-" + pfx + "-" + f + ".png)";
+          return (
+            <div key={id} ref={el => { cardsRef.current[i] = el; }} className={"qg-card" + (i === cur ? " on" : "")}
+              onClick={() => { if (moved.current) return; const r = Math.round(wrap(i - Math.round(pos.current))); if (r) go(r); }}
+              role="button" aria-pressed={i === cur} aria-label={label(id)}>
+              <span className="qg-letter">{i + 1} / {N}</span>
+              <div className="qg-ph">
+                {near && <img src={base + "golf-cart-" + pfx + "-" + f + ".webp"} alt={altText(id)} decoding="async" draggable="false"/>}
+                {near && paintable && <div className="qg-paint" style={{ backgroundColor: paint, WebkitMaskImage: mask, maskImage: mask }}/>}
+                {near && paintable && seatPaintable && seatPaint && <div className="qg-paint" style={{ backgroundColor: seatPaint, WebkitMaskImage: smask, maskImage: smask }}/>}
+              </div>
+              <div className="qg-info">
+                <div className="qg-row">
+                  <div><div className="qg-tag">{tag}</div><div className="qg-nm">{label(id)}</div></div>
+                  <div className="qg-pr"><b>{priceLabel(id)}</b></div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <button className="qg-arr l" onClick={() => go(-1)} aria-label={t6("Previous","Anterior","Precedente","Précédent","Poprzedni","Назад")}>‹</button>
+        <button className="qg-arr r" onClick={() => go(1)} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
       </div>
-      <div className="sb-cap"><b>{caption}</b><span>{priceLabel}</span></div>
-      <div className="sb-dots" aria-hidden="true">{ids.map((id, i) => <i key={id} className={i === idx ? "on" : ""}/>)}</div>
-      {!touched && <div className="sb-hint">‹ {hint} ›</div>}
+      <div className="qp-dots">{ids.map((id, i) => (<button key={id} className={i === cur ? "on" : ""} onClick={() => go(Math.round(wrap(i - Math.round(pos.current))))} aria-label={label(id)}/>))}</div>
+      <div className="qs-hint">‹ {hint} ›</div>
     </div>
   );
 }
@@ -2303,6 +2325,7 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
   return (
     <div className="qc">
       <style>{QC_CSS}</style>
+      <style>{QG_CSS}</style>
       <div className="qc-inner">
         <div className="qc-top">
           <div className="qc-step">2 / 4 · {t6("Make it yours","Hazlo tuyo","Rendilo tuo","Faites-le vôtre","Uczyń go swoim","Сделайте его своим")}</div>
@@ -2312,8 +2335,8 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
           {isA ? (
             <div style={{position:"relative"}}>
               <div className="qc-glow"/>
-              <SeatBook ids={book.ids} dir={book.dir} pfx={book.pfx} paintable={book.paintable} seatPaintable={book.seatPaintable} value={cfg.seats} onChange={chooseSeats} paint={paint} seatPaint={cfg.seatColor ? cfg.seatColor.hex : null} t6={t6}
-                caption={(cfg.seats || "2") + " " + seatsWord} priceLabel={seatPriceLabel(cfg.seats || "2")}
+              <SeatWheel ids={book.ids} dir={book.dir} pfx={book.pfx} paintable={book.paintable} seatPaintable={book.seatPaintable} value={cfg.seats || book.ids[0]} onChange={chooseSeats} paint={paint} seatPaint={cfg.seatColor ? cfg.seatColor.hex : null} t6={t6}
+                tag={model.tag} label={(id) => id + " " + seatsWord} priceLabel={seatPriceLabel}
                 hint={t6("Swipe to choose the seats","Desliza para elegir las plazas","Scorri per scegliere i posti","Glissez pour choisir les places","Przesuń, aby wybrać miejsca","Листайте, чтобы выбрать места")}
                 altText={(id) => t("Electric golf cart","Golf cart eléctrico","Golf cart elettrico") + " " + model.tag + " " + id + " " + seatsWord}/>
             </div>
@@ -2413,6 +2436,60 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
 // Mobile: un golf cart alla volta, si scorre col dito (scroll-snap nativo). Computer: i 4 modelli affiancati.
 // Home è definito dentro App e viene ricostruito a ogni cambio di stato: l'indice vive in App (qpIndex)
 // e la posizione dello scorrimento viene ripristinata al montaggio, senza aggiornare lo stato durante lo swipe.
+const QG_CSS = `
+.qg{display:block;width:100%;max-width:430px;margin:0 auto;padding:4px 16px 0;}
+.qg-wheel{position:relative;height:376px;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.qg-card{position:absolute;left:50%;top:8px;width:72%;height:358px;margin-left:-36%;border-radius:22px;text-align:left;
+  background:linear-gradient(160deg,#25221c 0%,#141310 70%);border:1px solid rgba(201,168,76,.28);box-shadow:0 18px 40px rgba(0,0,0,.55);
+  overflow:hidden;cursor:pointer;transform-origin:100% 50%;will-change:transform;-webkit-tap-highlight-color:transparent;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s,filter .55s;}
+.qg-card.on{border-color:#C9A84C;box-shadow:0 0 0 1px #C9A84C,0 22px 50px rgba(0,0,0,.7),0 0 30px rgba(201,168,76,.18);}
+.qg-ph{position:absolute;left:4%;width:86%;top:26px;aspect-ratio:900/760;}
+.qg-card.on .qg-ph{animation:qgFloat 4.2s ease-in-out infinite;}
+@keyframes qgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.qg-ph img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6));pointer-events:none;}
+.qg-paint{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:background-color .45s ease;pointer-events:none;}
+.qg-badge{position:absolute;left:12px;top:10px;z-index:3;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#1a1608;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;}
+.qg-letter{position:absolute;right:14px;top:11px;font-size:12px;color:#8d887f;letter-spacing:.15em;}
+.qg-sw{position:absolute;right:10px;top:42px;display:flex;flex-direction:column;gap:8px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s;}
+.qg-card.on .qg-sw{opacity:1;pointer-events:auto;}
+.qg-sw button{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;}
+.qg-sw button.sel{border-color:#C9A84C;box-shadow:0 0 0 2px rgba(201,168,76,.35);}
+.qg-info{position:absolute;left:14px;right:14px;bottom:14px;}
+.qg-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
+.qg-tag{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#C9A84C;}
+.qg-nm{font-size:21px;font-weight:800;color:#F5F0E8;margin-top:2px;}
+.qg-pr{font-size:12px;color:#cfc9bd;text-align:right;white-space:nowrap;}
+.qg-pr b{display:block;font-size:17px;color:#E2C07A;}
+.qg-chips{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.qg-chips span{font-size:10.5px;color:#d8d2c4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;white-space:nowrap;}
+.qg-go{display:none;margin-top:9px;font-size:12.5px;font-weight:800;color:#C9A84C;}
+.qg-card.on .qg-go{display:block;}
+.qg-arr{position:absolute;top:150px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:rgba(20,18,14,.85);
+  color:#C9A84C;font-size:24px;line-height:1;z-index:200;cursor:pointer;padding:0;}
+.qg-arr.l{left:0}.qg-arr.r{right:0}
+.qg .qp-cta{margin-top:12px}
+@media (min-width:900px){
+  .qg{max-width:900px}
+  .qg-wheel{height:470px}
+  .qg-card{width:42%;margin-left:-21%;height:450px}
+  .qg-ph{top:36px}
+  .qg-nm{font-size:26px}
+  .qg-arr{top:200px}.qg-arr.l{left:40px}.qg-arr.r{right:40px}
+  .qg .qp-cta{max-width:380px}
+}
+@media (prefers-reduced-motion: reduce){.qg-card{transition:none}.qg-card.on .qg-ph{animation:none}}
+.qs{overflow-x:clip;padding-left:0;padding-right:0}
+.qs .qg-wheel{height:352px}
+.qs .qg-card{height:330px}
+.qs .qg-ph{top:30px}
+.qs .qg-card.on{border-color:#2ECC71;box-shadow:0 0 0 1px #2ECC71,0 22px 50px rgba(0,0,0,.7),0 0 26px rgba(46,204,113,.22);}
+.qs .qp-dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.qs .qp-dots button{width:7px;height:7px;border-radius:50%;border:none;padding:0;background:#3a352c;cursor:pointer}
+.qs .qp-dots button.on{width:20px;border-radius:4px;background:#C9A84C}
+.qs-hint{text-align:center;color:#8d887f;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
+@media (min-width:900px){.qs .qg-wheel{height:440px}.qs .qg-card{height:420px}}
+`;
 const QP_CSS = `
 .qp-hero{position:relative;overflow:hidden;text-align:center;padding:0 0 30px;
   background:radial-gradient(120% 70% at 50% 38%,#1a1710 0%,#0c0c0c 55%,#080808 100%);}
@@ -2468,50 +2545,8 @@ const QP_CSS = `
   .qp-name{font-size:24px}
 }
 @media (prefers-reduced-motion: reduce){.qp-cart,.qp-shadow{animation:none}}
-.qg{display:block;width:100%;max-width:430px;margin:0 auto;padding:4px 16px 0;}
-.qg-wheel{position:relative;height:376px;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
-.qg-card{position:absolute;left:50%;top:8px;width:72%;height:358px;margin-left:-36%;border-radius:22px;text-align:left;
-  background:linear-gradient(160deg,#25221c 0%,#141310 70%);border:1px solid rgba(201,168,76,.28);box-shadow:0 18px 40px rgba(0,0,0,.55);
-  overflow:hidden;cursor:pointer;transform-origin:100% 50%;will-change:transform;-webkit-tap-highlight-color:transparent;
-  transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .55s,filter .55s;}
-.qg-card.on{border-color:#C9A84C;box-shadow:0 0 0 1px #C9A84C,0 22px 50px rgba(0,0,0,.7),0 0 30px rgba(201,168,76,.18);}
-.qg-ph{position:absolute;left:4%;width:86%;top:26px;aspect-ratio:900/760;}
-.qg-card.on .qg-ph{animation:qgFloat 4.2s ease-in-out infinite;}
-@keyframes qgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.qg-ph img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6));pointer-events:none;}
-.qg-paint{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:background-color .45s ease;pointer-events:none;}
-.qg-badge{position:absolute;left:12px;top:10px;z-index:3;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#1a1608;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;}
-.qg-letter{position:absolute;right:14px;top:11px;font-size:12px;color:#8d887f;letter-spacing:.15em;}
-.qg-sw{position:absolute;right:10px;top:42px;display:flex;flex-direction:column;gap:8px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s;}
-.qg-card.on .qg-sw{opacity:1;pointer-events:auto;}
-.qg-sw button{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;}
-.qg-sw button.sel{border-color:#C9A84C;box-shadow:0 0 0 2px rgba(201,168,76,.35);}
-.qg-info{position:absolute;left:14px;right:14px;bottom:14px;}
-.qg-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
-.qg-tag{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#C9A84C;}
-.qg-nm{font-size:21px;font-weight:800;color:#F5F0E8;margin-top:2px;}
-.qg-pr{font-size:12px;color:#cfc9bd;text-align:right;white-space:nowrap;}
-.qg-pr b{display:block;font-size:17px;color:#E2C07A;}
-.qg-chips{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
-.qg-chips span{font-size:10.5px;color:#d8d2c4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 8px;white-space:nowrap;}
-.qg-go{display:none;margin-top:9px;font-size:12.5px;font-weight:800;color:#C9A84C;}
-.qg-card.on .qg-go{display:block;}
-.qg-arr{position:absolute;top:150px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,168,76,.4);background:rgba(20,18,14,.85);
-  color:#C9A84C;font-size:24px;line-height:1;z-index:200;cursor:pointer;padding:0;}
-.qg-arr.l{left:0}.qg-arr.r{right:0}
-.qg .qp-cta{margin-top:12px}
 .qp > .qp-track,.qp > .qp-dots,.qp > .qp-hint{display:none!important}
-@media (min-width:900px){
-  .qg{max-width:900px}
-  .qg-wheel{height:470px}
-  .qg-card{width:42%;margin-left:-21%;height:450px}
-  .qg-ph{top:36px}
-  .qg-nm{font-size:26px}
-  .qg-arr{top:200px}.qg-arr.l{left:40px}.qg-arr.r{right:40px}
-  .qg .qp-cta{max-width:380px}
-}
-@media (prefers-reduced-motion: reduce){.qg-card{transition:none}.qg-card.on .qg-ph{animation:none}}
-`;
+${QG_CSS}`;
 // Girello dei modelli (telefono): scheda scelta al centro, la precedente inclinata a sinistra,
 // le successive impilate a destra; si sfoglia col dito da destra a sinistra o con le frecce, a giro continuo.
 // Home viene ricostruito a ogni cambio di stato di App: l'indice vive qui e in QG_LAST (sopravvive ai rimontaggi);
@@ -2576,7 +2611,6 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     const f = pos.current - d.p0; settle(d.p0 + (f > 0.18 ? 1 : f < -0.18 ? -1 : 0));
     setTimeout(() => { moved.current = false; }, 60);
   };
-  const m = models[cur];
   const badgeTxt = { top: t6("Most popular","Más elegido","Più scelto","Le plus choisi","Najczęściej wybierany","Самый популярный"), new: t6("New","Novedad","Novità","Nouveau","Nowość","Новинка") };
   return (
     <div className="qg">
@@ -2622,9 +2656,6 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
         <button className="qg-arr r" onClick={() => go(1)} aria-label={t6("Next","Siguiente","Successivo","Suivant","Następny","Далее")}>›</button>
       </div>
       <div className="qp-dots" style={{display:"flex"}}>{models.map((md, i) => (<button key={md.id} className={i === cur ? "on" : ""} onClick={() => go(Math.round(wrap(i - Math.round(pos.current))))} aria-label={md.tag}/>))}</div>
-      <button className="qp-cta" onClick={() => choose(cur)}>
-        {t6("Choose","Elegir","Scegli","Choisir","Wybierz","Выбрать")} {m.tag} →
-      </button>
     </div>
   );
 }

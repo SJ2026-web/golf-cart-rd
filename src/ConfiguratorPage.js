@@ -307,6 +307,9 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
   );
 }
 
+// contorno verde della scelta, come nelle pagine di colore, sedili, volante, ruote e parabrezza
+const GREEN_SEL = { border:"1.5px solid #2ECC71", boxShadow:"0 0 0 1px #2ECC71,0 0 14px rgba(46,204,113,.3)" };
+
 function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg, upd, lang, totalPrice, showOptionals, setShowOptionals, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, TIRE_PRICE_EXTRA, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, RAL_COLORS, SEAT_COLORS, Img, GolfCartPreview, defaultMotorFor, defaultBatteryFor, motorPrice, batteryPrice, seatTypePrice, toggleOpt, ru, fr, pl, tNamePrefix, cartDisplayName, showRobotHint, SummaryBar, showSeatOpts, setShowSeatOpts, showSteerOpts, setShowSteerOpts, showOtherInch, setShowOtherInch, showGrass, setShowGrass, showWindOpts, setShowWindOpts, showTip, setShowTip, showBattOpts, setShowBattOpts, showMotorOpts, setShowMotorOpts, prevPage }) {
   const model = MODELS.find(m=>m.id===cfg.model);
   const cartNameRef = useRef();
@@ -850,12 +853,12 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
           {t("We've already selected the ideal battery. If you want more range, you can choose to go further.","Ya hemos seleccionado la batería ideal. Si deseas más autonomía, puedes elegir ir más allá.","Abbiamo già selezionato la batteria ideale. Se desideri più autonomia, puoi scegliere di andare oltre.")}
         </div>
         {stdBatt && (
-          <div onClick={()=>upd("battery",stdBattId)} style={{background:cfg.battery===stdBattId?"linear-gradient(135deg,#C9A84C20,#C9A84C08)":"#1a1a1a",border:cfg.battery===stdBattId?"2px solid #C9A84C":"1.5px solid #333",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
+          <div onClick={()=>upd("battery",stdBattId)} style={{background:cfg.battery===stdBattId?"linear-gradient(135deg,rgba(46,204,113,.10),rgba(46,204,113,.02))":"#1a1a1a",border:cfg.battery===stdBattId?"2px solid #2ECC71":"1.5px solid #333",boxShadow:cfg.battery===stdBattId?GREEN_SEL.boxShadow:"none",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
             <div style={{flex:1}}>
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
                 <div style={{color:cfg.battery===stdBattId?C.gold:C.white,fontWeight:800,fontSize:15}}>{t(stdBatt.en, stdBatt.es, stdBatt.it)}</div>
                 {stdBattId==="48v150a-litio" && <span style={{background:"linear-gradient(135deg,#3a7d44,#2d9e3a)",color:"#fff",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>{t("TAAAC's Choice","Elección TAAAC","Scelta TAAAC")} ✓</span>}
-                {cfg.battery===stdBattId && <span style={{background:"#C9A84C22",color:C.gold,fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
+                {cfg.battery===stdBattId && <span style={{background:"rgba(46,204,113,.15)",color:"#2ECC71",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
               </div>
               <div style={{color:C.muted,fontSize:13,lineHeight:1.6}}>{t(stdBatt.descEn||"", stdBatt.descEs||"", stdBatt.descIt||"")}</div>
               {stdBattId==="48v150a-litio" && <div style={{color:C.goldLight,fontSize:12,fontWeight:600,marginTop:6}}>{t("Recommended for daily use.","Recomendada para el uso diario.","Consigliata per l'uso quotidiano.")}</div>}
@@ -896,7 +899,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
               {BATTERIES.filter(b=>b.id!==stdBattId).map(b=>{
                 const bp = batteryPrice(cfg.seats, b.id);
                 return (
-                <div key={b.id} style={S.card(cfg.battery===b.id)} onClick={()=>upd("battery",b.id)}>
+                <div key={b.id} style={{...S.card(cfg.battery===b.id),...(cfg.battery===b.id?GREEN_SEL:{})}} onClick={()=>upd("battery",b.id)}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
                     <div style={{color:cfg.battery===b.id?C.gold:C.white,fontWeight:700,fontSize:13,marginBottom:3}}>{t(b.en, b.es, b.it)}</div>
                     {bp==="onrequest"
@@ -924,12 +927,12 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             {t("We've already chosen the ideal power for daily use. Want a bit more? The choice is yours.","Ya hemos elegido la potencia ideal para el uso diario. ¿Quieres algo más? La elección es tuya.","Abbiamo già scelto la potenza ideale per l'uso quotidiano. Vuoi qualcosa in più? La scelta è tua.")}
           </div>
           {stdMotor && (
-            <div onClick={()=>upd("motor",defaultMotorFor(cfg.model,cfg.seats))} style={{background:(cfg.motor===defaultMotorFor(cfg.model,cfg.seats))?"linear-gradient(135deg,#C9A84C20,#C9A84C08)":"#1a1a1a",border:(cfg.motor===defaultMotorFor(cfg.model,cfg.seats))?"2px solid #C9A84C":"1.5px solid #333",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
+            <div onClick={()=>upd("motor",defaultMotorFor(cfg.model,cfg.seats))} style={{background:(cfg.motor===defaultMotorFor(cfg.model,cfg.seats))?"linear-gradient(135deg,rgba(46,204,113,.10),rgba(46,204,113,.02))":"#1a1a1a",border:(cfg.motor===defaultMotorFor(cfg.model,cfg.seats))?"2px solid #2ECC71":"1.5px solid #333",boxShadow:(cfg.motor===defaultMotorFor(cfg.model,cfg.seats))?GREEN_SEL.boxShadow:"none",borderRadius:16,padding:20,marginBottom:16,display:"flex",gap:16,alignItems:"center",cursor:"pointer"}}>
               <div style={{flex:1}}>
                 <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
                   <div style={{color:(cfg.motor===defaultMotorFor(cfg.model,cfg.seats))?C.gold:C.white,fontWeight:800,fontSize:15}}>{t(stdMotor.en, stdMotor.es, stdMotor.it)}</div>
                   <span style={{background:"linear-gradient(135deg,#3a7d44,#2d9e3a)",color:"#fff",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>{t("TAAAC's Choice","Elección TAAAC","Scelta TAAAC")} ✓</span>
-                  {(cfg.motor===defaultMotorFor(cfg.model,cfg.seats)) && <span style={{background:"#C9A84C22",color:C.gold,fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
+                  {(cfg.motor===defaultMotorFor(cfg.model,cfg.seats)) && <span style={{background:"rgba(46,204,113,.15)",color:"#2ECC71",fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6}}>✓ {t("Selected","Seleccionado","Selezionato")}</span>}
                 </div>
                 <div style={{color:C.muted,fontSize:13,lineHeight:1.6}}>{t(stdMotor.descEn, stdMotor.descEs, stdMotor.descIt)}</div>
                 <div style={{color:C.goldLight,fontSize:12,fontWeight:600,marginTop:6}}>{t("Our recommended balance between performance, efficiency and daily use.","Nuestro equilibrio recomendado entre rendimiento, eficiencia y uso diario.","Il nostro equilibrio consigliato tra prestazioni, efficienza e utilizzo quotidiano.")}</div>
@@ -952,7 +955,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
                 {MOTORS.map(m=>{
                   const mp = motorPrice(cfg.model, cfg.seats, m.id);
                   return (
-                    <div key={m.id} style={{...S.card(cfg.motor===m.id),flex:1,minWidth:120,position:"relative"}} onClick={()=>upd("motor",m.id)}>
+                    <div key={m.id} style={{...S.card(cfg.motor===m.id),...(cfg.motor===m.id?GREEN_SEL:{}),flex:1,minWidth:120,position:"relative"}} onClick={()=>upd("motor",m.id)}>
                       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
                         <div style={{color:cfg.motor===m.id?C.gold:C.white,fontWeight:900,fontSize:20}}>{t(m.en, m.es, m.it)}</div>
                         {mp>0&&<span style={{color:C.goldLight,fontSize:12,fontWeight:800,marginLeft:8}}>+${mp}</span>}
