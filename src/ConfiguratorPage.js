@@ -307,6 +307,38 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
   );
 }
 
+// oggetti fluttuanti (volante, ruote, parabrezza, optional) con contorno verde sulla scelta
+const CF_CSS = `
+@keyframes cfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.cf-row{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 4px 18px;margin:0 -4px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cf-row::-webkit-scrollbar{display:none}
+.cf-pod{flex:0 0 auto;scroll-snap-align:center;background:none;border:none;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;transition:transform .35s cubic-bezier(.2,.8,.2,1);}
+.cf-wrap{padding:4px;border-radius:20px;transition:box-shadow .3s;}
+.cf-pod.on{transform:translateY(-6px);}
+.cf-pod.on .cf-wrap{box-shadow:0 0 0 2px #2ECC71,0 0 14px rgba(46,204,113,.35);}
+.cf-obj{width:132px;height:104px;animation:cfBob 4s ease-in-out infinite;}
+.cf-obj img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6));}
+.cf-lbl{font-size:12.5px;font-weight:600;color:#cfc9bd;max-width:132px;line-height:1.3;text-align:center;}
+.cf-pod.on .cf-lbl{color:#E2C07A}
+.cf-pr{font-size:11.5px;color:#8d887f;}
+.cf-fit{justify-content:center;overflow:visible;}
+.cf-fit .cf-wrap{background:none;border:none;cursor:pointer;color:inherit;}
+.cf-sizes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.cf-size{background:rgba(255,255,255,.04);border:1px solid #3a352c;border-radius:12px;color:#cfc9bd;font-family:inherit;font-size:13px;font-weight:700;padding:6px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;transition:all .25s;}
+.cf-size small{font-size:9.5px;font-weight:600;color:#8d887f;}
+.cf-size.on{border-color:#2ECC71;box-shadow:0 0 0 1px #2ECC71,0 0 10px rgba(46,204,113,.3);color:#E2C07A;}
+.cf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;padding:14px 0 18px;justify-items:center;}
+.cf-grid2 .cf-pod{width:100%;max-width:160px;}
+.cf-grid2 .cf-wrap{width:100%;box-sizing:border-box;}
+.cf-grid2 .cf-obj{width:100%;height:auto;aspect-ratio:132/104;}
+@media (prefers-reduced-motion: reduce){.cf-obj{animation:none}}
+.cf-opt .cf-pod{gap:4px}
+.cf-opt .cf-lbl{max-width:100%;font-size:12.5px}
+.cf-opt .cf-desc{font-size:10.5px;color:#7d786f;line-height:1.35;text-align:center;max-width:150px}
+.cf-opt .cf-chk{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#2ECC71;color:#06210f;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);transition:all .25s}
+.cf-opt .cf-pod.on .cf-chk{opacity:1;transform:scale(1)}
+.cf-opt .cf-wrap{position:relative}
+`;
 // contorno verde della scelta, come nelle pagine di colore, sedili, volante, ruote e parabrezza
 const GREEN_SEL = { border:"1.5px solid #2ECC71", boxShadow:"0 0 0 1px #2ECC71,0 0 14px rgba(46,204,113,.3)" };
 
@@ -734,31 +766,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             "Выбери руль, который ты будешь чувствовать своим в каждой поездке."
           )}
         </div>
-        <style>{`
-@keyframes cfBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.cf-row{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 4px 18px;margin:0 -4px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-.cf-row::-webkit-scrollbar{display:none}
-.cf-pod{flex:0 0 auto;scroll-snap-align:center;background:none;border:none;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;transition:transform .35s cubic-bezier(.2,.8,.2,1);}
-.cf-wrap{padding:4px;border-radius:20px;transition:box-shadow .3s;}
-.cf-pod.on{transform:translateY(-6px);}
-.cf-pod.on .cf-wrap{box-shadow:0 0 0 2px #2ECC71,0 0 14px rgba(46,204,113,.35);}
-.cf-obj{width:132px;height:104px;animation:cfBob 4s ease-in-out infinite;}
-.cf-obj img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6));}
-.cf-lbl{font-size:12.5px;font-weight:600;color:#cfc9bd;max-width:132px;line-height:1.3;text-align:center;}
-.cf-pod.on .cf-lbl{color:#E2C07A}
-.cf-pr{font-size:11.5px;color:#8d887f;}
-.cf-fit{justify-content:center;overflow:visible;}
-.cf-fit .cf-wrap{background:none;border:none;cursor:pointer;color:inherit;}
-.cf-sizes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
-.cf-size{background:rgba(255,255,255,.04);border:1px solid #3a352c;border-radius:12px;color:#cfc9bd;font-family:inherit;font-size:13px;font-weight:700;padding:6px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;transition:all .25s;}
-.cf-size small{font-size:9.5px;font-weight:600;color:#8d887f;}
-.cf-size.on{border-color:#2ECC71;box-shadow:0 0 0 1px #2ECC71,0 0 10px rgba(46,204,113,.3);color:#E2C07A;}
-.cf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;padding:14px 0 18px;justify-items:center;}
-.cf-grid2 .cf-pod{width:100%;max-width:160px;}
-.cf-grid2 .cf-wrap{width:100%;box-sizing:border-box;}
-.cf-grid2 .cf-obj{width:100%;height:auto;aspect-ratio:132/104;}
-@media (prefers-reduced-motion: reduce){.cf-obj{animation:none}}
-`}</style>
+        <style>{CF_CSS}</style>
         <div className="cf-row">
           {steerList.map((s,i)=>pod(s, i, cfg.steering===s.id, ()=>upd("steering",s.id), s.id===defaultSteerId ? 0 : (s.price||0)))}
         </div>
@@ -1030,26 +1038,18 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
               <div style={{color:C.muted,fontSize:13}}>{t("Select the options you want to add","Seleccione las opciones que desea añadir","Seleziona le opzioni che vuoi aggiungere")}</div>
               <button style={S.outBtn} onClick={()=>setShowOptionals(false)}>✕ {t("Close","Cerrar","Chiudi")}</button>
             </div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,160px),1fr))",gap:10}}>
-              {OPTIONAL_ITEMS.filter(o=>!o.always && (o.id!=="rear-platform" || cfg.seats==="2+2" || cfg.seats==="4+2")).map(o=>{
+            <style>{CF_CSS}</style>
+            <div className="cf-grid2 cf-opt">
+              {OPTIONAL_ITEMS.filter(o=>!o.always && (o.id!=="rear-platform" || cfg.seats==="2+2" || cfg.seats==="4+2")).map((o,i)=>{
                 const sel=cfg.optionals.includes(o.id);
                 return (
-                  <div key={o.id}
-                    style={{background:sel?"#C9A84C0f":C.card,border:sel?"1.5px solid #C9A84C":"1.5px solid #222",borderRadius:14,padding:14,cursor:"pointer",display:"flex",flexDirection:"column",gap:6}}
-                    onClick={()=>toggleOpt(o.id)}>
-                    <div style={{background:"#070707",borderRadius:10,display:"flex",justifyContent:"center",alignItems:"center",minHeight:90,overflow:"hidden"}}>
-                      <Img k={o.imgKey} style={{width:"100%",maxHeight:110}}/>
-                    </div>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                      <div style={{color:sel?C.gold:C.white,fontWeight:700,fontSize:12,lineHeight:1.4}}>{t(o.en, o.es, o.it)}</div>
-                      <span style={{color:C.goldLight,fontSize:12,fontWeight:800,marginLeft:8}}>+${o.price}</span>
-                    </div>
-                    <div style={{color:C.muted,fontSize:11,lineHeight:1.5}}>{t(o.descEn, o.descEs, o.descIt)}</div>
+                  <button key={o.id} type="button" className={"cf-pod"+(sel?" on":"")} onClick={()=>toggleOpt(o.id)} aria-pressed={sel}>
+                    <div className="cf-wrap"><div className="cf-obj" style={{animationDelay:(-(i%5)*0.8)+"s"}}><Img k={o.imgKey} eager={false} style={{width:"100%",height:"100%"}}/></div><span className="cf-chk">✓</span></div>
+                    <div className="cf-lbl">{t(o.en, o.es, o.it)}</div>
+                    <div className="cf-pr">+${o.price}</div>
+                    <div className="cf-desc">{t(o.descEn, o.descEs, o.descIt)}</div>
                     {o.noteEn&&<span style={{color:C.gold,fontSize:9}}>⚠️ {t(o.noteEn,o.noteEs,o.noteIt)}</span>}
-                    <div style={{alignSelf:"flex-end",width:18,height:18,borderRadius:5,background:sel?C.gold:C.surface,border:sel?"1.5px solid #C9A84C":"1.5px solid #222",display:"flex",alignItems:"center",justifyContent:"center"}}>
-                      {sel&&<span style={{color:"#000",fontSize:12,fontWeight:900}}>✓</span>}
-                    </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
