@@ -786,7 +786,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
         </div>
 
         <div style={{marginTop:24,display:"flex",justifyContent:"space-between"}}>
-          <button style={S.outBtn} onClick={()=>{setStep(3);window.scrollTo({top:0,behavior:"smooth"});}}>← {t("Back","Atrás","Indietro")}</button>
+          <button style={S.outBtn} onClick={()=>{ if(prevPage==="quickConfig"){ setPage("quickConfig"); window.scrollTo({top:0}); } else { setStep(3); window.scrollTo({top:0,behavior:"smooth"}); } }}>← {t("Back","Atrás","Indietro")}</button>
           <button style={S.goldBtn} onClick={()=>{setStep(5);window.scrollTo({top:0,behavior:"smooth"});}}>
             {t("Next","Siguiente","Avanti")} →
           </button>

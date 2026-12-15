@@ -2031,7 +2031,7 @@ function ServiceConfirm({serviceNote, goBack, goHome, lang="en"}) {
 // Prezzi e regole sono quelli del configuratore: stessi dati (SEAT_PRICE_EXTRA, seatTypePrice, totalPrice).
 const QC_RATIO = { A: "900 / 878", B: "900 / 874", C: "900 / 935", D: "900 / 860" };
 const QC_CSS = `
-.qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:120px;}
+.qc{min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#1b1810 0%,#0b0b0b 55%,#080808 100%);color:#F5F0E8;padding-bottom:24px;}
 .qc-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;}
 .qc-back{background:none;border:none;color:#C9A84C;font-size:14px;font-weight:600;cursor:pointer;padding:8px 4px;}
 .qc-step{color:#8d887f;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;}
@@ -2105,7 +2105,7 @@ const QC_CSS = `
 .qc-more{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;color:#C9A84C;font-size:12.5px;font-weight:700;padding:6px 4px;}
 .qc-more-ic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,168,76,.45);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;background:rgba(201,168,76,.06);}
 .qc-note{color:#8d887f;font-size:12px;padding:0 18px;line-height:1.5;}
-.qc-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:350;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:20px;
+.qc-bar{position:relative;margin:28px 10px 0;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:20px;
   background:rgba(20,18,14,.72);border:1px solid rgba(201,168,76,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.6);}
 .qc-tot{flex:1;min-width:0}
 .qc-tot small{display:block;color:#8d887f;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;}
@@ -2114,7 +2114,7 @@ const QC_CSS = `
 @media (min-width:900px){
   .qc-inner{max-width:760px;margin:0 auto}
   .qc-scene{height:300px}
-  .qc-bar{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw);}
+  .qc-bar{margin:28px auto 0;width:min(720px,92vw);box-sizing:border-box;}
   .qc-row{flex-wrap:wrap;justify-content:center;overflow:visible}
 }
 /* libro dei posti (Modello A): si sfoglia col dito */
