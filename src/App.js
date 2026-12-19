@@ -2155,7 +2155,7 @@ const A_SEAT_BOOK = ["2","2+2","4","4+2","6","6+2","8","8+2","10","10+2"];
 const SEAT_BOOKS = {
   A: { ids: A_SEAT_BOOK, dir: "modello-a", pfx: "a", paintable: true, seatPaintable: true },
   B: { ids: ["2","2+2","4","4+2","6","6+2"], dir: "modello-b", pfx: "b", paintable: true, seatPaintable: true },
-  C: { ids: ["2","2+2","4","4+2","6","6+2"], dir: "modello-c", pfx: "c", paintable: true, seatPaintable: true },
+  C: { ids: A_SEAT_BOOK, dir: "modello-c", pfx: "c", paintable: true, seatPaintable: true },
   D: { ids: ["2","2+2","4","4+2"], dir: "modello-d", pfx: "d", paintable: true, seatPaintable: true },
 };
 const seatFile = (id) => id.replace("+", "p");
