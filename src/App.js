@@ -2150,6 +2150,344 @@ const QC_CSS = `
 `;
 
 // Modello A: le 10 configurazioni posti, nell'ordine in cui si sfogliano.
+// ── TAAAC CARE: abbonamenti di manutenzione ──────────────────────
+// Testi in 6 lingue nell'ordine [en, es, it, fr, pl, ru].
+// Prezzi, servizi e condizioni sono qui sotto in un unico posto: per cambiarli basta modificare questi dati.
+const CARE_WA = "https://wa.me/18494100261?text=";
+const CARE_ITEMS = [
+  // tier: 0 = tutti i piani, 1 = Care e Care Plus, 2 = solo Care Plus. short = etichetta breve per la tabella.
+  { tier:0, full:["2 at-home maintenance visits per year, scheduled by TAAAC","2 mantenimientos anuales a domicilio, programados por TAAAC","2 manutenzioni annuali a domicilio, programmate da TAAAC","2 entretiens annuels à domicile, programmés par TAAAC","2 przeglądy rocznie u klienta, planowane przez TAAAC","2 обслуживания в год на дому, по графику TAAAC"],
+    short:["2 at-home maintenance visits per year","2 mantenimientos anuales a domicilio","2 manutenzioni annuali a domicilio","2 entretiens annuels à domicile","2 przeglądy rocznie u klienta","2 обслуживания в год на дому"] },
+  { tier:0, full:["Battery and charging check","Control del estado de la batería y de la carga","Controllo stato batteria e ricarica","Contrôle de l'état de la batterie et de la recharge","Kontrola stanu akumulatora i ładowania","Проверка состояния батареи и зарядки"] },
+  { tier:0, full:["Brake check","Control de frenos","Controllo freni","Contrôle des freins","Kontrola hamulców","Проверка тормозов"] },
+  { tier:0, full:["Tire check","Control de neumáticos","Controllo pneumatici","Contrôle des pneus","Kontrola opon","Проверка шин"] },
+  { tier:0, full:["Light check","Control de luces","Controllo luci","Contrôle des feux","Kontrola świateł","Проверка освещения"] },
+  { tier:0, full:["Suspension and steering check","Control de suspensión y dirección","Controllo sospensioni e sterzo","Contrôle de la suspension et de la direction","Kontrola zawieszenia i układu kierowniczego","Проверка подвески и рулевого управления"] },
+  { tier:0, full:["Electrical system check","Control del sistema eléctrico","Controllo impianto elettrico","Contrôle du système électrique","Kontrola instalacji elektrycznej","Проверка электрической системы"] },
+  { tier:0, full:["Tightening of components","Ajuste de componentes","Serraggio componenti","Serrage des composants","Dokręcanie podzespołów","Затяжка компонентов"] },
+  { tier:0, full:["Lubrication","Lubricación","Lubrificazione","Lubrification","Smarowanie","Смазка"] },
+  { tier:0, full:["Technical report after every maintenance visit","Informe técnico después de cada mantenimiento","Report tecnico dopo ogni manutenzione","Rapport technique après chaque entretien","Raport techniczny po każdym przeglądzie","Технический отчёт после каждого обслуживания"],
+    short:["Technical report","Informe técnico","Report tecnico","Rapport technique","Raport techniczny","Технический отчёт"] },
+  { tier:0, full:["Digital vehicle history","Historial digital del vehículo","Storico digitale del veicolo","Historique numérique du véhicule","Cyfrowa historia pojazdu","Цифровая история транспортного средства"],
+    short:["Digital history","Historial digital","Storico digitale","Historique numérique","Historia cyfrowa","Цифровая история"] },
+  { tier:0, full:["Maintenance and deadline reminders","Recordatorios de mantenimiento y vencimientos","Promemoria manutenzioni e scadenze","Rappels d'entretien et d'échéances","Przypomnienia o przeglądach i terminach","Напоминания об обслуживании и сроках"],
+    short:["Maintenance reminders","Recordatorios de mantenimiento","Promemoria manutenzioni","Rappels d'entretien","Przypomnienia o przeglądach","Напоминания об обслуживании"] },
+  { tier:1, full:["Direct booking with priority access to the TAAAC schedule","Reserva directa con acceso prioritario a la agenda TAAAC","Prenotazione diretta con accesso prioritario all'agenda TAAAC","Réservation directe avec accès prioritaire à l'agenda TAAAC","Bezpośrednia rezerwacja z priorytetowym dostępem do terminarza TAAAC","Прямая запись с приоритетным доступом к графику TAAAC"],
+    short:["Priority direct booking","Reserva directa prioritaria","Prenotazione diretta prioritaria","Réservation directe prioritaire","Priorytetowa rezerwacja bezpośrednia","Приоритетная прямая запись"] },
+  { tier:1, full:["WhatsApp technical support","Asistencia técnica por WhatsApp","Assistenza tecnica WhatsApp","Assistance technique WhatsApp","Wsparcie techniczne przez WhatsApp","Техническая поддержка в WhatsApp"] },
+  { tier:2, full:["Priority WhatsApp response","Respuesta prioritaria por WhatsApp","Risposta prioritaria WhatsApp","Réponse prioritaire sur WhatsApp","Priorytetowa odpowiedź na WhatsApp","Приоритетный ответ в WhatsApp"] },
+  { tier:2, full:["Discount on spare parts","Descuento en repuestos","Sconto sui pezzi di ricambio","Remise sur les pièces détachées","Rabat na części zamienne","Скидка на запчасти"],
+    short:["Spare parts discount","Descuento en repuestos","Sconto ricambi","Remise pièces détachées","Rabat na części","Скидка на запчасти"] },
+  { tier:2, full:["Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар"] },
+  { tier:2, full:["Golf cart pickup and return","Recogida y entrega del golf cart","Ritiro e riconsegna del golf cart","Enlèvement et restitution du golf cart","Odbiór i zwrot golf carta","Забор и возврат гольф-кара"],
+    short:["Pickup and return","Recogida y entrega","Ritiro e riconsegna","Enlèvement et restitution","Odbiór i zwrot","Забор и возврат"] },
+];
+const CARE_PLANS = [
+  { id:"basic", tier:0, name:"TAAAC Basic", price:99, promo3:250,
+    desc:["Essential maintenance to keep your golf cart efficient and reliable all year round.","El mantenimiento esencial para mantener tu golf cart eficiente y fiable durante todo el año.","La manutenzione essenziale per mantenere il tuo golf cart efficiente e affidabile durante tutto l'anno.","L'entretien essentiel pour garder votre golf cart efficace et fiable toute l'année.","Niezbędna obsługa, dzięki której Twój golf cart pozostaje sprawny i niezawodny przez cały rok.","Базовое обслуживание, чтобы ваш гольф-кар оставался исправным и надёжным круглый год."],
+    perks:[
+      ["2 at-home maintenance visits per year","2 mantenimientos anuales a domicilio","2 manutenzioni annuali a domicilio","2 entretiens annuels à domicile","2 przeglądy rocznie u klienta","2 обслуживания в год на дому"],
+      ["Complete technical checks","Controles técnicos completos","Controlli tecnici completi","Contrôles techniques complets","Kompleksowe kontrole techniczne","Полные технические проверки"],
+      ["Technical report and digital history","Informe técnico e historial digital","Report tecnico e storico digitale","Rapport technique et historique numérique","Raport techniczny i historia cyfrowa","Технический отчёт и цифровая история"],
+    ],
+    wa:["Hi, I'm interested in TAAAC Basic, I'd like some additional information.","Hola, me interesa TAAAC Basic, me gustaría más información.","Ciao, sono interessato a TAAAC Basic, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Basic, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Basic, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Basic, хотел(а) бы получить дополнительную информацию."] },
+  { id:"care", tier:1, name:"TAAAC Care", price:149, promo3:370,
+    desc:["More autonomy, direct support and priority when booking your service.","Más autonomía, asistencia directa y prioridad en la gestión de las reservas.","Più autonomia, assistenza diretta e priorità nella gestione delle prenotazioni.","Plus d'autonomie, une assistance directe et la priorité dans la gestion des réservations.","Więcej swobody, bezpośrednie wsparcie i priorytet przy rezerwacjach.","Больше самостоятельности, прямая поддержка и приоритет при записи."],
+    perks:[
+      ["Everything included in Basic","Todo lo incluido en Basic","Tutto ciò che è incluso in Basic","Tout ce qui est inclus dans Basic","Wszystko, co zawiera Basic","Всё, что входит в Basic"],
+      ["Direct booking with priority access","Reserva directa con acceso prioritario","Prenotazione diretta con accesso prioritario","Réservation directe avec accès prioritaire","Bezpośrednia rezerwacja z priorytetem","Прямая запись с приоритетным доступом"],
+      ["WhatsApp technical support","Asistencia técnica por WhatsApp","Assistenza tecnica WhatsApp","Assistance technique WhatsApp","Wsparcie techniczne przez WhatsApp","Техническая поддержка в WhatsApp"],
+    ],
+    wa:["Hi, I'm interested in TAAAC Care, I'd like some additional information.","Hola, me interesa TAAAC Care, me gustaría más información.","Ciao, sono interessato a TAAAC Care, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care, хотел(а) бы получить дополнительную информацию."] },
+  { id:"plus", tier:2, name:"TAAAC Care Plus", price:249, promo3:620, premium:true,
+    desc:["Maximum peace of mind for those who use their golf cart every day or make it available to their guests.","La máxima tranquilidad para quien usa el golf cart a diario o lo pone a disposición de sus huéspedes.","La massima tranquillità per chi utilizza il golf cart quotidianamente o lo mette a disposizione dei propri ospiti.","La tranquillité maximale pour ceux qui utilisent leur golf cart au quotidien ou le mettent à disposition de leurs hôtes.","Maksymalny spokój dla tych, którzy korzystają z golf carta codziennie lub udostępniają go swoim gościom.","Максимальное спокойствие для тех, кто пользуется гольф-каром каждый день или предоставляет его своим гостям."],
+    perks:[
+      ["Everything included in Care","Todo lo incluido en Care","Tutto ciò che è incluso in Care","Tout ce qui est inclus dans Care","Wszystko, co zawiera Care","Всё, что входит в Care"],
+      ["Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар"],
+      ["Discount on spare parts","Descuento en repuestos","Sconto sui pezzi di ricambio","Remise sur les pièces détachées","Rabat na części zamienne","Скидка на запчасти"],
+      ["Vehicle pickup and return","Recogida y entrega del vehículo","Ritiro e riconsegna del veicolo","Enlèvement et restitution du véhicule","Odbiór i zwrot pojazdu","Забор и возврат транспортного средства"],
+      ["Priority WhatsApp support","Asistencia prioritaria por WhatsApp","Assistenza WhatsApp prioritaria","Assistance WhatsApp prioritaire","Priorytetowe wsparcie przez WhatsApp","Приоритетная поддержка в WhatsApp"],
+    ],
+    wa:["Hi, I'm interested in TAAAC Care Plus, I'd like some additional information.","Hola, me interesa TAAAC Care Plus, me gustaría más información.","Ciao, sono interessato a TAAAC Care Plus, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care Plus, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care Plus, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care Plus, хотел(а) бы получить дополнительную информацию."] },
+];
+// Condizioni dei servizi: testi modificabili. Dove una condizione non è ancora definita, si invita a contattarci.
+const CARE_TERMS = [
+  { title:["Courtesy Golf Cart (Care Plus)","Golf Cart de cortesía (Care Plus)","Golf Cart di cortesia (Care Plus)","Golf Cart de courtoisie (Care Plus)","Zastępczy Golf Cart (Care Plus)","Подменный гольф-кар (Care Plus)"],
+    lines:[
+      ["Available when the repair of your golf cart requires at least 24 hours, subject to availability.","Disponible cuando la reparación de tu golf cart requiere al menos 24 horas, según disponibilidad.","Previsto quando la riparazione del golf cart richiede almeno 24 ore, secondo disponibilità.","Prévu lorsque la réparation de votre golf cart nécessite au moins 24 heures, selon disponibilité.","Dostępny, gdy naprawa golf carta wymaga co najmniej 24 godzin, w zależności od dostępności.","Предоставляется, если ремонт гольф-кара занимает не менее 24 часов, при наличии."],
+      ["Covered areas: Bayahibe, Dominicus and Casa de Campo.","Zonas cubiertas: Bayahibe, Dominicus y Casa de Campo.","Zone coperte: Bayahibe, Dominicus e Casa de Campo.","Zones couvertes : Bayahibe, Dominicus et Casa de Campo.","Obsługiwane strefy: Bayahibe, Dominicus i Casa de Campo.","Зоны обслуживания: Байяибе, Доминикус и Casa de Campo."],
+      ["Charging the courtesy vehicle is the customer's responsibility.","La recarga del vehículo de cortesía corre a cargo del cliente.","La ricarica del veicolo sostitutivo è a carico del cliente.","La recharge du véhicule de courtoisie est à la charge du client.","Ładowanie pojazdu zastępczego leży po stronie klienta.","Зарядка подменного транспортного средства осуществляется за счёт клиента."],
+      ["The vehicle is checked together with the customer at handover and return.","El vehículo se revisa junto con el cliente en la entrega y en la devolución.","Il veicolo viene controllato insieme al cliente alla consegna e alla restituzione.","Le véhicule est contrôlé avec le client lors de la remise et du retour.","Pojazd jest sprawdzany wspólnie z klientem przy wydaniu i zwrocie.","Транспортное средство проверяется вместе с клиентом при выдаче и возврате."],
+      ["Loan duration and any additional costs: contact us for more information.","Duración del préstamo y posibles costes adicionales: contáctanos para más información.","Durata del prestito ed eventuali costi aggiuntivi: contattaci per maggiori informazioni.","Durée du prêt et éventuels frais supplémentaires : contactez-nous pour plus d'informations.","Czas wypożyczenia i ewentualne dodatkowe koszty: skontaktuj się z nami, aby uzyskać więcej informacji.","Срок предоставления и возможные дополнительные расходы: свяжитесь с нами для получения подробной информации."],
+    ] },
+  { title:["Pickup and return (Care Plus)","Recogida y entrega (Care Plus)","Ritiro e riconsegna (Care Plus)","Enlèvement et restitution (Care Plus)","Odbiór i zwrot (Care Plus)","Забор и возврат (Care Plus)"],
+    lines:[
+      ["Areas, timing and any costs of the pickup and return service: contact us for more information.","Zonas, plazos y posibles costes del servicio de recogida y entrega: contáctanos para más información.","Zone, tempi ed eventuali costi del servizio di ritiro e riconsegna: contattaci per maggiori informazioni.","Zones, délais et éventuels frais du service d'enlèvement et de restitution : contactez-nous pour plus d'informations.","Strefy, terminy i ewentualne koszty usługi odbioru i zwrotu: skontaktuj się z nami, aby uzyskać więcej informacji.","Зоны, сроки и возможные расходы услуги забора и возврата: свяжитесь с нами для получения подробной информации."],
+    ] },
+  { title:["Extraordinary repairs","Intervenciones extraordinarias","Interventi straordinari","Interventions extraordinaires","Naprawy nadzwyczajne","Внеплановые работы"],
+    lines:[
+      ["Spare parts and repairs not included in the maintenance program are charged separately.","Los repuestos y las reparaciones no incluidos en el programa de mantenimiento son de pago.","Ricambi e riparazioni non compresi nel programma di manutenzione sono a pagamento.","Les pièces détachées et les réparations non comprises dans le programme d'entretien sont payantes.","Części zamienne i naprawy nieobjęte programem obsługi są płatne.","Запчасти и ремонт, не входящие в программу обслуживания, оплачиваются отдельно."],
+      ["Spare parts discount (Care Plus): contact us for more information.","Descuento en repuestos (Care Plus): contáctanos para más información.","Sconto sui ricambi (Care Plus): contattaci per maggiori informazioni.","Remise sur les pièces (Care Plus) : contactez-nous pour plus d'informations.","Rabat na części (Care Plus): skontaktuj się z nami, aby uzyskać więcej informacji.","Скидка на запчасти (Care Plus): свяжитесь с нами для получения подробной информации."],
+    ] },
+  { title:["3-year plan","Plan de 3 años","Piano triennale","Formule 3 ans","Plan 3-letni","Трёхлетний план"],
+    lines:[
+      ["Reserved for TAAAC Solutions customers who pay for three years in advance.","Reservado a los clientes TAAAC Solutions que pagan tres años por adelantado.","Riservato ai clienti TAAAC Solutions che acquistano anticipatamente tre anni di abbonamento.","Réservé aux clients TAAAC Solutions qui règlent trois ans à l'avance.","Dla klientów TAAAC Solutions, którzy opłacają trzy lata z góry.","Для клиентов TAAAC Solutions, оплачивающих три года вперёд."],
+    ] },
+];
+
+const CARE_CSS = `
+.tc{--g:#C9A84C;--gl:#E2C07A;--w:#F5F0E8;--m:#a8a8a8}
+.tc-sub{font-size:clamp(1.15rem,3vw,1.5rem);font-weight:700;color:var(--w);margin:0 0 10px;line-height:1.3}
+.tc-intro{color:var(--m);font-size:14.5px;line-height:1.7;max-width:660px;margin:0 0 18px}
+.tc-hl{display:inline-flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,#C9A84C1f,#C9A84C08);border:1px solid #C9A84C55;border-radius:12px;padding:12px 16px;color:var(--gl);font-weight:600;font-size:14px;line-height:1.5;margin-bottom:34px;max-width:660px}
+.tc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.tc-card{position:relative;display:flex;flex-direction:column;background:#161616;border:1.5px solid #222;border-radius:18px;padding:26px 22px 22px;opacity:0;animation:tcUp .6s cubic-bezier(.2,.8,.2,1) forwards;transition:transform .25s,border-color .25s,box-shadow .25s}
+.tc-card:nth-child(2){animation-delay:.08s}.tc-card:nth-child(3){animation-delay:.16s}
+.tc-card:hover{transform:translateY(-4px);border-color:#C9A84C66;box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.tc-card.pr{background:linear-gradient(165deg,#2a2418 0%,#171511 55%,#141310 100%);border-color:var(--g);box-shadow:0 0 0 1px #C9A84C55,0 18px 40px rgba(0,0,0,.5),0 0 34px rgba(201,168,76,.14)}
+.tc-badge{position:absolute;top:-12px;left:22px;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#000;font-size:10.5px;font-weight:800;letter-spacing:1.4px;padding:5px 12px;border-radius:20px;text-transform:uppercase}
+.tc-nm{color:var(--g);font-weight:800;font-size:14px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:12px}
+.tc-pr{display:flex;align-items:baseline;gap:6px;margin-bottom:12px}
+.tc-pr b{color:var(--w);font-size:42px;font-weight:900;line-height:1;letter-spacing:-1px}
+.tc-pr span{color:var(--m);font-size:14px}
+.tc-desc{color:var(--m);font-size:14px;line-height:1.6;margin:0 0 18px;min-height:3.2em}
+.tc-ul{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tc-ul li{display:flex;gap:10px;align-items:flex-start;color:var(--w);font-size:14px;line-height:1.45}
+.tc-ck{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#C9A84C22;border:1px solid #C9A84C66;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tc-btn{display:block;width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;font-size:13.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer;text-align:center;text-decoration:none;padding:14px 16px;transition:filter .2s,transform .15s,background .2s;font-family:inherit}
+.tc-btn:active{transform:scale(.98)}
+.tc-out{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+.tc-out:hover{background:#C9A84C14}
+.tc-gold{background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#000;border:none}
+.tc-gold:hover{filter:brightness(1.07)}
+.tc-cmpw{text-align:center;margin:28px 0 8px}
+.tc-cmpb{display:inline-flex;align-items:center;gap:10px;width:auto;padding:14px 26px}
+.tc-cmpb svg{transition:transform .3s}.tc-cmpb.on svg{transform:rotate(180deg)}
+.tc-tw{margin-top:18px;border:1px solid #2a2a2a;border-radius:16px;overflow:hidden;background:#121212;animation:tcFade .35s ease}
+.tc-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+.tc-t th,.tc-t td{padding:11px 8px;border-bottom:1px solid #1f1f1f;text-align:center;vertical-align:middle}
+.tc-t th:first-child,.tc-t td:first-child{text-align:left;padding-left:16px;color:var(--w);width:52%}
+.tc-t thead th{background:#181818;color:var(--g);font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;position:sticky;top:0}
+.tc-t thead th.pr,.tc-t td.pr{background:#C9A84C10}
+.tc-t thead th.pr{color:var(--gl)}
+.tc-t tr.price td{font-weight:900;color:var(--w);font-size:15px}
+.tc-t tr.grp td{background:#0f0f0f;color:var(--g);font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;text-align:left;padding:9px 16px}
+.tc-no{color:#555;font-weight:700}
+.tc-note{color:var(--gl);font-size:13px;font-weight:600;padding:12px 16px;text-align:center;background:#C9A84C0d}
+.tc-cp{display:grid;grid-template-columns:1.05fr 1fr;gap:0;margin:54px 0 0;border-radius:20px;overflow:hidden;border:1.5px solid #C9A84C66;background:#141310}
+.tc-cp-img{position:relative;min-height:340px;background:#111}
+.tc-cp-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tc-cp-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,19,16,0) 55%,rgba(20,19,16,.95) 100%)}
+.tc-cp-tx{padding:34px 32px}
+.tc-cp-k{color:var(--g);font-size:10.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:10px}
+.tc-cp-h{color:var(--w);font-size:clamp(1.25rem,2.8vw,1.75rem);font-weight:900;line-height:1.2;margin:0 0 16px;text-transform:uppercase}
+.tc-cp-tx p{color:var(--m);font-size:14.5px;line-height:1.7;margin:0 0 12px}
+.tc-cp-q{border-left:3px solid var(--g);padding:6px 0 6px 14px;margin:18px 0 22px;color:var(--gl);font-weight:700;font-size:15.5px;line-height:1.5}
+.tc-terms{margin-top:36px;border-top:1px solid #222;padding-top:6px}
+.tc-terms-b{background:none;border:none;color:var(--m);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-family:inherit}
+.tc-terms-b svg{transition:transform .3s}.tc-terms-b.on svg{transform:rotate(180deg)}
+.tc-terms-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:6px 0 10px;animation:tcFade .3s ease}
+.tc-terms-c{background:#141414;border:1px solid #222;border-radius:14px;padding:16px 18px}
+.tc-terms-c h4{color:var(--g);font-size:12.5px;font-weight:700;margin:0 0 8px}
+.tc-terms-c ul{margin:0;padding-left:16px;color:var(--m);font-size:12.5px;line-height:1.7}
+.tc-ov{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;animation:tcFade .25s ease}
+.tc-md{position:relative;width:100%;max-width:560px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;background:#141414;border:1.5px solid #2a2a2a;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:tcPop .32s cubic-bezier(.2,.8,.2,1)}
+.tc-md.pr{border-color:var(--g)}
+.tc-mh{padding:26px 24px 18px;border-bottom:1px solid #222;background:linear-gradient(165deg,#1d1b16,#141414)}
+.tc-md.pr .tc-mh{background:linear-gradient(165deg,#2a2418,#141310)}
+.tc-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#0f0f0fcc;color:var(--w);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.tc-mb{padding:18px 24px 6px}
+.tc-gh{color:var(--g);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin:14px 0 10px}
+.tc-gh.off{color:#666}
+.tc-li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--w);padding:6px 0}
+.tc-li.off{color:#5f5f5f}
+.tc-promo{margin:18px 0 6px;border:1px solid #C9A84C55;border-radius:14px;padding:16px;background:linear-gradient(135deg,#C9A84C18,#C9A84C06)}
+.tc-promo-k{color:var(--g);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:4px}
+.tc-promo-s{color:var(--m);font-size:12.5px;line-height:1.5;margin-bottom:12px}
+.tc-promo-r{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}
+.tc-promo-r s{color:#e05555;font-size:16px}
+.tc-promo-r b{color:#5fbf6e;font-size:26px;font-weight:900}
+.tc-promo-r span{color:var(--m);font-size:12.5px}
+.tc-save{display:inline-block;margin-top:10px;background:#5fbf6e1f;color:#7fd68c;border:1px solid #5fbf6e55;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}
+.tc-mf{position:sticky;bottom:0;padding:14px 24px 20px;background:linear-gradient(180deg,rgba(20,20,20,0),#141414 30%)}
+@keyframes tcUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes tcFade{from{opacity:0}to{opacity:1}}
+@keyframes tcPop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .tc-grid{grid-template-columns:1fr;gap:22px}
+  .tc-desc{min-height:0}
+  .tc-cp{grid-template-columns:1fr}
+  .tc-cp-img{min-height:220px}
+  .tc-cp-img:after{background:linear-gradient(180deg,rgba(20,19,16,0) 55%,rgba(20,19,16,.95) 100%)}
+  .tc-cp-tx{padding:22px 20px 24px}
+}
+@media (max-width:560px){
+  .tc-card{padding:24px 18px 18px}
+  .tc-pr b{font-size:38px}
+  .tc-cmpb{width:100%;justify-content:center}
+  .tc-t{font-size:12px}
+  .tc-t th,.tc-t td{padding:9px 3px}
+  .tc-t th:first-child,.tc-t td:first-child{padding-left:10px;width:46%}
+  .tc-t thead th{font-size:10px;letter-spacing:0}
+  .tc-t tr.price td{font-size:13px}
+  .tc-ov{padding:0;align-items:flex-end}
+  .tc-md{max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:none}
+  .tc-mh{padding:24px 18px 16px}
+  .tc-mb{padding:14px 18px 4px}
+  .tc-mf{padding:12px 18px calc(16px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.tc-card,.tc-tw,.tc-ov,.tc-md,.tc-terms-g{animation:none;opacity:1}.tc-card{transition:none}}
+`;
+
+function CareCheck({ off }) {
+  return off
+    ? <span className="tc-ck" style={{background:"transparent",borderColor:"#333"}}><svg width="10" height="2" viewBox="0 0 10 2"><rect width="10" height="2" rx="1" fill="#555"/></svg></span>
+    : <span className="tc-ck"><svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4.6 4 7.5 10 1.3" stroke="#E2C07A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span>;
+}
+function CareChevron() {
+  return <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+function TaaacCarePlans({ t6 }) {
+  const tr = (a) => t6(a[0], a[1], a[2], a[3], a[4], a[5]);
+  const [open, setOpen] = useState(null);
+  const [cmp, setCmp] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const closeRef = useRef(null);
+  const plan = CARE_PLANS.find(p => p.id === open);
+  useEffect(() => {
+    if (!open) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => { if (e.key === "Escape") setOpen(null); };
+    window.addEventListener("keydown", onKey);
+    if (closeRef.current) closeRef.current.focus();
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const perYear = t6("/ year","/ año","/ anno","/ an","/ rok","/ год");
+  const discover = t6("See what's included","Descubre qué incluye","Scopri cosa include","Découvrez ce qui est inclus","Zobacz, co zawiera","Что входит");
+  const groups = [
+    t6("Included in all plans","Incluido en todos los planes","Inclusi in tutti i piani","Inclus dans toutes les formules","W każdym planie","Входит во все планы"),
+    t6("Care and Care Plus benefits","Ventajas Care y Care Plus","Vantaggi Care e Care Plus","Avantages Care et Care Plus","Korzyści Care i Care Plus","Преимущества Care и Care Plus"),
+    t6("Exclusive Care Plus benefits","Ventajas exclusivas Care Plus","Vantaggi esclusivi Care Plus","Avantages exclusifs Care Plus","Wyłączne korzyści Care Plus","Эксклюзивные преимущества Care Plus"),
+  ];
+  const maxSave = Math.max(...CARE_PLANS.map(p => p.price * 3 - p.promo3));
+  const saveUpTo = t6("Save up to $" + maxSave + " by choosing the 3-year plan.","Ahorra hasta $" + maxSave + " eligiendo el plan de 3 años.","Risparmia fino a $" + maxSave + " scegliendo il piano triennale.","Économisez jusqu'à $" + maxSave + " en choisissant la formule 3 ans.","Oszczędź do $" + maxSave + ", wybierając plan 3-letni.","Сэкономьте до $" + maxSave + ", выбрав трёхлетний план.");
+  return (
+    <div className="tc">
+      <style>{CARE_CSS}</style>
+      <h2 className="tc-sub">{t6("Peace of mind, with your golf cart always under control.","La tranquilidad de tener siempre tu golf cart bajo control.","La tranquillità di avere sempre il tuo golf cart sotto controllo.","La tranquillité d'avoir toujours votre golf cart sous contrôle.","Spokój ducha dzięki stałej kontroli nad Twoim golf cartem.","Спокойствие: ваш гольф-кар всегда под контролем.")}</h2>
+      <p className="tc-intro">{t6("Three levels of service designed to protect your investment, simplify maintenance and give you greater peace of mind all year round.","Tres niveles de asistencia pensados para proteger tu inversión, simplificar el mantenimiento y darte mayor tranquilidad durante todo el año.","Tre livelli di assistenza pensati per proteggere il tuo investimento, semplificare la manutenzione e garantirti maggiore tranquillità durante tutto l'anno.","Trois niveaux d'assistance conçus pour protéger votre investissement, simplifier l'entretien et vous offrir plus de tranquillité toute l'année.","Trzy poziomy opieki, które chronią Twoją inwestycję, upraszczają obsługę i zapewniają większy spokój przez cały rok.","Три уровня обслуживания, чтобы защитить ваши вложения, упростить уход и обеспечить спокойствие круглый год.")}</p>
+      <div className="tc-hl"><CareCheck/><span>{t6("The same quality of maintenance for everyone. More exclusive benefits with the higher plans.","La misma calidad de mantenimiento para todos. Más ventajas exclusivas con los planes superiores.","La stessa qualità di manutenzione per tutti. Più vantaggi esclusivi con i piani superiori.","La même qualité d'entretien pour tous. Plus d'avantages exclusifs avec les formules supérieures.","Ta sama jakość obsługi dla wszystkich. Więcej wyjątkowych korzyści w wyższych planach.","Одинаковое качество обслуживания для всех. Больше эксклюзивных преимуществ в старших планах.")}</span></div>
+
+      <div className="tc-grid">
+        {CARE_PLANS.map(p => (
+          <div key={p.id} className={"tc-card" + (p.premium ? " pr" : "")}>
+            {p.premium && <div className="tc-badge">{t6("Premium plan","Plan premium","Piano premium","Formule premium","Plan premium","Премиум-план")}</div>}
+            <div className="tc-nm">{p.name}</div>
+            <div className="tc-pr"><b>${p.price}</b><span>{perYear}</span></div>
+            <p className="tc-desc">{tr(p.desc)}</p>
+            <ul className="tc-ul">{p.perks.map((k, i) => <li key={i}><CareCheck/><span>{tr(k)}</span></li>)}</ul>
+            <button type="button" className={"tc-btn " + (p.premium ? "tc-gold" : "tc-out")} onClick={() => setOpen(p.id)}>{discover}</button>
+          </div>
+        ))}
+      </div>
+
+      <div className="tc-cmpw">
+        <button type="button" className={"tc-btn tc-out tc-cmpb" + (cmp ? " on" : "")} aria-expanded={cmp} onClick={() => setCmp(v => !v)}>
+          {t6("Compare the plans","Compara los planes","Confronta gli abbonamenti","Comparez les formules","Porównaj plany","Сравнить планы")} <CareChevron/>
+        </button>
+      </div>
+      {cmp && (
+        <div className="tc-tw">
+          <table className="tc-t">
+            <thead><tr>
+              <th>{t6("Services and benefits","Servicios y ventajas","Servizi e vantaggi","Services et avantages","Usługi i korzyści","Услуги и преимущества")}</th>
+              <th>Basic</th><th>Care</th><th className="pr">Care Plus</th>
+            </tr></thead>
+            <tbody>
+              <tr className="price"><td>{t6("Annual price","Precio anual","Prezzo annuale","Prix annuel","Cena roczna","Годовая цена")}</td>{CARE_PLANS.map(p => <td key={p.id} className={p.premium ? "pr" : ""}>${p.price}</td>)}</tr>
+              {CARE_ITEMS.map((it, i) => (
+                <tr key={i}>
+                  <td>{tr(it.short || it.full)}</td>
+                  {CARE_PLANS.map(p => <td key={p.id} className={p.premium ? "pr" : ""}>{p.tier >= it.tier ? <span style={{display:"inline-flex"}}><CareCheck/></span> : <span className="tc-no">—</span>}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="tc-note">{saveUpTo}</div>
+        </div>
+      )}
+
+      <div className="tc-cp">
+        <div className="tc-cp-img"><img src="/images/foto-modello-c1.webp" alt={t6("TAAAC golf cart on a tropical coastal road","Golf cart TAAAC en un camino costero tropical","Golf cart TAAAC su una strada costiera tropicale","Golf cart TAAAC sur une route côtière tropicale","Golf cart TAAAC na tropikalnej drodze nad morzem","Гольф-кар TAAAC на тропической прибрежной дороге")} loading="lazy" decoding="async"/></div>
+        <div className="tc-cp-tx">
+          <div className="tc-cp-k">TAAAC Care Plus · {t6("Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар")}</div>
+          <h3 className="tc-cp-h">{t6("Your golf cart stops. Your service keeps going.","Tu golf cart se detiene. Tu servicio continúa.","Il tuo golf cart si ferma. Il tuo servizio continua.","Votre golf cart s'arrête. Votre service continue.","Twój golf cart staje. Twoja usługa trwa dalej.","Ваш гольф-кар остановился. Ваш сервис продолжается.")}</h3>
+          <p>{t6("Imagine renting out your apartment with a golf cart included.","Imagina que alquilas tu apartamento con un golf cart incluido.","Immagina di affittare il tuo appartamento con un golf cart incluso.","Imaginez que vous louez votre appartement avec un golf cart inclus.","Wyobraź sobie, że wynajmujesz mieszkanie z golf cartem w pakiecie.","Представьте, что вы сдаёте квартиру вместе с гольф-каром.")}</p>
+          <p>{t6("During your guests' stay, the vehicle has a technical problem and needs a repair.","Durante la estancia de tus huéspedes, el vehículo presenta un problema técnico y necesita una reparación.","Durante il soggiorno dei tuoi ospiti, il veicolo presenta un problema tecnico e necessita di una riparazione.","Pendant le séjour de vos hôtes, le véhicule présente un problème technique et doit être réparé.","W trakcie pobytu Twoich gości pojazd ma usterkę i wymaga naprawy.","Во время пребывания ваших гостей у транспортного средства возникает техническая неисправность, и ему нужен ремонт.")}</p>
+          <p>{t6("With TAAAC Care Plus you can request a courtesy golf cart for the duration of the repair, subject to availability and the service conditions.","Con TAAAC Care Plus puedes solicitar un golf cart de cortesía durante el período de reparación, según disponibilidad y las condiciones del servicio.","Con TAAAC Care Plus puoi richiedere un golf cart di cortesia durante il periodo di riparazione, secondo disponibilità e condizioni del servizio.","Avec TAAAC Care Plus, vous pouvez demander un golf cart de courtoisie pendant la durée de la réparation, selon disponibilité et les conditions du service.","Z TAAAC Care Plus możesz poprosić o zastępczy golf cart na czas naprawy, w zależności od dostępności i warunków usługi.","С TAAAC Care Plus вы можете запросить подменный гольф-кар на время ремонта — при наличии и согласно условиям услуги.")}</p>
+          <p>{t6("Your guests keep enjoying their holiday, while you protect the quality of your service and your business.","Tus huéspedes siguen disfrutando de sus vacaciones, mientras tú proteges la calidad de tu servicio y tu negocio.","I tuoi ospiti continuano a godersi la vacanza, mentre tu proteggi la qualità del tuo servizio e la tua attività.","Vos hôtes continuent de profiter de leurs vacances, tandis que vous protégez la qualité de votre service et votre activité.","Twoi goście dalej cieszą się urlopem, a Ty chronisz jakość swojej usługi i swój biznes.","Ваши гости продолжают наслаждаться отдыхом, а вы сохраняете качество своего сервиса и свой бизнес.")}</p>
+          <div className="tc-cp-q">{t6("Don't let a technical problem spoil your guests' holiday.","No dejes que un problema técnico arruine las vacaciones de tus huéspedes.","Non lasciare che un problema tecnico comprometta la vacanza dei tuoi ospiti.","Ne laissez pas un problème technique gâcher les vacances de vos hôtes.","Nie pozwól, by usterka zepsuła urlop Twoich gości.","Не позволяйте технической неисправности испортить отдых ваших гостей.")}</div>
+          <button type="button" className="tc-btn tc-gold" onClick={() => setOpen("plus")}>{t6("Discover Care Plus","Descubre Care Plus","Scopri Care Plus","Découvrez Care Plus","Poznaj Care Plus","Подробнее о Care Plus")}</button>
+        </div>
+      </div>
+
+      <div className="tc-terms">
+        <button type="button" className={"tc-terms-b" + (terms ? " on" : "")} aria-expanded={terms} onClick={() => setTerms(v => !v)}>
+          {t6("Service conditions","Condiciones de los servicios","Condizioni dei servizi","Conditions des services","Warunki usług","Условия услуг")} <CareChevron/>
+        </button>
+        {terms && (
+          <div className="tc-terms-g">
+            {CARE_TERMS.map((g, i) => (
+              <div key={i} className="tc-terms-c"><h4>{tr(g.title)}</h4><ul>{g.lines.map((l, j) => <li key={j}>{tr(l)}</li>)}</ul></div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {plan && (
+        <div className="tc-ov" onClick={() => setOpen(null)}>
+          <div className={"tc-md" + (plan.premium ? " pr" : "")} role="dialog" aria-modal="true" aria-label={plan.name} onClick={e => e.stopPropagation()}>
+            <button ref={closeRef} type="button" className="tc-x" onClick={() => setOpen(null)} aria-label={t6("Close","Cerrar","Chiudi","Fermer","Zamknij","Закрыть")}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+            </button>
+            <div className="tc-mh">
+              {plan.premium && <div className="tc-badge" style={{position:"static",display:"inline-block",marginBottom:12}}>{t6("Premium plan","Plan premium","Piano premium","Formule premium","Plan premium","Премиум-план")}</div>}
+              <div className="tc-nm">{plan.name}</div>
+              <div className="tc-pr"><b>${plan.price}</b><span>{perYear}</span></div>
+              <p className="tc-desc" style={{margin:0,minHeight:0}}>{tr(plan.desc)}</p>
+            </div>
+            <div className="tc-mb">
+              {[0, 1, 2].map(g => {
+                const off = plan.tier < g;
+                return (
+                  <div key={g}>
+                    <div className={"tc-gh" + (off ? " off" : "")}>{groups[g]}{off ? " · " + t6("not included","no incluido","non incluso","non inclus","nie obejmuje","не входит") : ""}</div>
+                    {CARE_ITEMS.filter(it => it.tier === g).map((it, i) => <div key={i} className={"tc-li" + (off ? " off" : "")}><CareCheck off={off}/><span>{tr(it.full)}</span></div>)}
+                  </div>
+                );
+              })}
+              <div className="tc-promo">
+                <div className="tc-promo-k">{t6("3-year offer for TAAAC customers","Oferta de 3 años para clientes TAAAC","Offerta triennale per clienti TAAAC","Offre 3 ans pour les clients TAAAC","Oferta 3-letnia dla klientów TAAAC","Трёхлетнее предложение для клиентов TAAAC")}</div>
+                <div className="tc-promo-s">{t6("Pay for three years in advance.","Paga tres años por adelantado.","Acquista tre anni di abbonamento in anticipo.","Réglez trois ans à l'avance.","Opłać trzy lata z góry.","Оплатите три года вперёд.")} {t6("Normal price for 3 years","Precio normal por 3 años","Prezzo normale per 3 anni","Prix normal pour 3 ans","Cena standardowa za 3 lata","Обычная цена за 3 года")}: ${plan.price} × 3 = ${plan.price * 3}</div>
+                <div className="tc-promo-r"><s>${plan.price * 3}</s><b>${plan.promo3}</b><span>{t6("for 3 years","por 3 años","per 3 anni","pour 3 ans","za 3 lata","за 3 года")}</span></div>
+                <div className="tc-save">{t6("You save $","Ahorras $","Risparmi $","Vous économisez $","Oszczędzasz $","Экономия $")}{plan.price * 3 - plan.promo3}</div>
+                <div style={{color:"#E2C07A",fontSize:12.5,fontWeight:600,marginTop:10}}>{saveUpTo}</div>
+              </div>
+            </div>
+            <div className="tc-mf">
+              <a className="tc-btn tc-gold" href={CARE_WA + encodeURIComponent(tr(plan.wa))} target="_blank" rel="noopener noreferrer">
+                {t6("Request","Solicita","Richiedi","Demander","Zamów","Оформить")} {plan.name}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const A_SEAT_BOOK = ["2","2+2","4","4+2","6","6+2","8","8+2","10","10+2"];
 // Modelli con il libro dei posti: foto per configurazione; paintable = ci sono già le maschere colore (carrozzeria/sedili)
 const SEAT_BOOKS = {
@@ -3851,144 +4189,11 @@ export default function App() {
     return (
       <div style={S.sec}>
         <div style={{color:C.gold,fontSize:10,letterSpacing:4,fontWeight:700,marginBottom:14,textTransform:"uppercase"}}>{t("Maintenance Plans","Planes de Mantenimiento","Piani di Manutenzione")}</div>
-        <h1 style={S.title}>TAAAC Care</h1>
+        <h1 style={S.title}>TAAAC CARE</h1>
         <div style={S.goldLine}/>
 
-          <div style={{marginBottom:40}}>
-            <h2 style={{...S.title,fontSize:"clamp(1.3rem,3.4vw,1.8rem)",marginBottom:10}}>
-              {t6("Care for your TAAAC. Keep it ready for every journey.","Cuida tu TAAAC. Mantenlo listo para cada recorrido.","Prenditi cura del tuo TAAAC. Mantienilo pronto per ogni viaggio.","Prenez soin de votre TAAAC. Gardez-le prêt pour chaque trajet.","Dbaj o swojego TAAAC. Utrzymuj go w gotowości do każdej podróży.","Заботьтесь о своём TAAAC. Поддерживайте его готовым к каждой поездке.")}
-            </h2>
-            <p style={{color:C.muted,fontSize:14,lineHeight:1.7,maxWidth:640,marginBottom:24}}>
-              {t6("Three maintenance plans, direct support and coverage designed around the systems that matter most.","Tres planes de mantenimiento, atención directa y una cobertura centrada en los sistemas que más importan.","Tre piani di manutenzione, assistenza diretta e una copertura dedicata ai sistemi più importanti.","Trois programmes d'entretien, une assistance directe et une couverture axée sur les systèmes les plus importants.","Trzy plany konserwacji, bezpośrednie wsparcie i ochrona skoncentrowana na najważniejszych systemach.","Три плана обслуживания, прямая поддержка и защита, ориентированная на наиболее важные системы.")}
-            </p>
-
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:18,marginBottom:20}}>
-
-              {/* TAAAC BASIC */}
-              <div style={{...S.card(false),padding:24}}>
-                <div style={{color:C.gold,fontWeight:800,fontSize:18,marginBottom:4}}>⭐️ TAAAC Basic</div>
-                <div style={{marginBottom:14}}>
-                  <span style={{color:C.white,fontWeight:900,fontSize:28}}>$99</span>{" "}
-                  <span style={{color:C.muted,fontSize:13}}>{t6("per year","al año","all'anno","par an","rocznie","в год")}</span>
-                </div>
-                <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:10,textTransform:"uppercase",letterSpacing:0.5}}>
-                  {t6("Includes:","Incluye:","Comprende:","Comprend :","Zawiera:","Включает:")}
-                </div>
-                <div style={{color:C.muted,fontSize:13.5,lineHeight:2,marginBottom:16}}>
-                  ✓ {t6("2 scheduled maintenance visits per year","2 mantenimientos programados al año","2 manutenzioni programmate all'anno","2 visites d'entretien programmées par an","2 zaplanowane wizyty serwisowe rocznie","2 плановых визита обслуживания в год")}<br/>
-                  ✓ {t6("Labor included","Mano de obra incluida","Manodopera inclusa","Main-d'œuvre incluse","Robocizna w cenie","Работа включена в стоимость")}<br/>
-                  ✓ {t6("General golf cart check-up","Control general del golf cart","Controllo generale del golf cart","Contrôle général de la voiturette de golf","Ogólny przegląd wózka golfowego","Общая проверка гольф-кара")}<br/>
-                  ✓ {t6("Battery and charging system check","Control de batería y sistema de carga","Controllo batteria e sistema di ricarica","Contrôle de la batterie et du système de charge","Kontrola akumulatora i systemu ładowania","Проверка батареи и системы зарядки")}<br/>
-                  ✓ {t6("Brake check","Control de frenos","Controllo freni","Contrôle des freins","Kontrola hamulców","Проверка тормозов")}<br/>
-                  ✓ {t6("Tire check","Control de neumáticos","Controllo pneumatici","Contrôle des pneus","Kontrola opon","Проверка шин")}<br/>
-                  ✓ {t6("Light check","Control de luces","Controllo luci","Contrôle des feux","Kontrola świateł","Проверка освещения")}<br/>
-                  ✓ {t6("Check of main safety components","Control de los principales componentes de seguridad","Controllo dei principali componenti di sicurezza","Contrôle des principaux composants de sécurité","Kontrola głównych elementów bezpieczeństwa","Проверка основных элементов безопасности")}
-                </div>
-
-                <div style={{background:"#0000002a",border:"1px solid #C9A84C33",borderRadius:12,padding:14,marginBottom:16}}>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:6}}>
-                    🎁 {t6("3-Year Offer for TAAAC Solutions Customers","Oferta de 3 Años para Clientes TAAAC Solutions","Offerta 3 Anni per Clienti TAAAC Solutions","Offre de 3 Ans pour les Clients TAAAC Solutions","Oferta 3-letnia dla Klientów TAAAC Solutions","Предложение на 3 года для клиентов TAAAC Solutions")}
-                  </div>
-                  <div style={{fontSize:16}}>
-                    <span style={{color:"#e05555",textDecoration:"line-through",marginRight:10}}>$297</span>
-                    <span style={{color:"#5fbf6e",fontWeight:800}}>$250</span>
-                  </div>
-                </div>
-
-                <a href={"https://wa.me/18494100261?text="+encodeURIComponent(t6("Hi, I'm interested in TAAAC Basic, I'd like some additional information.","Hola, me interesa TAAAC Basic, me gustaría más información.","Ciao, sono interessato a TAAAC Basic, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Basic, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Basic, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Basic, хотел(а) бы получить дополнительную информацию."))} target="_blank" rel="noopener noreferrer" style={{...S.outBtn,display:"block",textAlign:"center",textDecoration:"none",width:"100%",boxSizing:"border-box"}}>
-                  {t6("Choose TAAAC Basic","Elige TAAAC Basic","Scegli TAAAC Basic","Choisissez TAAAC Basic","Wybierz TAAAC Basic","Выберите TAAAC Basic")}
-                </a>
-              </div>
-
-              {/* TAAAC CARE */}
-              <div style={{...S.card(false),padding:24}}>
-                <div style={{color:C.gold,fontWeight:800,fontSize:18,marginBottom:4}}>⭐️⭐️ TAAAC Care</div>
-                <div style={{marginBottom:14}}>
-                  <span style={{color:C.white,fontWeight:900,fontSize:28}}>$149</span>{" "}
-                  <span style={{color:C.muted,fontSize:13}}>{t6("per year","al año","all'anno","par an","rocznie","в год")}</span>
-                </div>
-                <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:10,textTransform:"uppercase",letterSpacing:0.5}}>
-                  {t6("Includes everything in TAAAC Basic, plus:","Incluye todo TAAAC Basic, más:","Comprende tutto il TAAAC Basic, più:","Comprend tout TAAAC Basic, plus :","Zawiera wszystko z TAAAC Basic, plus:","Включает всё из TAAAC Basic, а также:")}
-                </div>
-                <div style={{color:C.muted,fontSize:13.5,lineHeight:2,marginBottom:16}}>
-                  ✓ {t6("Suspension and steering check","Control de suspensión y dirección","Controllo sospensioni e sterzo","Contrôle de la suspension et de la direction","Kontrola zawieszenia i układu kierowniczego","Проверка подвески и рулевого управления")}<br/>
-                  ✓ {t6("Complete electrical system check","Control completo del sistema eléctrico","Controllo completo dell'impianto elettrico","Contrôle complet du système électrique","Pełna kontrola instalacji elektrycznej","Полная проверка электрической системы")}<br/>
-                  ✓ {t6("Tightening of main components","Ajuste de los principales componentes","Serraggio dei principali componenti","Serrage des principaux composants","Dokręcenie głównych elementów","Затяжка основных компонентов")}<br/>
-                  ✓ {t6("Lubrication","Lubricación","Lubrificazione","Lubrification","Smarowanie","Смазка")}<br/>
-                  ✓ {t6("Technical report","Informe técnico","Report tecnico","Rapport technique","Raport techniczny","Технический отчёт")}<br/>
-                  ✓ {t6("Priority service booking","Prioridad en la reserva de intervenciones","Priorità nella prenotazione degli interventi","Priorité de réservation des interventions","Priorytet przy rezerwacji serwisu","Приоритетная запись на обслуживание")}
-                </div>
-
-                <div style={{background:"#0000002a",border:"1px solid #C9A84C33",borderRadius:12,padding:14,marginBottom:16}}>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:6}}>
-                    🎁 {t6("3-Year Offer for TAAAC Solutions Customers","Oferta de 3 Años para Clientes TAAAC Solutions","Offerta 3 Anni per Clienti TAAAC Solutions","Offre de 3 Ans pour les Clients TAAAC Solutions","Oferta 3-letnia dla Klientów TAAAC Solutions","Предложение на 3 года для клиентов TAAAC Solutions")}
-                  </div>
-                  <div style={{fontSize:16}}>
-                    <span style={{color:"#e05555",textDecoration:"line-through",marginRight:10}}>$447</span>
-                    <span style={{color:"#5fbf6e",fontWeight:800}}>$370</span>
-                  </div>
-                </div>
-
-                <a href={"https://wa.me/18494100261?text="+encodeURIComponent(t6("Hi, I'm interested in TAAAC Care, I'd like some additional information.","Hola, me interesa TAAAC Care, me gustaría más información.","Ciao, sono interessato a TAAAC Care, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care, хотел(а) бы получить дополнительную информацию."))} target="_blank" rel="noopener noreferrer" style={{...S.outBtn,display:"block",textAlign:"center",textDecoration:"none",width:"100%",boxSizing:"border-box"}}>
-                  {t6("Choose TAAAC Care","Elige TAAAC Care","Scegli TAAAC Care","Choisissez TAAAC Care","Wybierz TAAAC Care","Выберите TAAAC Care")}
-                </a>
-              </div>
-
-              {/* TAAAC CARE PLUS */}
-              <div style={{...S.card(false),padding:24,border:"1.5px solid #C9A84C"}}>
-                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
-                  <div style={{color:C.gold,fontWeight:800,fontSize:18}}>⭐️⭐️⭐️ TAAAC Care Plus</div>
-                  <span style={{background:"#C9A84C22",color:C.gold,fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:8,textTransform:"uppercase",letterSpacing:0.5}}>
-                    {t6("Enhanced Care","Protección ampliada","Assistenza avanzata","Assistance renforcée","Rozszerzona opieka","Расширенная поддержка")}
-                  </span>
-                </div>
-                <div style={{marginBottom:14}}>
-                  <span style={{color:C.white,fontWeight:900,fontSize:28}}>$249</span>{" "}
-                  <span style={{color:C.muted,fontSize:13}}>{t6("per year","al año","all'anno","par an","rocznie","в год")}</span>
-                </div>
-                <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:10,textTransform:"uppercase",letterSpacing:0.5}}>
-                  {t6("Includes everything in TAAAC Care, plus:","Incluye todo TAAAC Care, más:","Comprende tutto il TAAAC Care, più:","Comprend tout TAAAC Care, plus :","Zawiera wszystko z TAAAC Care, plus:","Включает всё из TAAAC Care, а также:")}
-                </div>
-                <div style={{color:C.muted,fontSize:13.5,lineHeight:2,marginBottom:14}}>
-                  ✓ {t6("On-site assistance in covered areas","Asistencia a domicilio en zonas cubiertas","Assistenza a domicilio nelle zone coperte","Assistance à domicile dans les zones couvertes","Pomoc na miejscu w obsługiwanych strefach","Выездная помощь в зонах покрытия")}<br/>
-                  ✓ {t6("Technical diagnosis included","Diagnóstico técnico incluido","Diagnosi tecnica inclusa","Diagnostic technique inclus","Diagnostyka techniczna w cenie","Техническая диагностика включена")}<br/>
-                  ✓ {t6("Priority handling of service requests","Prioridad en la gestión de intervenciones","Priorità nella gestione degli interventi","Traitement prioritaire des demandes d'intervention","Priorytetowa obsługa zgłoszeń serwisowych","Приоритетная обработка заявок на обслуживание")}<br/>
-                  ✓ {t6("Discount on spare parts","Descuento en repuestos","Sconto sui ricambi","Remise sur les pièces détachées","Rabat na części zamienne","Скидка на запчасти")}<br/>
-                  ✓ {t6("Courtesy golf cart, subject to availability and conditions","Golf cart de cortesía, según disponibilidad y condiciones","Golf cart di cortesia, secondo disponibilità e condizioni","Voiturette de golf de courtoisie, selon disponibilité et conditions","Zastępczy wózek golfowy, w zależności od dostępności i warunków","Подменный гольф-кар, при наличии и на определённых условиях")}
-                </div>
-
-                <div style={{background:"#0000002a",border:"1px solid #C9A84C33",borderRadius:12,padding:14,marginBottom:16}}>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:8}}>
-                    🚗 {t6("Courtesy Golf Cart","Golf Cart de Cortesía","Golf Cart di Cortesia","Golf Cart de Courtoisie","Zastępczy Golf Cart","Подменный гольф-кар")}
-                  </div>
-                  <div style={{color:C.muted,fontSize:12.5,lineHeight:1.7}}>
-                    {t6("If TAAAC determines that an eligible repair is expected to require 24 hours or more, Care Plus members can access a Courtesy Golf Cart, subject to availability and service area.","Si TAAAC determina que una reparación requiere previsiblemente 24 horas o más, los miembros Care Plus pueden acceder a un Golf Cart de Cortesía, sujeto a disponibilidad y zona de servicio.","Se TAAAC determina che una riparazione richiede prevedibilmente almeno 24 ore, i clienti Care Plus possono accedere a un Golf Cart di Cortesia, soggetto a disponibilità e area di servizio.","Si TAAAC estime qu'une réparation devrait nécessiter au moins 24 heures, les membres Care Plus peuvent accéder à un Golf Cart de Courtoisie, sous réserve de disponibilité et de la zone de service.","Jeśli TAAAC oceni, że naprawa będzie wymagała co najmniej 24 godzin, członkowie Care Plus mogą skorzystać z zastępczego Golf Carta, zależnie od dostępności i obszaru serwisu.","Если TAAAC определит, что ремонт предположительно займёт не менее 24 часов, участники Care Plus могут получить подменный гольф-кар при наличии и в пределах зоны обслуживания.")}
-                    <br/><br/>
-                    {t6("Courtesy Golf Cart service is currently available in Bayahibe, Dominicus and Casa de Campo.","El servicio de Golf Cart de Cortesía está disponible actualmente en Bayahibe, Dominicus y Casa de Campo.","Il servizio Golf Cart di Cortesia è attualmente disponibile a Bayahibe, Dominicus e Casa de Campo.","Le service Golf Cart de Courtoisie est actuellement disponible à Bayahibe, Dominicus et Casa de Campo.","Usługa zastępczego Golf Carta jest obecnie dostępna w Bayahibe, Dominicus i Casa de Campo.","Услуга подменного гольф-кара в настоящее время доступна в Байяибе, Доминикус и Casa de Campo.")}
-                    <br/><br/>
-                    {t6("Normal charging during use is the customer's responsibility. Damage caused by improper use may be charged to the customer.","La recarga normal durante el uso es responsabilidad del cliente. Los daños causados por un uso inadecuado pueden ser cargados al cliente.","La normale ricarica durante l'utilizzo è a carico del cliente. Eventuali danni causati da un uso improprio possono essere addebitati al cliente.","La recharge normale pendant l'utilisation est à la charge du client. Les dommages causés par une utilisation inappropriée peuvent être facturés au client.","Standardowe ładowanie podczas użytkowania leży po stronie klienta. Koszty szkód spowodowanych niewłaściwym użytkowaniem mogą zostać obciążone klientowi.","Обычная зарядка во время использования осуществляется за счёт клиента. Ущерб, вызванный неправильным использованием, может быть возложен на клиента.")}
-                    <br/><br/>
-                    {t6("The Courtesy Golf Cart is checked together with the customer at handover and return.","El Golf Cart de Cortesía se revisa junto con el cliente en la entrega y en la devolución.","Il Golf Cart di Cortesia viene controllato insieme al cliente alla consegna e alla restituzione.","Le Golf Cart de Courtoisie est contrôlé avec le client lors de la remise et du retour.","Stan zastępczego Golf Carta jest sprawdzany wspólnie z klientem przy wydaniu i zwrocie.","Состояние подменного гольф-кара проверяется вместе с клиентом при выдаче и возврате.")}
-                    <br/><br/>
-                    {t6("Courtesy Golf Cart access is linked to the Care Plus plan and repair duration, not to warranty coverage.","El acceso al Golf Cart de Cortesía depende del plan Care Plus y de la duración de la reparación, no de la cobertura de garantía.","L'accesso al Golf Cart di Cortesia dipende dal piano Care Plus e dalla durata della riparazione, non dalla copertura della garanzia.","L'accès au Golf Cart de Courtoisie dépend du plan Care Plus et de la durée de la réparation, et non de la couverture de garantie.","Dostęp do zastępczego Golf Carta zależy od planu Care Plus i czasu naprawy, a nie od zakresu gwarancji.","Доступ к подменному гольф-кару зависит от плана Care Plus и продолжительности ремонта, а не от гарантийного покрытия.")}
-                  </div>
-                </div>
-
-                <div style={{background:"#0000002a",border:"1px solid #C9A84C33",borderRadius:12,padding:14,marginBottom:16}}>
-                  <div style={{color:C.gold,fontWeight:700,fontSize:12,marginBottom:6}}>
-                    🎁 {t6("3-Year Offer for TAAAC Solutions Customers","Oferta de 3 Años para Clientes TAAAC Solutions","Offerta 3 Anni per Clienti TAAAC Solutions","Offre de 3 Ans pour les Clients TAAAC Solutions","Oferta 3-letnia dla Klientów TAAAC Solutions","Предложение на 3 года для клиентов TAAAC Solutions")}
-                  </div>
-                  <div style={{fontSize:16}}>
-                    <span style={{color:"#e05555",textDecoration:"line-through",marginRight:10}}>$747</span>
-                    <span style={{color:"#5fbf6e",fontWeight:800}}>$620</span>
-                  </div>
-                </div>
-
-                <a href={"https://wa.me/18494100261?text="+encodeURIComponent(t6("Hi, I'm interested in TAAAC Care Plus, I'd like some additional information.","Hola, me interesa TAAAC Care Plus, me gustaría más información.","Ciao, sono interessato a TAAAC Care Plus, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care Plus, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care Plus, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care Plus, хотел(а) бы получить дополнительную информацию."))} target="_blank" rel="noopener noreferrer" style={{...S.goldBtn,display:"block",textAlign:"center",textDecoration:"none",width:"100%",boxSizing:"border-box"}}>
-                  {t6("Choose TAAAC Care Plus","Elige TAAAC Care Plus","Scegli TAAAC Care Plus","Choisissez TAAAC Care Plus","Wybierz TAAAC Care Plus","Выберите TAAAC Care Plus")}
-                </a>
-              </div>
-            </div>
+          <div style={{marginBottom:48}}>
+            <TaaacCarePlans t6={t6}/>
           </div>
 
           {/* Golf cart esterni */}
