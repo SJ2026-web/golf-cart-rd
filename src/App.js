@@ -3041,74 +3041,106 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     </div>
   );
 }
-// ── Consegnati da TAAAC: foto vere di golf cart consegnati ai clienti (home) ──
-// Per aggiungere una consegna basta aggiungere una voce: foto in /images/consegnati/<nome>.webp (900 px) e <nome>-sm.webp (420 px).
+// ── Consegnati da TAAAC: una scheda per ogni golf cart consegnato (home) ──
+// Per aggiungere una consegna: nuova voce in DELIVERED; foto in /images/consegnati/<nome>.webp (900 px) e <nome>-sm.webp (420 px).
 const DELIVERED = [
-  { img: "c2p2-bayahibe-1", model: "C 2+2", place: "Bayahibe" },
-  { img: "c2p2-bayahibe-2", model: "C 2+2", place: "Bayahibe" },
-  { img: "c2p2-bayahibe-3", model: "C 2+2", place: "Bayahibe" },
-  { img: "c2p2-bayahibe-4", model: "C 2+2", place: "Bayahibe" },
-  { img: "c2p2-bayahibe-5", model: "C 2+2", place: "Bayahibe" },
+  { id: "c2p2-bayahibe", model: "C 2+2", place: "Bayahibe",
+    photos: ["c2p2-bayahibe-1", "c2p2-bayahibe-2", "c2p2-bayahibe-3", "c2p2-bayahibe-4", "c2p2-bayahibe-5"] },
 ];
 const DG_CSS = `
 .dg{padding:40px 0 34px;border-top:1px solid #222;text-align:center}
 .dg-k{color:#C9A84C;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
-.dg-h{color:#F5F0E8;font-size:clamp(1.3rem,4.6vw,1.9rem);font-weight:800;margin:0 0 6px;padding:0 20px}
-.dg-s{color:#9a958c;font-size:13.5px;margin:0 auto 20px;max-width:520px;padding:0 20px;line-height:1.5}
-.dg-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:0 20px 6px;scrollbar-width:none}
+.dg-h{color:#F5F0E8;font-size:clamp(1.3rem,4.6vw,1.9rem);font-weight:800;margin:0 0 20px;padding:0 20px}
+.dg-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:0 20px 6px;scrollbar-width:none}
+.dg-row.one{justify-content:center}
 .dg-row::-webkit-scrollbar{display:none}
-.dg-it{flex:0 0 62vw;max-width:260px;scroll-snap-align:center;position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(201,168,76,.28);background:#141310;cursor:zoom-in;padding:0}
+.dg-it{flex:0 0 72vw;max-width:300px;scroll-snap-align:center;position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(201,168,76,.4);background:#141310;cursor:pointer;padding:0;text-align:left;font-family:inherit;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:transform .25s}
+.dg-it:hover{transform:translateY(-3px)}
 .dg-it img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
-.dg-cap{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78));color:#F5F0E8;font-size:12px;font-weight:700;text-align:left}
-.dg-cap span{display:block;color:#E2C07A;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:2px}
-.dg-ov{position:fixed;inset:0;z-index:820;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;animation:dgFade .2s ease}
-.dg-ov img{max-width:100vw;max-height:88vh;max-height:88dvh;object-fit:contain}
-.dg-x,.dg-nav{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid #444;background:rgba(15,15,15,.8);color:#F5F0E8;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.dg-x{top:14px;right:14px}
-.dg-nav{top:50%;margin-top:-23px}.dg-nav.l{left:10px}.dg-nav.r{right:10px}
-.dg-n{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#bbb;font-size:13px}
+.dg-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.85));color:#F5F0E8}
+.dg-cap b{display:block;font-size:17px;font-weight:800}
+.dg-cap span{display:block;color:#E2C07A;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:3px}
+.dg-cap i{display:inline-block;margin-top:8px;font-style:normal;color:#000;background:linear-gradient(135deg,#C9A84C,#E2C07A);border-radius:20px;padding:5px 12px;font-size:11.5px;font-weight:800}
+.dg-num{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#E2C07A;border:1px solid rgba(201,168,76,.5);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:800}
+.dg-ov{position:fixed;inset:0;z-index:820;background:#0b0b0b;display:flex;flex-direction:column;animation:dgFade .2s ease}
+.dg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px 18px}
+.dg-tt{color:#F5F0E8;font-weight:800;font-size:16px;line-height:1.25;text-align:left}
+.dg-tt span{display:block;color:#C9A84C;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
+.dg-x{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#151515;color:#F5F0E8;font-size:22px;cursor:pointer}
+.dg-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.dg-main img{max-width:100%;max-height:100%;object-fit:contain}
+.dg-nav{position:absolute;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;border:1px solid #444;background:rgba(15,15,15,.8);color:#F5F0E8;font-size:24px;cursor:pointer}
+.dg-nav.l{left:10px}.dg-nav.r{right:10px}
+.dg-th{display:flex;gap:8px;overflow-x:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom));justify-content:center;scrollbar-width:none}
+.dg-th::-webkit-scrollbar{display:none}
+.dg-th button{flex:0 0 auto;width:58px;height:58px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#111;cursor:pointer;opacity:.6}
+.dg-th button.on{border-color:#2ECC71;opacity:1}
+.dg-th img{width:100%;height:100%;object-fit:cover;display:block}
 @keyframes dgFade{from{opacity:0}to{opacity:1}}
-@media (min-width:900px){.dg-row{justify-content:center;overflow:visible;flex-wrap:wrap}.dg-it{flex:0 0 200px}}
-@media (prefers-reduced-motion:reduce){.dg-ov{animation:none}}
+@media (min-width:900px){.dg-it{flex:0 0 260px}}
+@media (prefers-reduced-motion:reduce){.dg-ov{animation:none}.dg-it{transition:none}}
 `;
 function DeliveredGallery({ t6 }) {
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(null);   // indice della scheda aperta
+  const [ph, setPh] = useState(0);          // foto mostrata nella scheda
   const touchX = useRef(null);
-  const n = DELIVERED.length;
+  const pushed = useRef(false);
+  const cart = open !== null ? DELIVERED[open] : null;
+  const np = cart ? cart.photos.length : 0;
+  const close = () => { if (pushed.current) { pushed.current = false; window.history.back(); } setOpen(null); };
+  const openCart = (i) => {
+    setOpen(i); setPh(0);
+    try { window.history.pushState({ page: "home", dg: 1 }, ""); pushed.current = true; } catch (e) { pushed.current = false; }
+    track("delivered_open", { cart: DELIVERED[i].id });
+  };
   useEffect(() => {
     if (open === null) return undefined;
     const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
-    const onKey = (e) => { if (e.key === "Escape") setOpen(null); else if (e.key === "ArrowRight") setOpen(i => (i + 1) % n); else if (e.key === "ArrowLeft") setOpen(i => (i - 1 + n) % n); };
-    window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
-  }, [open, n]);
-  if (!n) return null;
-  const cap = (d) => t6("Delivered in ","Entregado en ","Consegnato a ","Livré à ","Dostarczony do ","Доставлен в ") + d.place;
+    const onKey = (e) => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") setPh(i => (i + 1) % np); else if (e.key === "ArrowLeft") setPh(i => (i - 1 + np) % np); };
+    const onPop = () => { pushed.current = false; setOpen(null); };   // tasto indietro del telefono
+    window.addEventListener("keydown", onKey); window.addEventListener("popstate", onPop);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); window.removeEventListener("popstate", onPop); };
+  }, [open, np]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!DELIVERED.length) return null;
+  const delivered = (d) => t6("Delivered in ","Entregado en ","Consegnato a ","Livré à ","Dostarczony do ","Доставлен в ") + d.place;
   const modelLbl = (d) => t6("Model","Modelo","Modello","Modèle","Model","Модель") + " " + d.model;
-  const cur = open !== null ? DELIVERED[open] : null;
+  const nPhotos = (n) => n + " " + t6("photos","fotos","foto","photos","zdjęć","фото");
   return (
     <section className="dg">
       <style>{DG_CSS}</style>
       <div className="dg-k">{t6("Delivered by TAAAC","Entregados por TAAAC","Consegnati da TAAAC","Livrés par TAAAC","Dostarczone przez TAAAC","Доставлено TAAAC")}</div>
-      <h2 className="dg-h">{t6("Real golf carts, real customers","Golf carts reales, clientes reales","Golf cart veri, clienti veri","De vrais golf carts, de vrais clients","Prawdziwe golf carty, prawdziwi klienci","Настоящие гольф-кары, настоящие клиенты")}</h2>
-      <p className="dg-s">{t6("Some of the golf carts we have delivered in the Dominican Republic.","Algunos de los golf carts que hemos entregado en República Dominicana.","Alcuni dei golf cart che abbiamo consegnato in Repubblica Dominicana.","Quelques-uns des golf carts que nous avons livrés en République Dominicaine.","Kilka golf cartów, które dostarczyliśmy na Dominikanie.","Некоторые гольф-кары, которые мы доставили в Доминиканской Республике.")}</p>
-      <div className="dg-row">
+      <h2 className="dg-h">{t6("Golf carts delivered to our customers","Golf carts entregados a nuestros clientes","Golf cart consegnati ai nostri clienti","Golf carts livrés à nos clients","Golf carty dostarczone naszym klientom","Гольф-кары, доставленные нашим клиентам")}</h2>
+      <div className={"dg-row" + (DELIVERED.length === 1 ? " one" : "")}>
         {DELIVERED.map((d, i) => (
-          <button key={d.img} type="button" className="dg-it" onClick={() => { setOpen(i); track("delivered_photo_open", { photo: d.img }); }} aria-label={cap(d) + " · " + modelLbl(d)}>
-            <img src={"/images/consegnati/" + d.img + "-sm.webp"} alt={"Golf cart TAAAC " + modelLbl(d) + " · " + cap(d)} loading="lazy" decoding="async" width="420" height="560"/>
-            <div className="dg-cap"><span>{cap(d)}</span>{modelLbl(d)}</div>
+          <button key={d.id} type="button" className="dg-it" onClick={() => openCart(i)} aria-label={modelLbl(d) + " · " + delivered(d)}>
+            <img src={"/images/consegnati/" + d.photos[0] + "-sm.webp"} alt={"Golf cart TAAAC " + modelLbl(d) + " · " + delivered(d)} loading="lazy" decoding="async" width="420" height="560"/>
+            <span className="dg-num">{i + 1}</span>
+            <div className="dg-cap"><span>{delivered(d)}</span><b>{modelLbl(d)}</b><i>{nPhotos(d.photos.length)} →</i></div>
           </button>
         ))}
       </div>
-      {cur && (
-        <div className="dg-ov" role="dialog" aria-modal="true" aria-label={cap(cur)} onClick={() => setOpen(null)}
-          onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
-          onTouchEnd={e => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) > 45) setOpen(i => (i + (dx < 0 ? 1 : -1) + n) % n); }}>
-          <img src={"/images/consegnati/" + cur.img + ".webp"} alt={"Golf cart TAAAC " + modelLbl(cur) + " · " + cap(cur)} onClick={e => e.stopPropagation()}/>
-          <button type="button" className="dg-x" onClick={() => setOpen(null)} aria-label={t6("Close","Cerrar","Chiudi","Fermer","Zamknij","Закрыть")}>×</button>
-          {n > 1 && <button type="button" className="dg-nav l" onClick={e => { e.stopPropagation(); setOpen(i => (i - 1 + n) % n); }} aria-label="‹">‹</button>}
-          {n > 1 && <button type="button" className="dg-nav r" onClick={e => { e.stopPropagation(); setOpen(i => (i + 1) % n); }} aria-label="›">›</button>}
-          <div className="dg-n">{cap(cur)} · {modelLbl(cur)} · {open + 1}/{n}</div>
+      {cart && (
+        <div className="dg-ov" role="dialog" aria-modal="true" aria-label={modelLbl(cart) + " · " + delivered(cart)}>
+          <div className="dg-top">
+            <div className="dg-tt"><span>{delivered(cart)}</span>{modelLbl(cart)}</div>
+            <button type="button" className="dg-x" onClick={close} aria-label={t6("Close","Cerrar","Chiudi","Fermer","Zamknij","Закрыть")}>×</button>
+          </div>
+          <div className="dg-main"
+            onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
+            onTouchEnd={e => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) > 45) setPh(i => (i + (dx < 0 ? 1 : -1) + np) % np); }}>
+            <img src={"/images/consegnati/" + cart.photos[ph] + ".webp"} alt={"Golf cart TAAAC " + modelLbl(cart) + " · " + delivered(cart) + " · " + (ph + 1) + "/" + np}/>
+            {np > 1 && <button type="button" className="dg-nav l" onClick={() => setPh(i => (i - 1 + np) % np)} aria-label="‹">‹</button>}
+            {np > 1 && <button type="button" className="dg-nav r" onClick={() => setPh(i => (i + 1) % np)} aria-label="›">›</button>}
+          </div>
+          {np > 1 && (
+            <div className="dg-th">
+              {cart.photos.map((f, i) => (
+                <button key={f} type="button" className={i === ph ? "on" : ""} onClick={() => setPh(i)} aria-label={(i + 1) + "/" + np}>
+                  <img src={"/images/consegnati/" + f + "-sm.webp"} alt="" loading="lazy" decoding="async"/>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>
