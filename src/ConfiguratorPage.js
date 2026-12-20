@@ -1,11 +1,25 @@
 import PropTypes from "prop-types";
 import { useState, useRef } from "react";
+import { CARE_PLANS } from "./careData";
+import { track } from "./track";
 
 function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, ru, fr, pl, Img, cartDisplayName, PaintedCart}) {
   const t = (en,es,it) => lang==="ru"?ru(en):lang==="fr"?fr(en):lang==="pl"?pl(en):lang==="es"?es:lang==="it"?it:en;
   const [sent, setSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  // TAAAC Care facoltativo nel riepilogo: piano scelto (null = nessuno) e formula (1 anno / 3 anni)
+  const [care, setCare] = useState(null);
+  const [careTerm, setCareTerm] = useState("1y");
+  const L6 = ["en","es","it","fr","pl","ru"];
+  const t6 = (...a) => { const v = a[L6.indexOf(lang)]; return v === undefined ? a[0] : v; };
+  const trA = (arr) => t6(...arr);
+  const carePlan = CARE_PLANS.find(p => p.id === care) || null;
+  const carePrice = carePlan ? (careTerm === "3y" ? carePlan.promo3 : carePlan.price) : 0;
+  const careTermLabel = (lng) => careTerm === "3y"
+    ? ({en:"3-year plan",es:"plan de 3 años",it:"formula triennale",fr:"formule 3 ans",pl:"plan 3-letni",ru:"трёхлетний план"})[lng]
+    : ({en:"annual",es:"anual",it:"annuale",fr:"annuel",pl:"roczny",ru:"годовой"})[lng];
+  const pickCare = (id) => { const next = care === id ? null : id; setCare(next); if (next) track("care_summary_select", { plan: next, term: careTerm }); };
   const payment1 = Math.round(totalPrice * 0.40);
   const payment2 = Math.round(totalPrice * 0.40);
   const payment3 = totalPrice - payment1 - payment2;
@@ -98,6 +112,8 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
       "40% on order: $"+payment1.toLocaleString('en-US'),
       "40% on completion: $"+payment2.toLocaleString('en-US'),
       "20% on delivery: $"+payment3.toLocaleString('en-US'),
+      "",
+      "TAAAC CARE (separate from the golf cart price): "+(carePlan ? carePlan.name+" — "+careTermLabel("en")+" $"+carePrice+(careTerm==="3y" ? " (normal price $"+(carePlan.price*3)+")" : " / year") : "not requested"),
     ].join("\n");
 
     // Righe di configurazione tradotte nella lingua del cliente, per il solo
@@ -133,12 +149,14 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
       ...waConfigLines,
       "",
       t("Total","Total","Totale")+": $"+totalPrice.toLocaleString('en-US'),
+      ...(carePlan ? ["", "TAAAC Care: "+carePlan.name+" — "+careTermLabel(L6.includes(lang)?lang:"en")+" $"+carePrice+(careTerm==="3y" ? "" : t6(" / year"," / año"," / anno"," / an"," / rok"," / год"))] : []),
     ].join("\n");
 
     // Apriamo subito WhatsApp, nello stesso istante del click: alcuni browser
     // mobile bloccano l'apertura se avviene dopo un'attesa (es. una chiamata
     // di rete come l'invio email), quindi non aspettiamo nulla prima di questo.
     window.open("https://wa.me/18494100261?text="+encodeURIComponent(waMsg), "_blank");
+    track("quote_request", { model: cfg.model, seats: cfg.seats, value: totalPrice, currency: "USD", care_plan: care || "none", care_term: care ? careTerm : "none" });
 
     setIsSending(true);
     try {
@@ -284,9 +302,55 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
         </div>
       </div>
 
+      {/* TAAAC Care facoltativo: piano di manutenzione da aggiungere alla richiesta (prezzo separato dal golf cart) */}
+      <div style={{background:"linear-gradient(165deg,#1d1b16,#141414)",border:"1px solid #C9A84C55",borderRadius:16,padding:18,marginBottom:20}}>
+        <div style={{color:"#C9A84C",fontSize:10.5,fontWeight:800,letterSpacing:2,textTransform:"uppercase",marginBottom:6}}>TAAAC Care</div>
+        <div style={{color:"#F5F0E8",fontWeight:800,fontSize:17,lineHeight:1.3,marginBottom:6}}>{t6("Protect your golf cart from day one","Protege tu golf cart desde el primer día","Proteggi il tuo golf cart dal primo giorno","Protégez votre golf cart dès le premier jour","Chroń swój golf cart od pierwszego dnia","Защитите свой гольф-кар с первого дня")}</div>
+        <div style={{color:"#999",fontSize:12.5,lineHeight:1.55,marginBottom:14}}>{t6("Optional: add a maintenance plan to your request. As a TAAAC customer you can also choose the 3-year offer.","Opcional: añade un plan de mantenimiento a tu solicitud. Como cliente TAAAC también puedes elegir la oferta de 3 años.","Facoltativo: aggiungi un piano di manutenzione alla tua richiesta. Come cliente TAAAC puoi scegliere anche l'offerta triennale.","Facultatif : ajoutez une formule d'entretien à votre demande. En tant que client TAAAC, vous pouvez aussi choisir l'offre 3 ans.","Opcjonalnie: dodaj plan serwisowy do zapytania. Jako klient TAAAC możesz też wybrać ofertę 3-letnią.","По желанию: добавьте план обслуживания к запросу. Как клиент TAAAC вы можете выбрать и трёхлетнее предложение.")}</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:10}}>
+          {CARE_PLANS.map(p => {
+            const on = care === p.id;
+            return (
+              <button key={p.id} type="button" onClick={() => pickCare(p.id)} aria-pressed={on}
+                style={{position:"relative",textAlign:"left",background:on?"#1f2a1f":"#181818",border:"1.5px solid "+(p.premium?"#C9A84C":"#2a2a2a"),borderRadius:14,padding:"14px 14px 12px",cursor:"pointer",color:"inherit",fontFamily:"inherit",...(on?GREEN_SEL:{})}}>
+                {p.premium && <span style={{position:"absolute",top:-9,right:10,background:"linear-gradient(135deg,#C9A84C,#E2C07A)",color:"#000",fontSize:9,fontWeight:800,letterSpacing:1,padding:"3px 8px",borderRadius:10,textTransform:"uppercase"}}>{t6("Premium","Premium","Premium","Premium","Premium","Премиум")}</span>}
+                <div style={{color:"#C9A84C",fontWeight:800,fontSize:12.5,letterSpacing:1,textTransform:"uppercase"}}>{p.name}</div>
+                <div style={{color:"#bbb",fontSize:12,lineHeight:1.4,margin:"6px 0 8px"}}>{trA(p.headline)}</div>
+                <div style={{color:"#F5F0E8",fontWeight:900,fontSize:20}}>${p.price}<span style={{color:"#888",fontSize:12,fontWeight:600}}> {t6("/ year","/ año","/ anno","/ an","/ rok","/ год")}</span></div>
+                {on && <span style={{position:"absolute",top:10,right:10,width:20,height:20,borderRadius:"50%",background:"#2ECC71",color:"#06210f",fontSize:12,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>✓</span>}
+              </button>
+            );
+          })}
+        </div>
+        {carePlan && (
+          <div style={{marginTop:14}}>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              {[["1y", t6("Annual","Anual","Annuale","Annuel","Roczny","Годовой"), "$"+carePlan.price+" "+t6("/ year","/ año","/ anno","/ an","/ rok","/ год"), null],
+                ["3y", t6("3 years","3 años","3 anni","3 ans","3 lata","3 года"), "$"+carePlan.promo3, t6("You save $","Ahorras $","Risparmi $","Vous économisez $","Oszczędzasz $","Экономия $")+(carePlan.price*3-carePlan.promo3)]
+              ].map(([id, lbl, pr, save]) => {
+                const on = careTerm === id;
+                return (
+                  <button key={id} type="button" onClick={() => { setCareTerm(id); track("care_summary_select", { plan: care, term: id }); }} aria-pressed={on}
+                    style={{textAlign:"left",background:on?"#1f2a1f":"#181818",border:"1.5px solid #2a2a2a",borderRadius:12,padding:"10px 12px",cursor:"pointer",color:"inherit",fontFamily:"inherit",...(on?GREEN_SEL:{})}}>
+                    <div style={{color:"#C9A84C",fontSize:10.5,fontWeight:800,letterSpacing:1,textTransform:"uppercase"}}>{lbl}</div>
+                    <div style={{color:"#F5F0E8",fontWeight:900,fontSize:17,marginTop:3}}>{pr}</div>
+                    {save && <div style={{color:"#7fd68c",fontSize:11.5,fontWeight:700,marginTop:3}}>{save} · <s style={{color:"#e05555",fontWeight:600}}>${carePlan.price*3}</s></div>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap",marginTop:12}}>
+          <div style={{color:"#777",fontSize:11.5}}>{t6("TAAAC Care is billed separately from the golf cart.","TAAAC Care se factura aparte del golf cart.","TAAAC Care è separato dal prezzo del golf cart.","TAAAC Care est facturé séparément du golf cart.","TAAAC Care jest rozliczany osobno od golf carta.","TAAAC Care оплачивается отдельно от гольф-кара.")}</div>
+          <a href="/maintenance" target="_blank" rel="noopener noreferrer" style={{color:"#E2C07A",fontSize:12,fontWeight:700,textDecoration:"underline",textUnderlineOffset:3}}>{t6("What's included →","Qué incluye →","Cosa include →","Ce qui est inclus →","Co zawiera →","Что входит →")}</a>
+        </div>
+      </div>
+
       <div style={{background:"#161616",border:"1px solid #C9A84C",borderRadius:16,padding:20,marginBottom:20,textAlign:"center"}}>
         <div style={{color:"#888",fontSize:11,marginBottom:4}}>{t("Total","Total","Totale")}</div>
         <div style={{color:"#F5F0E8",fontWeight:900,fontSize:34}}>${totalPrice.toLocaleString('en-US')} <span style={{fontSize:14,fontWeight:700}}>USD</span></div>
+        {carePlan && <div style={{color:"#E2C07A",fontSize:13,fontWeight:700,marginTop:6}}>+ {carePlan.name} ({careTermLabel(L6.includes(lang)?lang:"en")}): ${carePrice}</div>}
         <div style={{color:"#7ac47a",fontSize:11,marginTop:4}}>{t("Price includes taxes and standard delivery in the Dominican Republic. Remote or difficult-access locations may require a delivery adjustment.","El precio incluye impuestos y entrega estándar en República Dominicana. Las zonas remotas o de difícil acceso pueden requerir un ajuste en el costo de entrega.","Il prezzo include tasse e consegna standard in Repubblica Dominicana. Le località remote o di difficile accesso possono richiedere un adeguamento del costo di consegna.")}</div>
       </div>
 

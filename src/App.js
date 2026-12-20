@@ -1,4 +1,6 @@
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
+import { CARE_WA, CARE_ITEMS, CARE_PLANS, CARE_TERMS } from "./careData";
+import { track } from "./track";
 
 const PrivacyPage = lazy(() => import("./PrivacyPage"));
 const FAQPage = lazy(() => import("./FAQPage"));
@@ -587,6 +589,31 @@ const RU_DICT = {
   "Yes, you can choose one of our maintenance plans in the 'Maintenance' section. We also accept golf carts not purchased from us, subject to a free technical assessment.":"Да, вы можете выбрать один из наших планов обслуживания в разделе «Обслуживание». Мы также принимаем гольф-кары, приобретённые не у нас, после бесплатной технической оценки.",
   "Fill in your details for the booking":"Заполните данные для бронирования",
   "Demo photo":"Демонстрационное фото",
+  // SEO (titoli e descrizioni delle pagine)
+  "Custom Electric Golf Carts in Bayahibe | TAAAC Solutions":"Электрические гольф-кары на заказ в Bayahibe | TAAAC Solutions",
+  "Discover custom electric golf carts in Bayahibe, La Romana, Dominican Republic. Choose your model, personalize your golf cart and contact TAAAC Solutions.":"Электрические гольф-кары на заказ в Bayahibe, La Romana, Доминиканская Республика. Выберите модель, настройте свой гольф-кар и свяжитесь с TAAAC Solutions.",
+  "About TAAAC Solutions | Electric Golf Carts Bayahibe":"О TAAAC Solutions | Электрические гольф-кары в Bayahibe",
+  "Learn about TAAAC Solutions, specializing in custom electric golf carts in Bayahibe and La Romana, Dominican Republic.":"Узнайте о TAAAC Solutions — специалистах по электрическим гольф-карам на заказ в Bayahibe и La Romana, Доминиканская Республика.",
+  "Golf Cart Service & Repairs in Bayahibe | TAAAC Solutions":"Сервис и ремонт гольф-каров в Bayahibe | TAAAC Solutions",
+  "Golf cart maintenance, service and repairs in Bayahibe and La Romana, Dominican Republic. Contact TAAAC Solutions for assistance.":"Обслуживание, сервис и ремонт гольф-каров в Bayahibe и La Romana, Доминиканская Республика. Свяжитесь с TAAAC Solutions для помощи.",
+  "TAAAC Care Maintenance Plans in Bayahibe | TAAAC Solutions":"Планы обслуживания TAAAC Care в Bayahibe | TAAAC Solutions",
+  "Annual maintenance plans for electric golf carts in Bayahibe and La Romana, Dominican Republic: TAAAC Basic, TAAAC Care and TAAAC Care Plus with courtesy golf cart.":"Годовые планы обслуживания электрических гольф-каров в Bayahibe и La Romana, Доминиканская Республика: TAAAC Basic, TAAAC Care и TAAAC Care Plus с подменным гольф-каром.",
+  "Contact TAAAC Solutions | Golf Carts in Bayahibe":"Связаться с TAAAC Solutions | Гольф-кары в Bayahibe",
+  "Contact TAAAC Solutions for electric golf carts, customization, sales and assistance in Bayahibe and La Romana, Dominican Republic.":"Свяжитесь с TAAAC Solutions по вопросам электрических гольф-каров, персонализации, продажи и поддержки в Bayahibe и La Romana, Доминиканская Республика.",
+  "Golf Cart FAQ | TAAAC Solutions Dominican Republic":"Вопросы о гольф-карах | TAAAC Solutions Доминикана",
+  "Answers to common questions about electric golf carts, batteries, maintenance, customization and delivery in the Dominican Republic.":"Ответы на частые вопросы об электрических гольф-карах, батареях, обслуживании, персонализации и доставке в Доминиканской Республике.",
+  "Privacy Policy | TAAAC Solutions":"Политика конфиденциальности | TAAAC Solutions",
+  "Read the TAAAC Solutions privacy policy and learn how personal data is handled and protected.":"Ознакомьтесь с политикой конфиденциальности TAAAC Solutions и узнайте, как обрабатываются и защищаются персональные данные.",
+  "Model A Electric Golf Cart | TAAAC Solutions Dominican Republic":"Электрический гольф-кар Модель A | TAAAC Solutions Доминикана",
+  "Discover the TAAAC Solutions Model A electric golf cart. Custom configurations and accessories available in Bayahibe, La Romana, Dominican Republic.":"Электрический гольф-кар Модель A от TAAAC Solutions. Индивидуальные конфигурации и аксессуары в Bayahibe, La Romana, Доминиканская Республика.",
+  "Model B Off-Road Golf Cart | TAAAC Solutions Dominican Republic":"Внедорожный гольф-кар Модель B | TAAAC Solutions Доминикана",
+  "Discover the TAAAC Solutions Model B off-road electric golf cart, designed for versatility and customizable in Bayahibe, Dominican Republic.":"Внедорожный электрический гольф-кар Модель B от TAAAC Solutions — универсальный и настраиваемый, в Bayahibe, Доминиканская Республика.",
+  "Model C Sport Golf Cart | TAAAC Solutions Dominican Republic":"Спортивный гольф-кар Модель C | TAAAC Solutions Доминикана",
+  "Discover the sporty TAAAC Solutions Model C electric golf cart with customizable colors, seats and accessories in the Dominican Republic.":"Спортивный электрический гольф-кар Модель C от TAAAC Solutions с выбором цветов, сидений и аксессуаров в Доминиканской Республике.",
+  "Model D Family Golf Cart | TAAAC Solutions Dominican Republic":"Семейный гольф-кар Модель D | TAAAC Solutions Доминикана",
+  "Discover the TAAAC Solutions Model D family electric golf cart, designed for comfort and customizable in Bayahibe, Dominican Republic.":"Семейный электрический гольф-кар Модель D от TAAAC Solutions — комфортный и настраиваемый, в Bayahibe, Доминиканская Республика.",
+  "Customize Your Electric Golf Cart | TAAAC Solutions Bayahibe":"Настройте свой электрический гольф-кар | TAAAC Solutions Bayahibe",
+  "Configure your electric golf cart online. Choose your model, colors, seats, wheels and accessories with TAAAC Solutions in Bayahibe.":"Настройте электрический гольф-кар онлайн. Выберите модель, цвета, сиденья, колёса и аксессуары с TAAAC Solutions в Bayahibe.",
 };
 function ru(en) { return RU_DICT[en] || en; }
 
@@ -1134,6 +1161,31 @@ const FR_DICT = {
   "Yes, you can choose one of our maintenance plans in the 'Maintenance' section. We also accept golf carts not purchased from us, subject to a free technical assessment.":"Oui, vous pouvez choisir l'un de nos programmes d'entretien dans la section « Entretien ». Nous acceptons également les voiturettes non achetées chez nous, sous réserve d'une évaluation technique gratuite.",
   "Fill in your details for the booking":"Remplissez vos informations pour la réservation",
   "Demo photo":"Photo illustrative",
+  // SEO (titoli e descrizioni delle pagine)
+  "Custom Electric Golf Carts in Bayahibe | TAAAC Solutions":"Voiturettes de golf électriques sur mesure à Bayahibe | TAAAC Solutions",
+  "Discover custom electric golf carts in Bayahibe, La Romana, Dominican Republic. Choose your model, personalize your golf cart and contact TAAAC Solutions.":"Découvrez des voiturettes de golf électriques sur mesure à Bayahibe, La Romana, République Dominicaine. Choisissez votre modèle, personnalisez votre golf cart et contactez TAAAC Solutions.",
+  "About TAAAC Solutions | Electric Golf Carts Bayahibe":"À propos de TAAAC Solutions | Voiturettes de golf électriques Bayahibe",
+  "Learn about TAAAC Solutions, specializing in custom electric golf carts in Bayahibe and La Romana, Dominican Republic.":"Découvrez TAAAC Solutions, spécialiste des voiturettes de golf électriques sur mesure à Bayahibe et La Romana, République Dominicaine.",
+  "Golf Cart Service & Repairs in Bayahibe | TAAAC Solutions":"Entretien et réparation de golf carts à Bayahibe | TAAAC Solutions",
+  "Golf cart maintenance, service and repairs in Bayahibe and La Romana, Dominican Republic. Contact TAAAC Solutions for assistance.":"Entretien, service et réparation de golf carts à Bayahibe et La Romana, République Dominicaine. Contactez TAAAC Solutions pour une assistance.",
+  "TAAAC Care Maintenance Plans in Bayahibe | TAAAC Solutions":"Formules d'entretien TAAAC Care à Bayahibe | TAAAC Solutions",
+  "Annual maintenance plans for electric golf carts in Bayahibe and La Romana, Dominican Republic: TAAAC Basic, TAAAC Care and TAAAC Care Plus with courtesy golf cart.":"Formules d'entretien annuelles pour golf carts électriques à Bayahibe et La Romana, République Dominicaine : TAAAC Basic, TAAAC Care et TAAAC Care Plus avec golf cart de courtoisie.",
+  "Contact TAAAC Solutions | Golf Carts in Bayahibe":"Contacter TAAAC Solutions | Golf carts à Bayahibe",
+  "Contact TAAAC Solutions for electric golf carts, customization, sales and assistance in Bayahibe and La Romana, Dominican Republic.":"Contactez TAAAC Solutions pour les voiturettes de golf électriques, la personnalisation, la vente et l'assistance à Bayahibe et La Romana, République Dominicaine.",
+  "Golf Cart FAQ | TAAAC Solutions Dominican Republic":"FAQ Golf Cart | TAAAC Solutions République Dominicaine",
+  "Answers to common questions about electric golf carts, batteries, maintenance, customization and delivery in the Dominican Republic.":"Réponses aux questions fréquentes sur les voiturettes de golf électriques, les batteries, l'entretien, la personnalisation et la livraison en République Dominicaine.",
+  "Privacy Policy | TAAAC Solutions":"Politique de confidentialité | TAAAC Solutions",
+  "Read the TAAAC Solutions privacy policy and learn how personal data is handled and protected.":"Consultez la politique de confidentialité de TAAAC Solutions et découvrez comment les données personnelles sont traitées et protégées.",
+  "Model A Electric Golf Cart | TAAAC Solutions Dominican Republic":"Golf cart électrique Modèle A | TAAAC Solutions République Dominicaine",
+  "Discover the TAAAC Solutions Model A electric golf cart. Custom configurations and accessories available in Bayahibe, La Romana, Dominican Republic.":"Découvrez le golf cart électrique Modèle A de TAAAC Solutions. Configurations et accessoires sur mesure disponibles à Bayahibe, La Romana, République Dominicaine.",
+  "Model B Off-Road Golf Cart | TAAAC Solutions Dominican Republic":"Golf cart tout-terrain Modèle B | TAAAC Solutions République Dominicaine",
+  "Discover the TAAAC Solutions Model B off-road electric golf cart, designed for versatility and customizable in Bayahibe, Dominican Republic.":"Découvrez le golf cart électrique tout-terrain Modèle B de TAAAC Solutions, conçu pour la polyvalence et personnalisable à Bayahibe, République Dominicaine.",
+  "Model C Sport Golf Cart | TAAAC Solutions Dominican Republic":"Golf cart sport Modèle C | TAAAC Solutions République Dominicaine",
+  "Discover the sporty TAAAC Solutions Model C electric golf cart with customizable colors, seats and accessories in the Dominican Republic.":"Découvrez le golf cart électrique sportif Modèle C de TAAAC Solutions, avec couleurs, sièges et accessoires personnalisables en République Dominicaine.",
+  "Model D Family Golf Cart | TAAAC Solutions Dominican Republic":"Golf cart familial Modèle D | TAAAC Solutions République Dominicaine",
+  "Discover the TAAAC Solutions Model D family electric golf cart, designed for comfort and customizable in Bayahibe, Dominican Republic.":"Découvrez le golf cart électrique familial Modèle D de TAAAC Solutions, conçu pour le confort et personnalisable à Bayahibe, République Dominicaine.",
+  "Customize Your Electric Golf Cart | TAAAC Solutions Bayahibe":"Personnalisez votre golf cart électrique | TAAAC Solutions Bayahibe",
+  "Configure your electric golf cart online. Choose your model, colors, seats, wheels and accessories with TAAAC Solutions in Bayahibe.":"Configurez votre golf cart électrique en ligne. Choisissez le modèle, les couleurs, les sièges, les roues et les accessoires avec TAAAC Solutions à Bayahibe.",
 };
 function fr(en) { return FR_DICT[en] || en; }
 
@@ -1651,6 +1703,31 @@ const PL_DICT = {
   "Yes, you can choose one of our maintenance plans in the 'Maintenance' section. We also accept golf carts not purchased from us, subject to a free technical assessment.":"Tak, możesz wybrać jeden z naszych planów konserwacji w sekcji „Konserwacja”. Akceptujemy również wózki golfowe niekupione u nas, po bezpłatnej ocenie technicznej.",
   "Fill in your details for the booking":"Wypełnij swoje dane do rezerwacji",
   "Demo photo":"Zdjęcie poglądowe",
+  // SEO (titoli e descrizioni delle pagine)
+  "Custom Electric Golf Carts in Bayahibe | TAAAC Solutions":"Elektryczne wózki golfowe na zamówienie w Bayahibe | TAAAC Solutions",
+  "Discover custom electric golf carts in Bayahibe, La Romana, Dominican Republic. Choose your model, personalize your golf cart and contact TAAAC Solutions.":"Odkryj elektryczne wózki golfowe na zamówienie w Bayahibe, La Romana, Dominikana. Wybierz model, spersonalizuj swój wózek i skontaktuj się z TAAAC Solutions.",
+  "About TAAAC Solutions | Electric Golf Carts Bayahibe":"O TAAAC Solutions | Elektryczne wózki golfowe Bayahibe",
+  "Learn about TAAAC Solutions, specializing in custom electric golf carts in Bayahibe and La Romana, Dominican Republic.":"Poznaj TAAAC Solutions, specjalistów od elektrycznych wózków golfowych na zamówienie w Bayahibe i La Romana na Dominikanie.",
+  "Golf Cart Service & Repairs in Bayahibe | TAAAC Solutions":"Serwis i naprawa wózków golfowych w Bayahibe | TAAAC Solutions",
+  "Golf cart maintenance, service and repairs in Bayahibe and La Romana, Dominican Republic. Contact TAAAC Solutions for assistance.":"Przeglądy, serwis i naprawy wózków golfowych w Bayahibe i La Romana na Dominikanie. Skontaktuj się z TAAAC Solutions, aby uzyskać pomoc.",
+  "TAAAC Care Maintenance Plans in Bayahibe | TAAAC Solutions":"Plany serwisowe TAAAC Care w Bayahibe | TAAAC Solutions",
+  "Annual maintenance plans for electric golf carts in Bayahibe and La Romana, Dominican Republic: TAAAC Basic, TAAAC Care and TAAAC Care Plus with courtesy golf cart.":"Roczne plany serwisowe dla elektrycznych wózków golfowych w Bayahibe i La Romana na Dominikanie: TAAAC Basic, TAAAC Care i TAAAC Care Plus z zastępczym golf cartem.",
+  "Contact TAAAC Solutions | Golf Carts in Bayahibe":"Kontakt z TAAAC Solutions | Wózki golfowe w Bayahibe",
+  "Contact TAAAC Solutions for electric golf carts, customization, sales and assistance in Bayahibe and La Romana, Dominican Republic.":"Skontaktuj się z TAAAC Solutions w sprawie elektrycznych wózków golfowych, personalizacji, sprzedaży i wsparcia w Bayahibe i La Romana na Dominikanie.",
+  "Golf Cart FAQ | TAAAC Solutions Dominican Republic":"FAQ o wózkach golfowych | TAAAC Solutions Dominikana",
+  "Answers to common questions about electric golf carts, batteries, maintenance, customization and delivery in the Dominican Republic.":"Odpowiedzi na najczęstsze pytania o elektryczne wózki golfowe, akumulatory, serwis, personalizację i dostawę na Dominikanie.",
+  "Privacy Policy | TAAAC Solutions":"Polityka prywatności | TAAAC Solutions",
+  "Read the TAAAC Solutions privacy policy and learn how personal data is handled and protected.":"Przeczytaj politykę prywatności TAAAC Solutions i dowiedz się, jak przetwarzamy i chronimy dane osobowe.",
+  "Model A Electric Golf Cart | TAAAC Solutions Dominican Republic":"Elektryczny wózek golfowy Model A | TAAAC Solutions Dominikana",
+  "Discover the TAAAC Solutions Model A electric golf cart. Custom configurations and accessories available in Bayahibe, La Romana, Dominican Republic.":"Poznaj elektryczny wózek golfowy Model A od TAAAC Solutions. Konfiguracje i akcesoria na zamówienie dostępne w Bayahibe, La Romana, Dominikana.",
+  "Model B Off-Road Golf Cart | TAAAC Solutions Dominican Republic":"Terenowy wózek golfowy Model B | TAAAC Solutions Dominikana",
+  "Discover the TAAAC Solutions Model B off-road electric golf cart, designed for versatility and customizable in Bayahibe, Dominican Republic.":"Poznaj terenowy elektryczny wózek golfowy Model B od TAAAC Solutions – wszechstronny i konfigurowalny w Bayahibe na Dominikanie.",
+  "Model C Sport Golf Cart | TAAAC Solutions Dominican Republic":"Sportowy wózek golfowy Model C | TAAAC Solutions Dominikana",
+  "Discover the sporty TAAAC Solutions Model C electric golf cart with customizable colors, seats and accessories in the Dominican Republic.":"Poznaj sportowy elektryczny wózek golfowy Model C od TAAAC Solutions z konfigurowalnymi kolorami, siedzeniami i akcesoriami na Dominikanie.",
+  "Model D Family Golf Cart | TAAAC Solutions Dominican Republic":"Rodzinny wózek golfowy Model D | TAAAC Solutions Dominikana",
+  "Discover the TAAAC Solutions Model D family electric golf cart, designed for comfort and customizable in Bayahibe, Dominican Republic.":"Poznaj rodzinny elektryczny wózek golfowy Model D od TAAAC Solutions – komfortowy i konfigurowalny w Bayahibe na Dominikanie.",
+  "Customize Your Electric Golf Cart | TAAAC Solutions Bayahibe":"Skonfiguruj swój elektryczny wózek golfowy | TAAAC Solutions Bayahibe",
+  "Configure your electric golf cart online. Choose your model, colors, seats, wheels and accessories with TAAAC Solutions in Bayahibe.":"Skonfiguruj swój elektryczny wózek golfowy online. Wybierz model, kolory, siedzenia, koła i akcesoria z TAAAC Solutions w Bayahibe.",
 };
 function pl(en) { return PL_DICT[en] || en; }
 
@@ -2137,95 +2214,7 @@ const QC_CSS = `
 `;
 
 // Modello A: le 10 configurazioni posti, nell'ordine in cui si sfogliano.
-// ── TAAAC CARE: abbonamenti di manutenzione ──────────────────────
-// Testi in 6 lingue nell'ordine [en, es, it, fr, pl, ru].
-// Prezzi, servizi e condizioni sono qui sotto in un unico posto: per cambiarli basta modificare questi dati.
-const CARE_WA = "https://wa.me/18494100261?text=";
-const CARE_ITEMS = [
-  // tier: 0 = tutti i piani, 1 = Care e Care Plus, 2 = solo Care Plus. short = etichetta breve per la tabella.
-  { tier:0, full:["2 at-home maintenance visits per year, scheduled by TAAAC","2 mantenimientos anuales a domicilio, programados por TAAAC","2 manutenzioni annuali a domicilio, programmate da TAAAC","2 entretiens annuels à domicile, programmés par TAAAC","2 przeglądy rocznie u klienta, planowane przez TAAAC","2 обслуживания в год на дому, по графику TAAAC"], },
-  { tier:0, full:["Battery and charging check","Control del estado de la batería y de la carga","Controllo stato batteria e ricarica","Contrôle de l'état de la batterie et de la recharge","Kontrola stanu akumulatora i ładowania","Проверка состояния батареи и зарядки"] },
-  { tier:0, full:["Brake check","Control de frenos","Controllo freni","Contrôle des freins","Kontrola hamulców","Проверка тормозов"] },
-  { tier:0, full:["Tire check","Control de neumáticos","Controllo pneumatici","Contrôle des pneus","Kontrola opon","Проверка шин"] },
-  { tier:0, full:["Light check","Control de luces","Controllo luci","Contrôle des feux","Kontrola świateł","Проверка освещения"] },
-  { tier:0, full:["Suspension and steering check","Control de suspensión y dirección","Controllo sospensioni e sterzo","Contrôle de la suspension et de la direction","Kontrola zawieszenia i układu kierowniczego","Проверка подвески и рулевого управления"] },
-  { tier:0, full:["Electrical system check","Control del sistema eléctrico","Controllo impianto elettrico","Contrôle du système électrique","Kontrola instalacji elektrycznej","Проверка электрической системы"] },
-  { tier:0, full:["Tightening of components","Ajuste de componentes","Serraggio componenti","Serrage des composants","Dokręcanie podzespołów","Затяжка компонентов"] },
-  { tier:0, full:["Lubrication","Lubricación","Lubrificazione","Lubrification","Smarowanie","Смазка"] },
-  { tier:0, full:["Technical report after every maintenance visit","Informe técnico después de cada mantenimiento","Report tecnico dopo ogni manutenzione","Rapport technique après chaque entretien","Raport techniczny po każdym przeglądzie","Технический отчёт после каждого обслуживания"],
-    short:["Technical report","Informe técnico","Report tecnico","Rapport technique","Raport techniczny","Технический отчёт"] },
-  { tier:0, full:["Digital vehicle history","Historial digital del vehículo","Storico digitale del veicolo","Historique numérique du véhicule","Cyfrowa historia pojazdu","Цифровая история транспортного средства"],
-    short:["Digital history","Historial digital","Storico digitale","Historique numérique","Historia cyfrowa","Цифровая история"] },
-  { tier:0, full:["Maintenance and deadline reminders","Recordatorios de mantenimiento y vencimientos","Promemoria manutenzioni e scadenze","Rappels d'entretien et d'échéances","Przypomnienia o przeglądach i terminach","Напоминания об обслуживании и сроках"],
-    short:["Maintenance reminders","Recordatorios de mantenimiento","Promemoria manutenzioni","Rappels d'entretien","Przypomnienia o przeglądach","Напоминания об обслуживании"] },
-  { tier:1, full:["Direct booking with priority access to the TAAAC schedule","Reserva directa con acceso prioritario a la agenda TAAAC","Prenotazione diretta con accesso prioritario all'agenda TAAAC","Réservation directe avec accès prioritaire à l'agenda TAAAC","Bezpośrednia rezerwacja z priorytetowym dostępem do terminarza TAAAC","Прямая запись с приоритетным доступом к графику TAAAC"],
-    short:["Priority direct booking","Reserva directa prioritaria","Prenotazione diretta prioritaria","Réservation directe prioritaire","Priorytetowa rezerwacja bezpośrednia","Приоритетная прямая запись"] },
-  { tier:1, full:["WhatsApp technical support","Asistencia técnica por WhatsApp","Assistenza tecnica WhatsApp","Assistance technique WhatsApp","Wsparcie techniczne przez WhatsApp","Техническая поддержка в WhatsApp"] },
-  { tier:2, full:["Priority WhatsApp response","Respuesta prioritaria por WhatsApp","Risposta prioritaria WhatsApp","Réponse prioritaire sur WhatsApp","Priorytetowa odpowiedź na WhatsApp","Приоритетный ответ в WhatsApp"] },
-  { tier:2, full:["Up to 25% discount on spare parts","Descuento de hasta el 25% en repuestos","Sconto fino al 25% sui pezzi di ricambio","Remise jusqu'à 25 % sur les pièces détachées","Rabat do 25% na części zamienne","Скидка до 25% на запчасти"],
-    short:["Up to 25% off spare parts","Hasta 25% en repuestos","Sconto ricambi fino al 25%","Jusqu'à 25 % sur les pièces","Do 25% rabatu na części","До 25% на запчасти"] },
-  { tier:2, full:["Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар"] },
-  { tier:2, full:["Golf cart pickup and return","Recogida y entrega del golf cart","Ritiro e riconsegna del golf cart","Enlèvement et restitution du golf cart","Odbiór i zwrot golf carta","Забор и возврат гольф-кара"],
-    short:["Pickup and return","Recogida y entrega","Ritiro e riconsegna","Enlèvement et restitution","Odbiór i zwrot","Забор и возврат"] },
-];
-const CARE_PLANS = [
-  { id:"basic", tier:0, name:"TAAAC Basic", price:99, promo3:250,
-    headline:["For those who want to take care of their golf cart without a worry.","Para quien quiere cuidar su golf cart sin preocupaciones.","Per chi vuole prendersi cura del proprio golf cart senza pensieri.","Pour ceux qui veulent prendre soin de leur golf cart sans souci.","Dla tych, którzy chcą dbać o swój golf cart bez zmartwień.","Для тех, кто хочет ухаживать за своим гольф-каром без забот."],
-    desc:["The ideal solution for those who use their golf cart privately and want to keep it efficient and under control all year round.","La solución ideal para quien usa su golf cart de forma privada y quiere mantenerlo eficiente y controlado durante todo el año.","La soluzione ideale per chi utilizza il golf cart privatamente e desidera mantenerlo efficiente e controllato durante tutto l'anno.","La solution idéale pour ceux qui utilisent leur golf cart à titre privé et veulent le garder efficace et contrôlé toute l'année.","Idealne rozwiązanie dla osób, które używają golf carta prywatnie i chcą, by przez cały rok był sprawny i pod kontrolą.","Идеальное решение для тех, кто пользуется гольф-каром в личных целях и хочет, чтобы он был исправен и под контролем круглый год."],
-    perks:[
-      ["2 at-home maintenance visits per year","2 mantenimientos anuales a domicilio","2 manutenzioni annuali a domicilio","2 entretiens annuels à domicile","2 przeglądy rocznie u klienta","2 обслуживания в год на дому"],
-      ["Complete technical checks","Controles técnicos completos","Controlli tecnici completi","Contrôles techniques complets","Kompleksowe kontrole techniczne","Полные технические проверки"],
-      ["Technical report and digital history","Informe técnico e historial digital","Report tecnico e storico digitale","Rapport technique et historique numérique","Raport techniczny i historia cyfrowa","Технический отчёт и цифровая история"],
-    ],
-    wa:["Hi, I'm interested in TAAAC Basic, I'd like some additional information.","Hola, me interesa TAAAC Basic, me gustaría más información.","Ciao, sono interessato a TAAAC Basic, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Basic, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Basic, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Basic, хотел(а) бы получить дополнительную информацию."] },
-  { id:"care", tier:1, name:"TAAAC Care", price:149, promo3:370,
-    headline:["For those who want more autonomy and priority support.","Para quien desea más autonomía y asistencia prioritaria.","Per chi desidera maggiore autonomia e assistenza prioritaria.","Pour ceux qui souhaitent plus d'autonomie et une assistance prioritaire.","Dla tych, którzy chcą większej swobody i priorytetowego wsparcia.","Для тех, кому нужны больше самостоятельности и приоритетная поддержка."],
-    desc:["Ideal for those who use their golf cart often and want to manage bookings directly, with privileged access to TAAAC support.","Ideal para quien usa su golf cart con frecuencia y quiere gestionar directamente las reservas, con acceso privilegiado a la asistencia TAAAC.","Ideale per chi utilizza frequentemente il proprio golf cart e vuole gestire direttamente le prenotazioni, con accesso privilegiato all'assistenza TAAAC.","Idéal pour ceux qui utilisent souvent leur golf cart et veulent gérer directement leurs réservations, avec un accès privilégié à l'assistance TAAAC.","Idealny dla osób, które często korzystają z golf carta i chcą samodzielnie zarządzać rezerwacjami, z uprzywilejowanym dostępem do wsparcia TAAAC.","Идеально для тех, кто часто пользуется гольф-каром и хочет сам управлять записью, с привилегированным доступом к поддержке TAAAC."],
-    perks:[
-      ["Everything included in Basic","Todo lo incluido en Basic","Tutto ciò che è incluso in Basic","Tout ce qui est inclus dans Basic","Wszystko, co zawiera Basic","Всё, что входит в Basic"],
-      ["Direct booking with priority access","Reserva directa con acceso prioritario","Prenotazione diretta con accesso prioritario","Réservation directe avec accès prioritaire","Bezpośrednia rezerwacja z priorytetem","Прямая запись с приоритетным доступом"],
-      ["WhatsApp technical support","Asistencia técnica por WhatsApp","Assistenza tecnica WhatsApp","Assistance technique WhatsApp","Wsparcie techniczne przez WhatsApp","Техническая поддержка в WhatsApp"],
-    ],
-    wa:["Hi, I'm interested in TAAAC Care, I'd like some additional information.","Hola, me interesa TAAAC Care, me gustaría más información.","Ciao, sono interessato a TAAAC Care, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care, хотел(а) бы получить дополнительную информацию."] },
-  { id:"plus", tier:2, name:"TAAAC Care Plus", price:249, promo3:620, premium:true,
-    concept:["TAAAC doesn't just keep your golf cart running. It helps you never interrupt the service you offer your guests.","TAAAC no se limita a mantener tu golf cart eficiente. Te ayuda a no interrumpir el servicio que ofreces a tus huéspedes.","TAAAC non si limita a mantenere efficiente il tuo golf cart. Ti aiuta a non interrompere il servizio che offri ai tuoi ospiti.","TAAAC ne se contente pas de garder votre golf cart en bon état. Il vous aide à ne pas interrompre le service que vous offrez à vos hôtes.","TAAAC nie tylko dba o sprawność Twojego golf carta. Pomaga Ci nie przerywać usługi, którą oferujesz swoim gościom.","TAAAC не просто поддерживает ваш гольф-кар в исправном состоянии. Мы помогаем вам не прерывать сервис, который вы предлагаете гостям."],
-    headline:["For those who can't afford to be without their golf cart.","Para quien no puede permitirse quedarse sin su golf cart.","Per chi non può permettersi di rimanere senza il proprio golf cart.","Pour ceux qui ne peuvent pas se permettre de rester sans leur golf cart.","Dla tych, którzy nie mogą sobie pozwolić na pozostanie bez golf carta.","Для тех, кто не может позволить себе остаться без гольф-кара."],
-    desc:["The ideal solution for owners who rent out apartments with a golf cart included, villas, tourist facilities, and for anyone who wants the highest level of support.","La solución ideal para propietarios que alquilan apartamentos con golf cart incluido, villas, establecimientos turísticos y para quien desea el máximo nivel de asistencia.","La soluzione ideale per proprietari che affittano appartamenti con golf cart incluso, ville, strutture turistiche e per chi desidera il massimo livello di assistenza.","La solution idéale pour les propriétaires qui louent des appartements avec golf cart inclus, des villas, des établissements touristiques, et pour ceux qui veulent le plus haut niveau d'assistance.","Idealne rozwiązanie dla właścicieli wynajmujących apartamenty z golf cartem, wille, obiekty turystyczne oraz dla wszystkich, którzy chcą najwyższego poziomu wsparcia.","Идеальное решение для владельцев, сдающих апартаменты с гольф-каром, виллы, туристические объекты, и для тех, кому нужен максимальный уровень поддержки."],
-    perks:[
-      ["Everything included in Care","Todo lo incluido en Care","Tutto ciò che è incluso in Care","Tout ce qui est inclus dans Care","Wszystko, co zawiera Care","Всё, что входит в Care"],
-      ["Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар"],
-      ["Up to 25% discount on spare parts","Descuento de hasta el 25% en repuestos","Sconto fino al 25% sui pezzi di ricambio","Remise jusqu'à 25 % sur les pièces détachées","Rabat do 25% na części zamienne","Скидка до 25% на запчасти"],
-      ["Vehicle pickup and return","Recogida y entrega del vehículo","Ritiro e riconsegna del veicolo","Enlèvement et restitution du véhicule","Odbiór i zwrot pojazdu","Забор и возврат транспортного средства"],
-    ],
-    wa:["Hi, I'm interested in TAAAC Care Plus, I'd like some additional information.","Hola, me interesa TAAAC Care Plus, me gustaría más información.","Ciao, sono interessato a TAAAC Care Plus, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care Plus, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care Plus, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care Plus, хотел(а) бы получить дополнительную информацию."] },
-];
-// Condizioni dei servizi: testi modificabili. Dove una condizione non è ancora definita, si invita a contattarci.
-const CARE_TERMS = [
-  { title:["Courtesy Golf Cart (Care Plus)","Golf Cart de cortesía (Care Plus)","Golf Cart di cortesia (Care Plus)","Golf Cart de courtoisie (Care Plus)","Zastępczy Golf Cart (Care Plus)","Подменный гольф-кар (Care Plus)"],
-    lines:[
-      ["Available when the repair of your golf cart requires at least 24 hours, subject to availability.","Disponible cuando la reparación de tu golf cart requiere al menos 24 horas, según disponibilidad.","Previsto quando la riparazione del golf cart richiede almeno 24 ore, secondo disponibilità.","Prévu lorsque la réparation de votre golf cart nécessite au moins 24 heures, selon disponibilité.","Dostępny, gdy naprawa golf carta wymaga co najmniej 24 godzin, w zależności od dostępności.","Предоставляется, если ремонт гольф-кара занимает не менее 24 часов, при наличии."],
-      ["Covered areas: Bayahibe, Dominicus and Casa de Campo.","Zonas cubiertas: Bayahibe, Dominicus y Casa de Campo.","Zone coperte: Bayahibe, Dominicus e Casa de Campo.","Zones couvertes : Bayahibe, Dominicus et Casa de Campo.","Obsługiwane strefy: Bayahibe, Dominicus i Casa de Campo.","Зоны обслуживания: Байяибе, Доминикус и Casa de Campo."],
-      ["Charging the courtesy vehicle is the customer's responsibility.","La recarga del vehículo de cortesía corre a cargo del cliente.","La ricarica del veicolo sostitutivo è a carico del cliente.","La recharge du véhicule de courtoisie est à la charge du client.","Ładowanie pojazdu zastępczego leży po stronie klienta.","Зарядка подменного транспортного средства осуществляется за счёт клиента."],
-      ["The vehicle is checked together with the customer at handover and return.","El vehículo se revisa junto con el cliente en la entrega y en la devolución.","Il veicolo viene controllato insieme al cliente alla consegna e alla restituzione.","Le véhicule est contrôlé avec le client lors de la remise et du retour.","Pojazd jest sprawdzany wspólnie z klientem przy wydaniu i zwrocie.","Транспортное средство проверяется вместе с клиентом при выдаче и возврате."],
-      ["Included in Care Plus at no additional cost.","Incluido en Care Plus sin costes adicionales.","Incluso in Care Plus, senza costi aggiuntivi.","Inclus dans Care Plus, sans frais supplémentaires.","W cenie Care Plus, bez dodatkowych kosztów.","Входит в Care Plus без дополнительной оплаты."],
-      ["The courtesy golf cart remains available until the repair is completed.","El golf cart de cortesía queda a tu disposición hasta el final de la reparación.","Il golf cart di cortesia resta a disposizione fino alla fine della riparazione.","Le golf cart de courtoisie reste à disposition jusqu'à la fin de la réparation.","Zastępczy golf cart pozostaje do dyspozycji do końca naprawy.","Подменный гольф-кар остаётся в вашем распоряжении до окончания ремонта."],
-    ] },
-  { title:["Pickup and return (Care Plus)","Recogida y entrega (Care Plus)","Ritiro e riconsegna (Care Plus)","Enlèvement et restitution (Care Plus)","Odbiór i zwrot (Care Plus)","Забор и возврат (Care Plus)"],
-    lines:[
-      ["Included in Care Plus in Bayahibe, Dominicus and Casa de Campo.","Incluido en Care Plus en Bayahibe, Dominicus y Casa de Campo.","Incluso in Care Plus a Bayahibe, Dominicus e Casa de Campo.","Inclus dans Care Plus à Bayahibe, Dominicus et Casa de Campo.","W cenie Care Plus w Bayahibe, Dominicus i Casa de Campo.","Входит в Care Plus в Байяибе, Доминикус и Casa de Campo."],
-      ["Outside these areas, transport is charged to the customer.","Fuera de estas zonas, el transporte corre a cargo del cliente.","Fuori da queste zone, il trasporto è a carico del cliente.","En dehors de ces zones, le transport est à la charge du client.","Poza tymi strefami transport jest płatny przez klienta.","За пределами этих зон транспорт оплачивается клиентом."],
-    ] },
-  { title:["Extraordinary repairs","Intervenciones extraordinarias","Interventi straordinari","Interventions extraordinaires","Naprawy nadzwyczajne","Внеплановые работы"],
-    lines:[
-      ["Spare parts and repairs not included in the maintenance program are charged separately.","Los repuestos y las reparaciones no incluidos en el programa de mantenimiento son de pago.","Ricambi e riparazioni non compresi nel programma di manutenzione sono a pagamento.","Les pièces détachées et les réparations non comprises dans le programme d'entretien sont payantes.","Części zamienne i naprawy nieobjęte programem obsługi są płatne.","Запчасти и ремонт, не входящие в программу обслуживания, оплачиваются отдельно."],
-      ["Care Plus: up to 25% discount on spare parts.","Care Plus: descuento de hasta el 25% en repuestos.","Care Plus: sconto fino al 25% sui pezzi di ricambio.","Care Plus : remise jusqu'à 25 % sur les pièces détachées.","Care Plus: rabat do 25% na części zamienne.","Care Plus: скидка до 25% на запчасти."],
-    ] },
-  { title:["3-year plan","Plan de 3 años","Piano triennale","Formule 3 ans","Plan 3-letni","Трёхлетний план"],
-    lines:[
-      ["Reserved for TAAAC Solutions customers who pay for three years in advance.","Reservado a los clientes TAAAC Solutions que pagan tres años por adelantado.","Riservato ai clienti TAAAC Solutions che acquistano anticipatamente tre anni di abbonamento.","Réservé aux clients TAAAC Solutions qui règlent trois ans à l'avance.","Dla klientów TAAAC Solutions, którzy opłacają trzy lata z góry.","Для клиентов TAAAC Solutions, оплачивающих три года вперёд."],
-    ] },
-];
-
+// ── TAAAC CARE: componente della pagina Manutenzione (dati in ./careData) ──
 const CARE_CSS = `
 .tc{--g:#C9A84C;--gl:#E2C07A;--w:#F5F0E8;--m:#a8a8a8}
 .tc-sub{font-size:clamp(1.15rem,3vw,1.5rem);font-weight:700;color:var(--w);margin:0 0 10px;line-height:1.3}
@@ -2381,7 +2370,9 @@ function TaaacCarePlans({ t6 }) {
   const premiumLbl = t6("Premium plan","Plan premium","Piano premium","Formule premium","Plan premium","Премиум-план");
   const perYear = t6("/ year","/ año","/ anno","/ an","/ rok","/ год");
   const discover = t6("Learn more","Descubre más","Scopri di più","En savoir plus","Dowiedz się więcej","Подробнее");
+  const openPlan = (id, source) => { setOpen(id); track("care_plan_view", { plan: id, source }); };
   const goCompareAll = () => {
+    track("care_compare_all", { from_plan: open });
     setOpen(null); setCmp(true);
     setTimeout(() => { if (tableRef.current) tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
   };
@@ -2406,7 +2397,7 @@ function TaaacCarePlans({ t6 }) {
             <h3 className="tc-hd">{tr(p.headline)}</h3>
             <p className="tc-desc">{tr(p.desc)}</p>
             <ul className="tc-ul">{p.perks.map((k, i) => <li key={i}><CareCheck/><span>{tr(k)}</span></li>)}</ul>
-            <button type="button" className={"tc-btn " + (p.premium ? "tc-gold" : "tc-out")} onClick={() => setOpen(p.id)}>{discover}</button>
+            <button type="button" className={"tc-btn " + (p.premium ? "tc-gold" : "tc-out")} onClick={() => openPlan(p.id, "card")}>{discover}</button>
           </div>
         ))}
       </div>
@@ -2421,12 +2412,12 @@ function TaaacCarePlans({ t6 }) {
           <p>{t6("With TAAAC Care Plus you can request a courtesy golf cart for the duration of the repair, subject to availability and the service conditions.","Con TAAAC Care Plus puedes solicitar un golf cart de cortesía durante el período de reparación, según disponibilidad y las condiciones del servicio.","Con TAAAC Care Plus puoi richiedere un golf cart di cortesia durante il periodo di riparazione, secondo disponibilità e condizioni del servizio.","Avec TAAAC Care Plus, vous pouvez demander un golf cart de courtoisie pendant la durée de la réparation, selon disponibilité et les conditions du service.","Z TAAAC Care Plus możesz poprosić o zastępczy golf cart na czas naprawy, w zależności od dostępności i warunków usługi.","С TAAAC Care Plus вы можете запросить подменный гольф-кар на время ремонта — при наличии и согласно условиям услуги.")}</p>
           <p>{t6("Your guests keep enjoying their holiday, while you protect the quality of your service and your business.","Tus huéspedes siguen disfrutando de sus vacaciones, mientras tú proteges la calidad de tu servicio y tu negocio.","I tuoi ospiti continuano a godersi la vacanza, mentre tu proteggi la qualità del tuo servizio e la tua attività.","Vos hôtes continuent de profiter de leurs vacances, tandis que vous protégez la qualité de votre service et votre activité.","Twoi goście dalej cieszą się urlopem, a Ty chronisz jakość swojej usługi i swój biznes.","Ваши гости продолжают наслаждаться отдыхом, а вы сохраняете качество своего сервиса и свой бизнес.")}</p>
           <div className="tc-cp-q">{t6("Don't let a technical problem spoil your guests' holiday.","No dejes que un problema técnico arruine las vacaciones de tus huéspedes.","Non lasciare che un problema tecnico comprometta la vacanza dei tuoi ospiti.","Ne laissez pas un problème technique gâcher les vacances de vos hôtes.","Nie pozwól, by usterka zepsuła urlop Twoich gości.","Не позволяйте технической неисправности испортить отдых ваших гостей.")}</div>
-          <button type="button" className="tc-btn tc-gold" onClick={() => setOpen("plus")}>{t6("Discover Care Plus","Descubre Care Plus","Scopri Care Plus","Découvrez Care Plus","Poznaj Care Plus","Подробнее о Care Plus")}</button>
+          <button type="button" className="tc-btn tc-gold" onClick={() => openPlan("plus", "courtesy_section")}>{t6("Discover Care Plus","Descubre Care Plus","Scopri Care Plus","Découvrez Care Plus","Poznaj Care Plus","Подробнее о Care Plus")}</button>
         </div>
       </div>
 
       <div className="tc-cmpw">
-        <button type="button" className={"tc-btn tc-out tc-cmpb" + (cmp ? " on" : "")} aria-expanded={cmp} onClick={() => setCmp(v => !v)}>
+        <button type="button" className={"tc-btn tc-out tc-cmpb" + (cmp ? " on" : "")} aria-expanded={cmp} onClick={() => { if (!cmp) track("care_compare_table", { source: "page" }); setCmp(v => !v); }}>
           {t6("Compare the plans","Compara los planes","Confronta gli abbonamenti","Comparez les formules","Porównaj plany","Сравнить планы")} <CareChevron/>
         </button>
       </div>
@@ -2512,14 +2503,14 @@ function TaaacCarePlans({ t6 }) {
                 <div className="tc-cmpbox-h">{t6("Want to compare this plan?","¿Quieres comparar este plan?","Vuoi confrontare questo piano?","Vous voulez comparer cette formule ?","Chcesz porównać ten plan?","Хотите сравнить этот план?")}</div>
                 <div className="tc-cmpbox-g">
                   {CARE_PLANS.filter(o => o.id !== plan.id).map(o => (
-                    <button key={o.id} type="button" className="tc-btn tc-out tc-sm" onClick={() => setOpen(o.id)}>{t6("Compare with","Comparar con","Confronta con","Comparer avec","Porównaj z","Сравнить с")} {o.name}</button>
+                    <button key={o.id} type="button" className="tc-btn tc-out tc-sm" onClick={() => openPlan(o.id, "compare_" + plan.id)}>{t6("Compare with","Comparar con","Confronta con","Comparer avec","Porównaj z","Сравнить с")} {o.name}</button>
                   ))}
                 </div>
                 <button type="button" className="tc-linkb" onClick={goCompareAll}>{t6("Compare all plans","Comparar todos los planes","Confronta tutti gli abbonamenti","Comparer toutes les formules","Porównaj wszystkie plany","Сравнить все планы")} →</button>
               </div>
             </div>
             <div className="tc-mf">
-              <a className="tc-btn tc-gold" href={CARE_WA + encodeURIComponent(tr(plan.wa))} target="_blank" rel="noopener noreferrer">
+              <a className="tc-btn tc-gold" href={CARE_WA + encodeURIComponent(tr(plan.wa))} target="_blank" rel="noopener noreferrer" onClick={() => track("care_request", { plan: plan.id, source: "maintenance_page" })}>
                 {t6("Request","Solicita","Richiedi","Demander","Zamów","Оформить")} {plan.name}
               </a>
             </div>
@@ -3011,7 +3002,7 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     if (Math.round(p) !== before && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) { /* non supportato */ } }
   };
   const go = (d) => settle(Math.round(pos.current) + d);
-  const choose = (i) => { setIndex(i); onChoose(models[i].id, colOf(models[i].id)); };
+  const choose = (i) => { setIndex(i); track("model_wheel_choose", { model: models[i].id, color: colOf(models[i].id).code }); onChoose(models[i].id, colOf(models[i].id)); };
   const onDown = (e) => { if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
@@ -3461,6 +3452,43 @@ export default function App() {
       el.textContent = JSON.stringify(data);
     } catch(e) {}
   };
+  // Structured data (Service + offerte) per la pagina TAAAC Care — prezzi presi da CARE_PLANS, gli stessi mostrati in pagina.
+  const setCareStructuredData = (description, path) => {
+    try {
+      const url = "https://www.taaac.solutions" + path;
+      const data = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "TAAAC Care",
+        "serviceType": "Golf cart maintenance plans",
+        "description": description,
+        "url": url,
+        "provider": { "@type": "Organization", "name": "TAAAC Solutions", "telephone": "+18494100261", "url": "https://www.taaac.solutions/" },
+        "areaServed": ["Bayahibe", "La Romana"],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "TAAAC Care",
+          "itemListElement": CARE_PLANS.map(p => ({
+            "@type": "Offer",
+            "name": p.name,
+            "url": url,
+            "priceCurrency": "USD",
+            "price": String(p.price),
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": String(p.price), "priceCurrency": "USD", "unitText": "YEAR" }
+          }))
+        }
+      };
+      let el = document.getElementById("care-structured-data");
+      if(!el) { el = document.createElement("script"); el.id = "care-structured-data"; el.type = "application/ld+json"; document.head.appendChild(el); }
+      el.textContent = JSON.stringify(data);
+    } catch(e) {}
+  };
+  const removeCareStructuredData = () => {
+    try {
+      const el = document.getElementById("care-structured-data");
+      if(el) el.remove();
+    } catch(e) {}
+  };
   const removeLocalBusinessStructuredData = () => {
     try {
       const el = document.getElementById("localbusiness-structured-data");
@@ -3470,7 +3498,7 @@ export default function App() {
 
   useEffect(() => {
     // Contenuti SEO localizzati EN/ES/IT per ogni pagina pubblica.
-    // FR/PL/RU non hanno traduzioni SEO dedicate: t() ricade automaticamente sull'inglese quando la chiave manca nei dizionari RU/FR/PL.
+    // FR/PL/RU: le traduzioni SEO sono nei dizionari FR_DICT/PL_DICT/RU_DICT (chiave = testo inglese).
     const seoContent = {
       home: {
         title: t("Custom Electric Golf Carts in Bayahibe | TAAAC Solutions","Golf Carts Eléctricos Personalizados en Bayahibe | TAAAC Solutions","Golf Cart Elettrici Personalizzati a Bayahibe | TAAAC Solutions"),
@@ -3755,6 +3783,9 @@ export default function App() {
     } else {
       removeLocalBusinessStructuredData();
     }
+
+    if(page === "maintenance") setCareStructuredData(description, path);
+    else removeCareStructuredData();
   }, [page, cartDisplayName, lang]);
 
   // Sincronizza l'indirizzo del browser con la pagina corrente
@@ -3766,6 +3797,23 @@ export default function App() {
       }
     } catch(e) {}
   }, [page]);
+
+  // Analytics: passaggi del configuratore (1 = modello … 7 = riepilogo)
+  useEffect(() => {
+    if (page === "configurator") track("configurator_step", { step });
+  }, [page, step]);
+
+  // Analytics: ogni clic su un link WhatsApp del sito, con la pagina da cui parte
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me/"]') : null;
+      if (a) track("whatsapp_click", { page: pageRef.current });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   // Segnala a Google Analytics ogni cambio di pagina (necessario perché il sito è una SPA)
   useEffect(() => {
