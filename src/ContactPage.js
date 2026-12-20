@@ -1,6 +1,8 @@
 import PropTypes from "prop-types";
+import { GOOGLE_REVIEW_URL } from "./links";
+import { track } from "./track";
 
-function ContactPage({ t, S, C, setPage, prevPage }) {
+function ContactPage({ t, t6, S, C, setPage, prevPage }) {
   return (
     <div style={S.sec}>
       <div style={{color:C.gold,fontSize:10,letterSpacing:4,fontWeight:700,marginBottom:14,textTransform:"uppercase"}}>{t("Contact","Contacto","Contatti")}</div>
@@ -22,6 +24,15 @@ function ContactPage({ t, S, C, setPage, prevPage }) {
         ))}
       </div>
 
+      {/* Recensioni Google per chi è già cliente */}
+      <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" onClick={()=>track("review_click",{source:"contact"})}
+        style={{display:"block",marginTop:18,background:"linear-gradient(135deg,#C9A84C18,#C9A84C06)",border:"1px solid #C9A84C55",borderRadius:16,padding:"20px 22px",textDecoration:"none",textAlign:"center"}}>
+        <div style={{color:"#E2C07A",fontSize:22,letterSpacing:4,marginBottom:6}} aria-hidden="true">★★★★★</div>
+        <div style={{color:C.white,fontWeight:800,fontSize:16,marginBottom:4}}>{t6("Already a TAAAC customer?","¿Ya eres cliente TAAAC?","Sei già nostro cliente?","Déjà client TAAAC ?","Jesteś już klientem TAAAC?","Вы уже клиент TAAAC?")}</div>
+        <div style={{color:C.muted,fontSize:13,marginBottom:14}}>{t6("Leave us a review on Google: it helps us a lot.","Déjanos una reseña en Google: nos ayuda muchísimo.","Lasciaci una recensione su Google: ci aiuta tantissimo.","Laissez-nous un avis sur Google : cela nous aide beaucoup.","Zostaw nam opinię w Google: bardzo nam to pomaga.","Оставьте нам отзыв в Google: это очень нам помогает.")}</div>
+        <span style={{...S.goldBtn,display:"inline-block",textDecoration:"none"}}>{t6("Write a review","Escribir una reseña","Scrivi una recensione","Écrire un avis","Napisz opinię","Написать отзыв")}</span>
+      </a>
+
       <div style={{marginTop:24,textAlign:"center"}}>
         <button style={S.outBtn} onClick={()=>setPage(prevPage)}>← {t("Back","Atrás","Indietro")}</button>
       </div>
@@ -31,6 +42,7 @@ function ContactPage({ t, S, C, setPage, prevPage }) {
 
 ContactPage.propTypes = {
   t: PropTypes.func.isRequired,
+  t6: PropTypes.func.isRequired,
   S: PropTypes.object.isRequired,
   C: PropTypes.object.isRequired,
   setPage: PropTypes.func.isRequired,

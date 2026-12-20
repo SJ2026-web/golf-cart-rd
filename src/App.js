@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react"
 import { CARE_WA, CARE_ITEMS, CARE_PLANS, CARE_TERMS } from "./careData";
 import { track } from "./track";
 import { decodeCfg } from "./shareCfg";
+import { GOOGLE_REVIEW_URL } from "./links";
 
 const PrivacyPage = lazy(() => import("./PrivacyPage"));
 const FAQPage = lazy(() => import("./FAQPage"));
@@ -4989,7 +4990,7 @@ export default function App() {
             Loading...
           </div>
         }>
-          <ContactPage t={t} S={S} C={C} setPage={setPage} prevPage={prevPage} />
+          <ContactPage t={t} t6={t6} S={S} C={C} setPage={setPage} prevPage={prevPage} />
         </Suspense>
       )}
       {page==="partner"&&<Partner/>}
@@ -5159,6 +5160,10 @@ export default function App() {
       )}
       <footer style={{borderTop:"1px solid #222",padding:"24px 20px",textAlign:"center"}}>
         <div style={{color:C.muted,fontSize:13}}>{t("Premium Golf Cart · Bayahibe & Dominicus · Dominican Republic","Premium Golf Cart · Bayahibe & Dominicus · República Dominicana","Premium Golf Cart · Bayahibe & Dominicus · Repubblica Dominicana")}</div>
+        <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" onClick={()=>track("review_click",{source:"footer",page})}
+          style={{display:"inline-block",marginTop:8,color:"#C9A84C",fontSize:12,fontWeight:600,textDecoration:"none"}}>
+          {t6("★ Leave us a review on Google","★ Déjanos una reseña en Google","★ Lasciaci una recensione su Google","★ Laissez-nous un avis sur Google","★ Zostaw nam opinię w Google","★ Оставьте нам отзыв в Google")}
+        </a>
         <div style={{color:"#555",fontSize:11,marginTop:4}}>© 2025 TAAAC Solutions. {t("All rights reserved","Todos los derechos reservados","Tutti i diritti riservati")}.</div>
         <div style={{marginTop:8,display:"flex",gap:16,justifyContent:"center",alignItems:"center"}}>
           <span style={{color:"#555",fontSize:10,cursor:"pointer",textDecoration:"underline"}} onClick={()=>setPage("faq")}>
