@@ -2271,7 +2271,6 @@ const CARE_CSS = `
 .tc-cmpbox-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tc-sm{min-height:46px;font-size:12px;letter-spacing:.6px;padding:10px 10px}
 .tc-linkb{display:block;margin:12px auto 0;background:none;border:none;color:var(--gl);font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:10px;font-family:inherit;text-decoration:underline;text-underline-offset:4px}
-.tc-cp-c{color:var(--gl);font-weight:700;font-size:15px;line-height:1.5;margin:-4px 0 16px}
 .tc-desc{color:var(--m);font-size:14px;line-height:1.6;margin:0 0 18px}
 .tc-ul{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .tc-ul li{display:flex;gap:10px;align-items:flex-start;color:var(--w);font-size:14px;line-height:1.45}
@@ -2297,7 +2296,7 @@ const CARE_CSS = `
 .tc-t tr.grp td{background:#0f0f0f;color:var(--g);font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;text-align:left;padding:9px 16px}
 .tc-no{color:#555;font-weight:700}
 .tc-note{color:var(--gl);font-size:13px;font-weight:600;padding:12px 16px;text-align:center;background:#C9A84C0d}
-.tc-cp{display:grid;grid-template-columns:1.05fr 1fr;gap:0;margin:54px 0 0;border-radius:20px;overflow:hidden;border:1.5px solid #C9A84C66;background:#141310}
+.tc-cp{display:grid;grid-template-columns:1.05fr 1fr;gap:0;margin:22px 0 0;border-radius:20px;overflow:hidden;border:1.5px solid var(--g);background:#141310;box-shadow:0 0 0 1px #C9A84C55,0 18px 40px rgba(0,0,0,.5),0 0 34px rgba(201,168,76,.14)}
 .tc-cp-img{position:relative;min-height:340px;background:#111}
 .tc-cp-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tc-cp-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,19,16,0) 55%,rgba(20,19,16,.95) 100%)}
@@ -2423,6 +2422,20 @@ function TaaacCarePlans({ t6 }) {
         ))}
       </div>
 
+      <div className="tc-cp">
+        <div className="tc-cp-img"><img src="/images/foto-modello-c1.webp" alt={t6("TAAAC golf cart on a tropical coastal road","Golf cart TAAAC en un camino costero tropical","Golf cart TAAAC su una strada costiera tropicale","Golf cart TAAAC sur une route côtière tropicale","Golf cart TAAAC na tropikalnej drodze nad morzem","Гольф-кар TAAAC на тропической прибрежной дороге")} loading="lazy" decoding="async"/></div>
+        <div className="tc-cp-tx">
+          <div className="tc-cp-k">{t6("Included in TAAAC Care Plus","Incluido en TAAAC Care Plus","Incluso in TAAAC Care Plus","Inclus dans TAAAC Care Plus","W pakiecie TAAAC Care Plus","Входит в TAAAC Care Plus")}</div>
+          <h3 className="tc-cp-h">{t6("Your golf cart stops. Your service keeps going.","Tu golf cart se detiene. Tu servicio continúa.","Il tuo golf cart si ferma. Il tuo servizio continua.","Votre golf cart s'arrête. Votre service continue.","Twój golf cart staje. Twoja usługa trwa dalej.","Ваш гольф-кар остановился. Ваш сервис продолжается.")}</h3>
+          <p>{t6("Imagine renting out your apartment with a golf cart included.","Imagina que alquilas tu apartamento con un golf cart incluido.","Immagina di affittare il tuo appartamento con un golf cart incluso.","Imaginez que vous louez votre appartement avec un golf cart inclus.","Wyobraź sobie, że wynajmujesz mieszkanie z golf cartem w pakiecie.","Представьте, что вы сдаёте квартиру вместе с гольф-каром.")}</p>
+          <p>{t6("During your guests' stay, the vehicle has a technical problem and needs a repair.","Durante la estancia de tus huéspedes, el vehículo presenta un problema técnico y necesita una reparación.","Durante il soggiorno dei tuoi ospiti, il veicolo presenta un problema tecnico e necessita di una riparazione.","Pendant le séjour de vos hôtes, le véhicule présente un problème technique et doit être réparé.","W trakcie pobytu Twoich gości pojazd ma usterkę i wymaga naprawy.","Во время пребывания ваших гостей у транспортного средства возникает техническая неисправность, и ему нужен ремонт.")}</p>
+          <p>{t6("With TAAAC Care Plus you can request a courtesy golf cart for the duration of the repair, subject to availability and the service conditions.","Con TAAAC Care Plus puedes solicitar un golf cart de cortesía durante el período de reparación, según disponibilidad y las condiciones del servicio.","Con TAAAC Care Plus puoi richiedere un golf cart di cortesia durante il periodo di riparazione, secondo disponibilità e condizioni del servizio.","Avec TAAAC Care Plus, vous pouvez demander un golf cart de courtoisie pendant la durée de la réparation, selon disponibilité et les conditions du service.","Z TAAAC Care Plus możesz poprosić o zastępczy golf cart na czas naprawy, w zależności od dostępności i warunków usługi.","С TAAAC Care Plus вы можете запросить подменный гольф-кар на время ремонта — при наличии и согласно условиям услуги.")}</p>
+          <p>{t6("Your guests keep enjoying their holiday, while you protect the quality of your service and your business.","Tus huéspedes siguen disfrutando de sus vacaciones, mientras tú proteges la calidad de tu servicio y tu negocio.","I tuoi ospiti continuano a godersi la vacanza, mentre tu proteggi la qualità del tuo servizio e la tua attività.","Vos hôtes continuent de profiter de leurs vacances, tandis que vous protégez la qualité de votre service et votre activité.","Twoi goście dalej cieszą się urlopem, a Ty chronisz jakość swojej usługi i swój biznes.","Ваши гости продолжают наслаждаться отдыхом, а вы сохраняете качество своего сервиса и свой бизнес.")}</p>
+          <div className="tc-cp-q">{t6("Don't let a technical problem spoil your guests' holiday.","No dejes que un problema técnico arruine las vacaciones de tus huéspedes.","Non lasciare che un problema tecnico comprometta la vacanza dei tuoi ospiti.","Ne laissez pas un problème technique gâcher les vacances de vos hôtes.","Nie pozwól, by usterka zepsuła urlop Twoich gości.","Не позволяйте технической неисправности испортить отдых ваших гостей.")}</div>
+          <button type="button" className="tc-btn tc-gold" onClick={() => setOpen("plus")}>{t6("Discover Care Plus","Descubre Care Plus","Scopri Care Plus","Découvrez Care Plus","Poznaj Care Plus","Подробнее о Care Plus")}</button>
+        </div>
+      </div>
+
       <div className="tc-cmpw">
         <button type="button" className={"tc-btn tc-out tc-cmpb" + (cmp ? " on" : "")} aria-expanded={cmp} onClick={() => setCmp(v => !v)}>
           {t6("Compare the plans","Compara los planes","Confronta gli abbonamenti","Comparez les formules","Porównaj plany","Сравнить планы")} <CareChevron/>
@@ -2448,21 +2461,6 @@ function TaaacCarePlans({ t6 }) {
           <div className="tc-note">{saveUpTo}</div>
         </div>
       )}
-
-      <div className="tc-cp">
-        <div className="tc-cp-img"><img src="/images/foto-modello-c1.webp" alt={t6("TAAAC golf cart on a tropical coastal road","Golf cart TAAAC en un camino costero tropical","Golf cart TAAAC su una strada costiera tropicale","Golf cart TAAAC sur une route côtière tropicale","Golf cart TAAAC na tropikalnej drodze nad morzem","Гольф-кар TAAAC на тропической прибрежной дороге")} loading="lazy" decoding="async"/></div>
-        <div className="tc-cp-tx">
-          <div className="tc-cp-k">TAAAC Care Plus · {t6("Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар")}</div>
-          <h3 className="tc-cp-h">{t6("Your golf cart stops. Your service keeps going.","Tu golf cart se detiene. Tu servicio continúa.","Il tuo golf cart si ferma. Il tuo servizio continua.","Votre golf cart s'arrête. Votre service continue.","Twój golf cart staje. Twoja usługa trwa dalej.","Ваш гольф-кар остановился. Ваш сервис продолжается.")}</h3>
-          <div className="tc-cp-c">{tr(CARE_PLANS[2].concept)}</div>
-          <p>{t6("Imagine renting out your apartment with a golf cart included.","Imagina que alquilas tu apartamento con un golf cart incluido.","Immagina di affittare il tuo appartamento con un golf cart incluso.","Imaginez que vous louez votre appartement avec un golf cart inclus.","Wyobraź sobie, że wynajmujesz mieszkanie z golf cartem w pakiecie.","Представьте, что вы сдаёте квартиру вместе с гольф-каром.")}</p>
-          <p>{t6("During your guests' stay, the vehicle has a technical problem and needs a repair.","Durante la estancia de tus huéspedes, el vehículo presenta un problema técnico y necesita una reparación.","Durante il soggiorno dei tuoi ospiti, il veicolo presenta un problema tecnico e necessita di una riparazione.","Pendant le séjour de vos hôtes, le véhicule présente un problème technique et doit être réparé.","W trakcie pobytu Twoich gości pojazd ma usterkę i wymaga naprawy.","Во время пребывания ваших гостей у транспортного средства возникает техническая неисправность, и ему нужен ремонт.")}</p>
-          <p>{t6("With TAAAC Care Plus you can request a courtesy golf cart for the duration of the repair, subject to availability and the service conditions.","Con TAAAC Care Plus puedes solicitar un golf cart de cortesía durante el período de reparación, según disponibilidad y las condiciones del servicio.","Con TAAAC Care Plus puoi richiedere un golf cart di cortesia durante il periodo di riparazione, secondo disponibilità e condizioni del servizio.","Avec TAAAC Care Plus, vous pouvez demander un golf cart de courtoisie pendant la durée de la réparation, selon disponibilité et les conditions du service.","Z TAAAC Care Plus możesz poprosić o zastępczy golf cart na czas naprawy, w zależności od dostępności i warunków usługi.","С TAAAC Care Plus вы можете запросить подменный гольф-кар на время ремонта — при наличии и согласно условиям услуги.")}</p>
-          <p>{t6("Your guests keep enjoying their holiday, while you protect the quality of your service and your business.","Tus huéspedes siguen disfrutando de sus vacaciones, mientras tú proteges la calidad de tu servicio y tu negocio.","I tuoi ospiti continuano a godersi la vacanza, mentre tu proteggi la qualità del tuo servizio e la tua attività.","Vos hôtes continuent de profiter de leurs vacances, tandis que vous protégez la qualité de votre service et votre activité.","Twoi goście dalej cieszą się urlopem, a Ty chronisz jakość swojej usługi i swój biznes.","Ваши гости продолжают наслаждаться отдыхом, а вы сохраняете качество своего сервиса и свой бизнес.")}</p>
-          <div className="tc-cp-q">{t6("Don't let a technical problem spoil your guests' holiday.","No dejes que un problema técnico arruine las vacaciones de tus huéspedes.","Non lasciare che un problema tecnico comprometta la vacanza dei tuoi ospiti.","Ne laissez pas un problème technique gâcher les vacances de vos hôtes.","Nie pozwól, by usterka zepsuła urlop Twoich gości.","Не позволяйте технической неисправности испортить отдых ваших гостей.")}</div>
-          <button type="button" className="tc-btn tc-gold" onClick={() => setOpen("plus")}>{t6("Discover Care Plus","Descubre Care Plus","Scopri Care Plus","Découvrez Care Plus","Poznaj Care Plus","Подробнее о Care Plus")}</button>
-        </div>
-      </div>
 
       <div className="tc-terms">
         <button type="button" className={"tc-terms-b" + (terms ? " on" : "")} aria-expanded={terms} onClick={() => setTerms(v => !v)}>
