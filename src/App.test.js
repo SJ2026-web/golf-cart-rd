@@ -291,7 +291,7 @@ test('9. il pannello solare è sempre incluso a $0 e non è disattivabile', asyn
   await expectLiveTotal('11080');
 });
 
-test('10. lo schema di pagamento 40%-40%-20% somma esattamente al totale configurato', async () => {
+test('10. lo schema di pagamento 50%-50% somma esattamente al totale configurato', async () => {
   const sendMock = jest.fn().mockResolvedValue({ status: 200, text: 'OK' });
   window.emailjs = { send: sendMock };
   const openMock = jest.spyOn(window, 'open').mockImplementation(() => {});
@@ -311,7 +311,7 @@ test('10. lo schema di pagamento 40%-40%-20% somma esattamente al totale configu
 
   // Verifica indipendente che il totale mostrato sulla pagina sia esattamente
   // 11305 (11080 di base + 225 di supplemento posti), senza cifre estranee.
-  // La pagina unificata mostra solo il totale, non più i tre box 40/40/20.
+  // La pagina mostra il totale e, sotto, le due rate 50% / 50%.
   await waitFor(() => {
     const matches = screen.getAllByText((_, element) => {
       if (!element || !element.textContent) return false;
@@ -321,8 +321,7 @@ test('10. lo schema di pagamento 40%-40%-20% somma esattamente al totale configu
   }, { timeout: 15000 });
   const total = 11305;
 
-  // Compiliamo il form e inviamo: la suddivisione 40/40/20 non è più visibile
-  // sulla pagina, ma resta nell'email interna come riferimento per il team.
+  // Compiliamo il form e inviamo: la suddivisione 50/50 è anche nell'email interna.
   fireEvent.change(screen.getByPlaceholderText('Mario'), { target: { value: 'Mario' } });
   fireEvent.change(screen.getByPlaceholderText('Rossi'), { target: { value: 'Rossi' } });
   fireEvent.change(screen.getByPlaceholderText('email@example.com'), { target: { value: 'mario.rossi@example.com' } });
@@ -334,11 +333,9 @@ test('10. lo schema di pagamento 40%-40%-20% somma esattamente al totale configu
     expect(sendMock).toHaveBeenCalled();
   }, { timeout: 15000 });
 
-  // Leggiamo i tre importi (40% on order, 40% on completion, 20% on delivery)
-  // direttamente dal testo dell'email interna (prima chiamata a emailjs.send)
-  // e verifichiamo che sommino esattamente al totale, senza scarti di
-  // arrotondamento (payment3 in ConfiguratorPage.js è calcolato come resto,
-  // non come totale*0.30, proprio per garantire questa proprietà).
+  // Leggiamo i due importi (50% on order, 50% on delivery) dall'email interna
+  // (prima chiamata a emailjs.send) e verifichiamo che sommino esattamente al
+  // totale: payment2 in ConfiguratorPage.js è calcolato come resto.
   const msg = sendMock.mock.calls[0][2].message;
   const extractAmount = (label) => {
     const re = new RegExp(label + ': \\$([\\d.,]+)');
@@ -346,11 +343,10 @@ test('10. lo schema di pagamento 40%-40%-20% somma esattamente al totale configu
     expect(m).toBeTruthy();
     return parseInt(m[1].replace(/[^0-9]/g, ''), 10);
   };
-  const payment1 = extractAmount('40% on order');
-  const payment2 = extractAmount('40% on completion');
-  const payment3 = extractAmount('20% on delivery');
+  const payment1 = extractAmount('50% on order');
+  const payment2 = extractAmount('50% on delivery');
 
-  expect(payment1 + payment2 + payment3).toBe(total);
+  expect(payment1 + payment2).toBe(total);
   expect(total).toBe(11305);
 
   openMock.mockRestore();
@@ -449,7 +445,7 @@ test('13. il cambio lingua (EN -> FR) aggiorna il testo dell\'interfaccia', asyn
   expect(screen.queryByText(/Choose a ready-for-delivery model/i)).not.toBeInTheDocument();
 });
 
-test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre WhatsApp con il numero e il totale corretti, e il messaggio email interno riporta totale e schema di pagamento 40/40/20', async () => {
+test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre WhatsApp con il numero e il totale corretti, e il messaggio email interno riporta totale e schema di pagamento 50/50', async () => {
   const sendMock = jest.fn().mockResolvedValue({ status: 200, text: 'OK' });
   window.emailjs = { send: sendMock };
   const openMock = jest.spyOn(window, 'open').mockImplementation(() => {});
@@ -488,16 +484,15 @@ test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre What
 
   // WhatsApp deve essere stato aperto (in una nuova scheda) con il numero
   // corretto e un messaggio contenente il totale, MA senza la suddivisione
-  // 40/40/20 (che deve restare riservata all'email interna, non al cliente).
+  // di pagamento (che resta nell'email interna, non nel messaggio WhatsApp).
   expect(openMock).toHaveBeenCalledTimes(1);
   const [waUrl, waTarget] = openMock.mock.calls[0];
   expect(waUrl).toContain('https://wa.me/18494100261?text=');
   expect(waTarget).toBe('_blank');
   const waMsg = decodeURIComponent(waUrl.split('?text=')[1]);
   expect(waMsg).toMatch(/Total: \$[\d.,\s]*11[.,\s]?080/);
-  expect(waMsg).not.toContain('40% on order');
-  expect(waMsg).not.toContain('40% on completion');
-  expect(waMsg).not.toContain('20% on delivery');
+  expect(waMsg).not.toContain('50% on order');
+  expect(waMsg).not.toContain('50% on delivery');
   expect(waMsg).toContain('Mario Rossi');
   expect(waMsg).toContain('mario.rossi@example.com');
 
@@ -515,14 +510,11 @@ test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre What
   // Totale e prezzo base: Modello A senza extra = 11080.
   expect(msg).toMatch(/Total: \$[\d.,\s]*11[.,\s]?080/);
   // Schema di pagamento presente ed etichettato correttamente (solo nell'email interna).
-  expect(msg).toContain('40% on order:');
-  expect(msg).toContain('40% on completion:');
-  expect(msg).toContain('20% on delivery:');
-  // Importi coerenti: 40% di 11080 = 4432 (x2);
-  // il restante (20%) è per differenza: 11080 - 4432 - 4432 = 2216.
-  expect(msg).toMatch(/40% on order: \$[\d.,\s]*4[.,\s]?432/);
-  expect(msg).toMatch(/40% on completion: \$[\d.,\s]*4[.,\s]?432/);
-  expect(msg).toMatch(/20% on delivery: \$[\d.,\s]*2[.,\s]?216/);
+  expect(msg).toContain('50% on order:');
+  expect(msg).toContain('50% on delivery:');
+  // Importi coerenti: 50% di 11080 = 5540 all'ordine, 5540 (per differenza) alla consegna.
+  expect(msg).toMatch(/50% on order: \$[\d.,\s]*5[.,\s]?540/);
+  expect(msg).toMatch(/50% on delivery: \$[\d.,\s]*5[.,\s]?540/);
 
   openMock.mockRestore();
 });

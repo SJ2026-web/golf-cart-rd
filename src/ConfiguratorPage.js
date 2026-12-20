@@ -37,9 +37,9 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
     }
   };
   const pickCare = (id) => { const next = care === id ? null : id; setCare(next); if (next) track("care_summary_select", { plan: next, term: careTerm }); };
-  const payment1 = Math.round(totalPrice * 0.40);
-  const payment2 = Math.round(totalPrice * 0.40);
-  const payment3 = totalPrice - payment1 - payment2;
+  // Schema di pagamento: 50% all'ordine, 50% alla consegna (il secondo è per differenza, così la somma è sempre esatta)
+  const payment1 = Math.round(totalPrice * 0.50);
+  const payment2 = totalPrice - payment1;
   const nomeRef = useRef();
   const cognomeRef = useRef();
   const emailRef = useRef();
@@ -126,9 +126,8 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
       "PRICING:",
       "Base price: $"+(model?.price?.toLocaleString('en-US')||""),
       "Total: $"+totalPrice.toLocaleString('en-US'),
-      "40% on order: $"+payment1.toLocaleString('en-US'),
-      "40% on completion: $"+payment2.toLocaleString('en-US'),
-      "20% on delivery: $"+payment3.toLocaleString('en-US'),
+      "50% on order: $"+payment1.toLocaleString('en-US'),
+      "50% on delivery: $"+payment2.toLocaleString('en-US'),
       "",
       "TAAAC CARE (separate from the golf cart price): "+(carePlan ? carePlan.name+" — "+careTermLabel("en")+" $"+carePrice+(careTerm==="3y" ? " (normal price $"+(carePlan.price*3)+")" : " / year") : "not requested"),
     ].join("\n");
@@ -367,6 +366,12 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
       <div style={{background:"#161616",border:"1px solid #C9A84C",borderRadius:16,padding:20,marginBottom:20,textAlign:"center"}}>
         <div style={{color:"#888",fontSize:11,marginBottom:4}}>{t("Total","Total","Totale")}</div>
         <div style={{color:"#F5F0E8",fontWeight:900,fontSize:34}}>${totalPrice.toLocaleString('en-US')} <span style={{fontSize:14,fontWeight:700}}>USD</span></div>
+        {/* Pagamento e tempi di consegna */}
+        <div style={{display:"flex",justifyContent:"center",gap:8,flexWrap:"wrap",marginTop:10}}>
+          <span style={{background:"#1f1d18",border:"1px solid #3a352a",borderRadius:10,padding:"6px 10px",fontSize:12,color:"#cfcfcf"}}>{t6("50% on order","50% al pedido","50% all'ordine","50 % à la commande","50% przy zamówieniu","50% при заказе")}: <b style={{color:"#F5F0E8"}}>${payment1.toLocaleString('en-US')}</b></span>
+          <span style={{background:"#1f1d18",border:"1px solid #3a352a",borderRadius:10,padding:"6px 10px",fontSize:12,color:"#cfcfcf"}}>{t6("50% on delivery","50% a la entrega","50% alla consegna","50 % à la livraison","50% przy odbiorze","50% при доставке")}: <b style={{color:"#F5F0E8"}}>${payment2.toLocaleString('en-US')}</b></span>
+        </div>
+        <div style={{color:"#bbb",fontSize:12,marginTop:8}}>{t6("Estimated delivery: about 60 days from the first payment","Entrega estimada: unos 60 días desde el primer pago","Consegna stimata: circa 60 giorni dal primo pagamento","Livraison estimée : environ 60 jours après le premier paiement","Szacowana dostawa: około 60 dni od pierwszej płatności","Ориентировочная доставка: около 60 дней после первого платежа")}</div>
         {carePlan && <div style={{color:"#E2C07A",fontSize:13,fontWeight:700,marginTop:6}}>+ {carePlan.name} ({careTermLabel(L6.includes(lang)?lang:"en")}): ${carePrice}</div>}
         <div style={{color:"#7ac47a",fontSize:11,marginTop:4}}>{t("Price includes taxes and standard delivery in the Dominican Republic. Remote or difficult-access locations may require a delivery adjustment.","El precio incluye impuestos y entrega estándar en República Dominicana. Las zonas remotas o de difícil acceso pueden requerir un ajuste en el costo de entrega.","Il prezzo include tasse e consegna standard in Repubblica Dominicana. Le località remote o di difficile accesso possono richiedere un adeguamento del costo di consegna.")}</div>
       </div>

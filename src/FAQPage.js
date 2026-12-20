@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function FAQPage({ t, S, C, setPage }) {
   const [openIdx, setOpenIdx] = useState(null);
@@ -16,9 +16,9 @@ function FAQPage({ t, S, C, setPage }) {
     {
       q: {en:"How long does delivery take?", es:"¿Cuánto tiempo tarda la entrega?", it:"Quanto tempo richiede la consegna?"},
       a: {
-        en:"Delivery takes approximately 90 days after the initial 40% payment. This is because each golf cart is custom-built according to your configuration.",
-        es:"La entrega tarda aproximadamente 90 días tras el primer pago del 40%. Esto se debe a que cada golf cart se construye según su configuración personalizada.",
-        it:"La consegna richiede circa 90 giorni dal primo pagamento del 40%. Questo perché ogni golf cart viene costruito su misura in base alla tua configurazione."
+        en:"Delivery takes approximately 60 days after the initial 50% payment. This is because each golf cart is custom-built according to your configuration.",
+        es:"La entrega tarda aproximadamente 60 días tras el primer pago del 50%. Esto se debe a que cada golf cart se construye según su configuración personalizada.",
+        it:"La consegna richiede circa 60 giorni dal primo pagamento del 50%. Questo perché ogni golf cart viene costruito su misura in base alla tua configurazione."
       }
     },
     {
@@ -88,9 +88,9 @@ function FAQPage({ t, S, C, setPage }) {
     {
       q: {en:"Can I modify my configuration after ordering?", es:"¿Puedo modificar mi configuración tras el pedido?", it:"Posso modificare la configurazione dopo l'ordine?"},
       a: {
-        en:"Yes, modifications can be requested up to 7 days after the initial 40% payment.",
-        es:"Sí, se pueden solicitar modificaciones hasta 7 días después del primer pago del 40%.",
-        it:"Sì, è possibile richiedere modifiche fino a 7 giorni dopo il primo pagamento del 40%."
+        en:"Yes, modifications can be requested up to 7 days after the initial 50% payment.",
+        es:"Sí, se pueden solicitar modificaciones hasta 7 días después del primer pago del 50%.",
+        it:"Sì, è possibile richiedere modifiche fino a 7 giorni dopo il primo pagamento del 50%."
       }
     },
     {
@@ -104,17 +104,17 @@ function FAQPage({ t, S, C, setPage }) {
     {
       q: {en:"Is the quote binding?", es:"¿El presupuesto es vinculante?", it:"Il preventivo è vincolante?"},
       a: {
-        en:"No, the quote itself is not binding. After placing your order, you have a 14-day window before the initial 40% payment becomes binding, giving you time to confirm every detail of your custom golf cart.",
-        es:"No, el presupuesto en sí no es vinculante. Tras realizar el pedido, dispone de 14 días antes de que el primer pago del 40% se vuelva vinculante, lo que le da tiempo para confirmar cada detalle de su golf cart personalizado.",
-        it:"No, il preventivo in sé non è vincolante. Dopo aver effettuato l'ordine, hai 14 giorni prima che il primo pagamento del 40% diventi vincolante, così hai il tempo di confermare ogni dettaglio del tuo golf cart personalizzato."
+        en:"No, the quote itself is not binding. After placing your order, you have a 14-day window before the initial 50% payment becomes binding, giving you time to confirm every detail of your custom golf cart.",
+        es:"No, el presupuesto en sí no es vinculante. Tras realizar el pedido, dispone de 14 días antes de que el primer pago del 50% se vuelva vinculante, lo que le da tiempo para confirmar cada detalle de su golf cart personalizado.",
+        it:"No, il preventivo in sé non è vincolante. Dopo aver effettuato l'ordine, hai 14 giorni prima che il primo pagamento del 50% diventi vincolante, così hai il tempo di confermare ogni dettaglio del tuo golf cart personalizzato."
       }
     },
     {
       q: {en:"What happens if I cancel my order?", es:"¿Qué pasa si cancelo mi pedido?", it:"Cosa succede se annullo il mio ordine?"},
       a: {
-        en:"If you cancel within 14 days of placing your order, no fee applies. After that period, once the initial 40% payment is binding, cancelling will retain 50% of that first payment as a cancellation fee.",
-        es:"Si cancela dentro de los 14 días posteriores al pedido, no se aplica ningún cargo. Pasado ese período, una vez que el primer pago del 40% es vinculante, la cancelación retendrá el 50% de ese primer pago como penalización.",
-        it:"Se annulli entro 14 giorni dall'ordine, non viene applicata alcuna penale. Trascorso questo periodo, una volta che il primo pagamento del 40% è vincolante, l'annullamento comporterà la trattenuta del 50% di quel primo pagamento come penale di cancellazione."
+        en:"If you cancel within 14 days of placing your order, no fee applies. After that period, once the initial 50% payment is binding, cancelling will retain 50% of that first payment as a cancellation fee.",
+        es:"Si cancela dentro de los 14 días posteriores al pedido, no se aplica ningún cargo. Pasado ese período, una vez que el primer pago del 50% es vinculante, la cancelación retendrá el 50% de ese primer pago como penalización.",
+        it:"Se annulli entro 14 giorni dall'ordine, non viene applicata alcuna penale. Trascorso questo periodo, una volta che il primo pagamento del 50% è vincolante, l'annullamento comporterà la trattenuta del 50% di quel primo pagamento come penale di cancellazione."
       }
     },
     {
@@ -149,7 +149,58 @@ function FAQPage({ t, S, C, setPage }) {
         it:"Il golf cart è omologato per la circolazione su strada. Tuttavia, TAAAC Solutions declina ogni responsabilità per un utilizzo non conforme alle leggi e ai regolamenti della Repubblica Dominicana. È responsabilità dell'acquirente garantire il rispetto delle normative locali in materia di assicurazione, patente e circolazione."
       }
     },
+    {
+      q: {en:"What is the difference between TAAAC Basic, TAAAC Care and TAAAC Care Plus?", es:"¿Qué diferencia hay entre TAAAC Basic, TAAAC Care y TAAAC Care Plus?", it:"Che differenza c'è tra TAAAC Basic, TAAAC Care e TAAAC Care Plus?"},
+      a: {
+        en:"TAAAC Basic ($99/year) includes 2 at-home maintenance visits per year scheduled by TAAAC, complete technical checks, a technical report and digital history. TAAAC Care ($149/year) adds direct booking with priority access and WhatsApp technical support. TAAAC Care Plus ($249/year) adds a courtesy golf cart, up to 25% off spare parts, pickup and return, and priority WhatsApp response.",
+        es:"TAAAC Basic ($99/año) incluye 2 mantenimientos anuales a domicilio programados por TAAAC, controles técnicos completos, informe técnico e historial digital. TAAAC Care ($149/año) añade reserva directa con acceso prioritario y asistencia técnica por WhatsApp. TAAAC Care Plus ($249/año) añade golf cart de cortesía, hasta un 25% de descuento en repuestos, recogida y entrega, y respuesta prioritaria por WhatsApp.",
+        it:"TAAAC Basic ($99/anno) include 2 manutenzioni annuali a domicilio programmate da TAAAC, controlli tecnici completi, report tecnico e storico digitale. TAAAC Care ($149/anno) aggiunge la prenotazione diretta con accesso prioritario e l'assistenza tecnica WhatsApp. TAAAC Care Plus ($249/anno) aggiunge golf cart di cortesia, sconto fino al 25% sui ricambi, ritiro e riconsegna e risposta prioritaria WhatsApp."
+      }
+    },
+    {
+      q: {en:"How does the TAAAC Care Plus courtesy golf cart work?", es:"¿Cómo funciona el golf cart de cortesía de TAAAC Care Plus?", it:"Come funziona il golf cart di cortesia di TAAAC Care Plus?"},
+      a: {
+        en:"If your golf cart's repair takes at least 24 hours, we provide a courtesy golf cart at no extra cost until the repair is completed, subject to availability. The service covers Bayahibe, Dominicus and Casa de Campo. Charging the courtesy vehicle is the customer's responsibility, and the vehicle is checked together at handover and return.",
+        es:"Si la reparación de tu golf cart requiere al menos 24 horas, te damos un golf cart de cortesía sin costes adicionales hasta el final de la reparación, según disponibilidad. El servicio cubre Bayahibe, Dominicus y Casa de Campo. La recarga del vehículo de cortesía corre a cargo del cliente y el vehículo se revisa juntos en la entrega y en la devolución.",
+        it:"Se la riparazione del tuo golf cart richiede almeno 24 ore, ti diamo un golf cart di cortesia senza costi aggiuntivi fino alla fine della riparazione, secondo disponibilità. Il servizio copre Bayahibe, Dominicus e Casa de Campo. La ricarica del veicolo sostitutivo è a carico del cliente e il veicolo viene controllato insieme alla consegna e alla restituzione."
+      }
+    },
+    {
+      q: {en:"Is there a discount for paying TAAAC Care for 3 years?", es:"¿Hay descuento si pago TAAAC Care por 3 años?", it:"C'è uno sconto se pago TAAAC Care per 3 anni?"},
+      a: {
+        en:"Yes. TAAAC Solutions customers who pay three years in advance pay $250 for Basic (instead of $297), $370 for Care (instead of $447) and $620 for Care Plus (instead of $747).",
+        es:"Sí. Los clientes de TAAAC Solutions que pagan tres años por adelantado pagan $250 por Basic (en lugar de $297), $370 por Care (en lugar de $447) y $620 por Care Plus (en lugar de $747).",
+        it:"Sì. I clienti TAAAC Solutions che pagano tre anni in anticipo pagano $250 per Basic (invece di $297), $370 per Care (invece di $447) e $620 per Care Plus (invece di $747)."
+      }
+    },
+    {
+      q: {en:"Can I share my golf cart configuration?", es:"¿Puedo compartir la configuración de mi golf cart?", it:"Posso condividere la configurazione del mio golf cart?"},
+      a: {
+        en:"Yes. In the configurator summary, tap \"Share your configuration\": you get a link that reopens exactly the same golf cart, to send to family or partners via WhatsApp or email.",
+        es:"Sí. En el resumen del configurador, toca \"Comparte tu configuración\": obtienes un enlace que abre exactamente el mismo golf cart, para enviarlo a tu familia o socios por WhatsApp o email.",
+        it:"Sì. Nel riepilogo del configuratore tocca \"Condividi la tua configurazione\": ottieni un link che riapre esattamente lo stesso golf cart, da mandare a famiglia o soci su WhatsApp o via email."
+      }
+    },
   ];
+
+  // Dati strutturati FAQPage per Google, nella lingua mostrata; rimossi quando si lascia la pagina
+  const ldText = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map(f => ({
+      "@type": "Question",
+      "name": t(f.q.en, f.q.es, f.q.it),
+      "acceptedAnswer": { "@type": "Answer", "text": t(f.a.en, f.a.es, f.a.it) }
+    }))
+  });
+  useEffect(() => {
+    try {
+      let el = document.getElementById("faq-structured-data");
+      if (!el) { el = document.createElement("script"); el.id = "faq-structured-data"; el.type = "application/ld+json"; document.head.appendChild(el); }
+      el.textContent = ldText;
+    } catch (e) { /* ignora */ }
+  }, [ldText]);
+  useEffect(() => () => { try { const el = document.getElementById("faq-structured-data"); if (el) el.remove(); } catch (e) { /* ignora */ } }, []);
 
   return (
     <div style={S.sec}>
