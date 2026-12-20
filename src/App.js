@@ -2955,21 +2955,26 @@ ${QG_CSS}`;
 // ad App passa solo quando si sceglie il modello.
 let QG_LAST = null;
 // Accenno di rotazione del girello: vive fuori dal componente perché la home viene ricostruita spesso
-// (ogni ricostruzione annullerebbe i timer). Mezzo giro e ritorno, fino a 3 volte; si ferma al primo tocco.
+// (ogni ricostruzione annullerebbe i timer). Piccola oscillazione a sinistra, fino a 3 volte; si ferma quando il cliente sfoglia il girello.
 const QG_HINT = { started: false, done: false, n: 0, base: null, inst: null, idle: 0 };
-const QG_HINT_TR = "transform .8s cubic-bezier(.45,0,.25,1),opacity .8s,filter .8s";
+const QG_HINT_TR = "transform .3s ease-in-out,opacity .3s,filter .3s";
 function qgHintNudge() {
   const H = QG_HINT; if (H.done) return;
   const I = H.inst;
   if (!I || I.drag.current) { if (++H.idle > 20) { H.done = true; return; } setTimeout(qgHintNudge, 1000); return; }
+  // Oscillazione "sfogliami": la card davanti va un po' a sinistra, torna, un secondo colpetto più piccolo, torna.
   const p0 = Math.round(I.pos.current);
-  H.base = p0; I.pos.current = p0 + 0.5; I.place(true, QG_HINT_TR);
-  setTimeout(() => {
+  H.base = p0;
+  const steps = [[0, 0.14], [300, 0], [600, 0.07], [850, 0]];
+  steps.forEach(([at, off]) => setTimeout(() => {
     const J = H.inst;
-    if (H.base !== null && J && !J.drag.current) { J.pos.current = H.base; J.place(true, QG_HINT_TR); }
+    if (H.base === null || !J || J.drag.current) return;
+    J.pos.current = H.base + off; J.place(true, QG_HINT_TR);
+  }, at));
+  setTimeout(() => {
     H.base = null; H.n += 1;
-    if (H.n < 3 && !H.done) setTimeout(qgHintNudge, 6000);
-  }, 1400);
+    if (H.n < 3 && !H.done) setTimeout(qgHintNudge, 5000);
+  }, 1150);
 }
 function qgHintStart() {
   if (QG_HINT.started) return;
@@ -3028,11 +3033,11 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   };
   const go = (d) => { stopHint(); settle(Math.round(pos.current) + d); };
   const choose = (i) => { setIndex(i); track("model_wheel_choose", { model: models[i].id, color: colOf(models[i].id).code }); onChoose(models[i].id, colOf(models[i].id)); };
-  const onDown = (e) => { stopHint(); if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
+  const onDown = (e) => { if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { d.on = true; moved.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* ok */ } } else if (Math.abs(dy) > 10) { drag.current = null; return; } else return; }
+    if (!d.on) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { d.on = true; moved.current = true; stopHint(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* ok */ } } else if (Math.abs(dy) > 10) { drag.current = null; return; } else return; }
     pos.current = d.p0 + Math.max(-1.2, Math.min(1.2, -dx / 240)); place(false);
   };
   const onUp = () => {
@@ -3064,7 +3069,7 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
               {palette.map(c => (
                 <button key={c.code} className={col && col.code === c.code ? "sel" : ""} style={{ background: c.hex }}
                   aria-label={t(c.en, c.es, c.it)} title={t(c.en, c.es, c.it)}
-                  onClick={(e) => { e.stopPropagation(); setCols(o => ({ ...o, [md.id]: c })); }}/>
+                  onClick={(e) => { e.stopPropagation(); stopHint(); setCols(o => ({ ...o, [md.id]: c })); }}/>
               ))}
             </div>
             <div className="qg-info">
