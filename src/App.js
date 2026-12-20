@@ -2874,7 +2874,7 @@ const QG_CSS = `
 .qg-sw{position:absolute;right:10px;top:42px;display:flex;flex-direction:column;gap:8px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s;}
 .qg-card.on .qg-sw{opacity:1;pointer-events:auto;}
 .qg-sw button{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;}
-.qg-sw button.sel{border-color:#C9A84C;box-shadow:0 0 0 2px rgba(201,168,76,.35);}
+.qg-sw button.sel{border-color:#2ECC71;box-shadow:0 0 0 2px rgba(46,204,113,.45),0 0 10px rgba(46,204,113,.35);}
 .qg-info{position:absolute;left:14px;right:14px;bottom:14px;}
 .qg-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
 .qg-tag{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#C9A84C;}
@@ -2975,6 +2975,8 @@ let QG_LAST = null;
 let QG_HINTED = false;
 // colori di prova sulla scheda (stessi codici RAL del configuratore)
 const QG_COLORS = ["RAL 9010","RAL 7016","RAL 3020","RAL 5015","RAL 6018"];
+// colore di partenza di ogni modello nel girello della home
+const QG_DEFAULT = { A:"RAL 9010", B:"RAL 5015", C:"RAL 3020", D:"RAL 6018" };
 const QG_SEATS = { A: "2–10+2", B: "2–6+2", C: "2–10+2", D: "2–4+2" };
 const QG_BADGE = { C: "top", D: "new" };
 function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
@@ -2986,6 +2988,7 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   const drag = useRef(null);
   const moved = useRef(false);
   const palette = QG_COLORS.map(code => RAL_COLORS.find(c => c.code === code)).filter(Boolean);
+  const colOf = (id) => cols[id] || palette.find(c => c.code === QG_DEFAULT[id]) || palette[0];
   const wrap = (x) => { let r = ((x % N) + N) % N; if (r > N - 2) r -= N; return r; };
   const place = (anim) => {
     cardsRef.current.forEach((c, i) => {
@@ -3018,7 +3021,7 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     if (Math.round(p) !== before && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) { /* non supportato */ } }
   };
   const go = (d) => settle(Math.round(pos.current) + d);
-  const choose = (i) => { setIndex(i); onChoose(models[i].id, cols[models[i].id]); };
+  const choose = (i) => { setIndex(i); onChoose(models[i].id, colOf(models[i].id)); };
   const onDown = (e) => { if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
@@ -3038,7 +3041,7 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
         {models.map((md, i) => {
           const k = md.id.toLowerCase();
           const mask = "url(/images/modello-" + k + "/carrozzeria-" + k + "-2.png)";
-          const col = cols[md.id] || palette[0];
+          const col = colOf(md.id);
           const sp = (md.specs && md.specs.en) || {};
           return (
           <div key={md.id} ref={el => { cardsRef.current[i] = el; }} className={"qg-card" + (i === cur ? " on" : "")}
