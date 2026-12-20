@@ -3935,7 +3935,7 @@ export default function App() {
 
   const S = {
     app:{minHeight:"100vh",background:C.bg,color:C.white,fontFamily:"'Segoe UI',system-ui,sans-serif"},
-    nav:{background:"transparent",padding:"10px 20px",display:"flex",alignItems:"center",justifyContent:"space-between",minHeight:60,flexWrap:"wrap",gap:8,position:"relative",zIndex:50},
+    nav:{background:"transparent",padding:"10px 20px",display:"flex",alignItems:"center",justifyContent:"space-between",minHeight:60,flexWrap:"wrap",gap:8,position:"relative",zIndex:650},
     logo:{color:C.gold,fontWeight:900,fontSize:16,letterSpacing:2,cursor:"pointer",whiteSpace:"nowrap"},
     navLinks:{display:"flex",gap:4,flexWrap:"wrap"},
     navBtn:a=>({background:a?`${C.gold}22`:"transparent",color:a?C.gold:C.muted,border:a?`1px solid ${C.goldDim}`:"1px solid transparent",padding:"6px 10px",borderRadius:8,cursor:"pointer",fontSize:12,fontWeight:a?700:400}),
