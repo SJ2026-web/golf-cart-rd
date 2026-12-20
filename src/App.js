@@ -2296,10 +2296,10 @@ const CARE_CSS = `
 .tc-t tr.grp td{background:#0f0f0f;color:var(--g);font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;text-align:left;padding:9px 16px}
 .tc-no{color:#555;font-weight:700}
 .tc-note{color:var(--gl);font-size:13px;font-weight:600;padding:12px 16px;text-align:center;background:#C9A84C0d}
-.tc-cp{display:grid;grid-template-columns:1.05fr 1fr;gap:0;margin:22px 0 0;border-radius:20px;overflow:hidden;border:1.5px solid var(--g);background:#141310;box-shadow:0 0 0 1px #C9A84C55,0 18px 40px rgba(0,0,0,.5),0 0 34px rgba(201,168,76,.14)}
+.tc-cp{display:grid;grid-template-columns:1.3fr 1fr;gap:0;margin:22px 0 0;border-radius:20px;overflow:hidden;border:1.5px solid var(--g);background:#141310;box-shadow:0 0 0 1px #C9A84C55,0 18px 40px rgba(0,0,0,.5),0 0 34px rgba(201,168,76,.14)}
 .tc-cp-img{position:relative;min-height:340px;background:#111}
-.tc-cp-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tc-cp-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,19,16,0) 55%,rgba(20,19,16,.95) 100%)}
+.tc-cp-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% center}
+.tc-cp-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,19,16,0) 78%,rgba(20,19,16,.9) 100%)}
 .tc-cp-tx{padding:34px 32px}
 .tc-cp-k{color:var(--g);font-size:10.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;margin-bottom:10px}
 .tc-cp-h{color:var(--w);font-size:clamp(1.25rem,2.8vw,1.75rem);font-weight:900;line-height:1.2;margin:0 0 16px;text-transform:uppercase}
@@ -2335,8 +2335,8 @@ const CARE_CSS = `
   .tc-grid{grid-template-columns:1fr;gap:22px}
   .tc-desc{min-height:0}
   .tc-cp{grid-template-columns:1fr}
-  .tc-cp-img{min-height:220px}
-  .tc-cp-img:after{background:linear-gradient(180deg,rgba(20,19,16,0) 55%,rgba(20,19,16,.95) 100%)}
+  .tc-cp-img{min-height:0;aspect-ratio:1428/1020}
+  .tc-cp-img:after{background:linear-gradient(180deg,rgba(20,19,16,0) 88%,rgba(20,19,16,.9) 100%)}
   .tc-cp-tx{padding:22px 20px 24px}
 }
 @media (max-width:560px){
