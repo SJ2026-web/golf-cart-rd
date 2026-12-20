@@ -2156,8 +2156,7 @@ const QC_CSS = `
 const CARE_WA = "https://wa.me/18494100261?text=";
 const CARE_ITEMS = [
   // tier: 0 = tutti i piani, 1 = Care e Care Plus, 2 = solo Care Plus. short = etichetta breve per la tabella.
-  { tier:0, full:["2 at-home maintenance visits per year, scheduled by TAAAC","2 mantenimientos anuales a domicilio, programados por TAAAC","2 manutenzioni annuali a domicilio, programmate da TAAAC","2 entretiens annuels à domicile, programmés par TAAAC","2 przeglądy rocznie u klienta, planowane przez TAAAC","2 обслуживания в год на дому, по графику TAAAC"],
-    short:["2 at-home maintenance visits per year","2 mantenimientos anuales a domicilio","2 manutenzioni annuali a domicilio","2 entretiens annuels à domicile","2 przeglądy rocznie u klienta","2 обслуживания в год на дому"] },
+  { tier:0, full:["2 at-home maintenance visits per year, scheduled by TAAAC","2 mantenimientos anuales a domicilio, programados por TAAAC","2 manutenzioni annuali a domicilio, programmate da TAAAC","2 entretiens annuels à domicile, programmés par TAAAC","2 przeglądy rocznie u klienta, planowane przez TAAAC","2 обслуживания в год на дому, по графику TAAAC"], },
   { tier:0, full:["Battery and charging check","Control del estado de la batería y de la carga","Controllo stato batteria e ricarica","Contrôle de l'état de la batterie et de la recharge","Kontrola stanu akumulatora i ładowania","Проверка состояния батареи и зарядки"] },
   { tier:0, full:["Brake check","Control de frenos","Controllo freni","Contrôle des freins","Kontrola hamulców","Проверка тормозов"] },
   { tier:0, full:["Tire check","Control de neumáticos","Controllo pneumatici","Contrôle des pneus","Kontrola opon","Проверка шин"] },
@@ -2184,7 +2183,8 @@ const CARE_ITEMS = [
 ];
 const CARE_PLANS = [
   { id:"basic", tier:0, name:"TAAAC Basic", price:99, promo3:250,
-    desc:["Essential maintenance to keep your golf cart efficient and reliable all year round.","El mantenimiento esencial para mantener tu golf cart eficiente y fiable durante todo el año.","La manutenzione essenziale per mantenere il tuo golf cart efficiente e affidabile durante tutto l'anno.","L'entretien essentiel pour garder votre golf cart efficace et fiable toute l'année.","Niezbędna obsługa, dzięki której Twój golf cart pozostaje sprawny i niezawodny przez cały rok.","Базовое обслуживание, чтобы ваш гольф-кар оставался исправным и надёжным круглый год."],
+    headline:["For those who want to take care of their golf cart without a worry.","Para quien quiere cuidar su golf cart sin preocupaciones.","Per chi vuole prendersi cura del proprio golf cart senza pensieri.","Pour ceux qui veulent prendre soin de leur golf cart sans souci.","Dla tych, którzy chcą dbać o swój golf cart bez zmartwień.","Для тех, кто хочет ухаживать за своим гольф-каром без забот."],
+    desc:["The ideal solution for those who use their golf cart privately and want to keep it efficient and under control all year round.","La solución ideal para quien usa su golf cart de forma privada y quiere mantenerlo eficiente y controlado durante todo el año.","La soluzione ideale per chi utilizza il golf cart privatamente e desidera mantenerlo efficiente e controllato durante tutto l'anno.","La solution idéale pour ceux qui utilisent leur golf cart à titre privé et veulent le garder efficace et contrôlé toute l'année.","Idealne rozwiązanie dla osób, które używają golf carta prywatnie i chcą, by przez cały rok był sprawny i pod kontrolą.","Идеальное решение для тех, кто пользуется гольф-каром в личных целях и хочет, чтобы он был исправен и под контролем круглый год."],
     perks:[
       ["2 at-home maintenance visits per year","2 mantenimientos anuales a domicilio","2 manutenzioni annuali a domicilio","2 entretiens annuels à domicile","2 przeglądy rocznie u klienta","2 обслуживания в год на дому"],
       ["Complete technical checks","Controles técnicos completos","Controlli tecnici completi","Contrôles techniques complets","Kompleksowe kontrole techniczne","Полные технические проверки"],
@@ -2192,7 +2192,8 @@ const CARE_PLANS = [
     ],
     wa:["Hi, I'm interested in TAAAC Basic, I'd like some additional information.","Hola, me interesa TAAAC Basic, me gustaría más información.","Ciao, sono interessato a TAAAC Basic, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Basic, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Basic, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Basic, хотел(а) бы получить дополнительную информацию."] },
   { id:"care", tier:1, name:"TAAAC Care", price:149, promo3:370,
-    desc:["More autonomy, direct support and priority when booking your service.","Más autonomía, asistencia directa y prioridad en la gestión de las reservas.","Più autonomia, assistenza diretta e priorità nella gestione delle prenotazioni.","Plus d'autonomie, une assistance directe et la priorité dans la gestion des réservations.","Więcej swobody, bezpośrednie wsparcie i priorytet przy rezerwacjach.","Больше самостоятельности, прямая поддержка и приоритет при записи."],
+    headline:["For those who want more autonomy and priority support.","Para quien desea más autonomía y asistencia prioritaria.","Per chi desidera maggiore autonomia e assistenza prioritaria.","Pour ceux qui souhaitent plus d'autonomie et une assistance prioritaire.","Dla tych, którzy chcą większej swobody i priorytetowego wsparcia.","Для тех, кому нужны больше самостоятельности и приоритетная поддержка."],
+    desc:["Ideal for those who use their golf cart often and want to manage bookings directly, with privileged access to TAAAC support.","Ideal para quien usa su golf cart con frecuencia y quiere gestionar directamente las reservas, con acceso privilegiado a la asistencia TAAAC.","Ideale per chi utilizza frequentemente il proprio golf cart e vuole gestire direttamente le prenotazioni, con accesso privilegiato all'assistenza TAAAC.","Idéal pour ceux qui utilisent souvent leur golf cart et veulent gérer directement leurs réservations, avec un accès privilégié à l'assistance TAAAC.","Idealny dla osób, które często korzystają z golf carta i chcą samodzielnie zarządzać rezerwacjami, z uprzywilejowanym dostępem do wsparcia TAAAC.","Идеально для тех, кто часто пользуется гольф-каром и хочет сам управлять записью, с привилегированным доступом к поддержке TAAAC."],
     perks:[
       ["Everything included in Basic","Todo lo incluido en Basic","Tutto ciò che è incluso in Basic","Tout ce qui est inclus dans Basic","Wszystko, co zawiera Basic","Всё, что входит в Basic"],
       ["Direct booking with priority access","Reserva directa con acceso prioritario","Prenotazione diretta con accesso prioritario","Réservation directe avec accès prioritaire","Bezpośrednia rezerwacja z priorytetem","Прямая запись с приоритетным доступом"],
@@ -2200,13 +2201,14 @@ const CARE_PLANS = [
     ],
     wa:["Hi, I'm interested in TAAAC Care, I'd like some additional information.","Hola, me interesa TAAAC Care, me gustaría más información.","Ciao, sono interessato a TAAAC Care, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care, хотел(а) бы получить дополнительную информацию."] },
   { id:"plus", tier:2, name:"TAAAC Care Plus", price:249, promo3:620, premium:true,
-    desc:["Maximum peace of mind for those who use their golf cart every day or make it available to their guests.","La máxima tranquilidad para quien usa el golf cart a diario o lo pone a disposición de sus huéspedes.","La massima tranquillità per chi utilizza il golf cart quotidianamente o lo mette a disposizione dei propri ospiti.","La tranquillité maximale pour ceux qui utilisent leur golf cart au quotidien ou le mettent à disposition de leurs hôtes.","Maksymalny spokój dla tych, którzy korzystają z golf carta codziennie lub udostępniają go swoim gościom.","Максимальное спокойствие для тех, кто пользуется гольф-каром каждый день или предоставляет его своим гостям."],
+    concept:["TAAAC doesn't just keep your golf cart running. It helps you never interrupt the service you offer your guests.","TAAAC no se limita a mantener tu golf cart eficiente. Te ayuda a no interrumpir el servicio que ofreces a tus huéspedes.","TAAAC non si limita a mantenere efficiente il tuo golf cart. Ti aiuta a non interrompere il servizio che offri ai tuoi ospiti.","TAAAC ne se contente pas de garder votre golf cart en bon état. Il vous aide à ne pas interrompre le service que vous offrez à vos hôtes.","TAAAC nie tylko dba o sprawność Twojego golf carta. Pomaga Ci nie przerywać usługi, którą oferujesz swoim gościom.","TAAAC не просто поддерживает ваш гольф-кар в исправном состоянии. Мы помогаем вам не прерывать сервис, который вы предлагаете гостям."],
+    headline:["For those who can't afford to be without their golf cart.","Para quien no puede permitirse quedarse sin su golf cart.","Per chi non può permettersi di rimanere senza il proprio golf cart.","Pour ceux qui ne peuvent pas se permettre de rester sans leur golf cart.","Dla tych, którzy nie mogą sobie pozwolić na pozostanie bez golf carta.","Для тех, кто не может позволить себе остаться без гольф-кара."],
+    desc:["The ideal solution for owners who rent out apartments with a golf cart included, villas, tourist facilities, and for anyone who wants the highest level of support.","La solución ideal para propietarios que alquilan apartamentos con golf cart incluido, villas, establecimientos turísticos y para quien desea el máximo nivel de asistencia.","La soluzione ideale per proprietari che affittano appartamenti con golf cart incluso, ville, strutture turistiche e per chi desidera il massimo livello di assistenza.","La solution idéale pour les propriétaires qui louent des appartements avec golf cart inclus, des villas, des établissements touristiques, et pour ceux qui veulent le plus haut niveau d'assistance.","Idealne rozwiązanie dla właścicieli wynajmujących apartamenty z golf cartem, wille, obiekty turystyczne oraz dla wszystkich, którzy chcą najwyższego poziomu wsparcia.","Идеальное решение для владельцев, сдающих апартаменты с гольф-каром, виллы, туристические объекты, и для тех, кому нужен максимальный уровень поддержки."],
     perks:[
       ["Everything included in Care","Todo lo incluido en Care","Tutto ciò che è incluso in Care","Tout ce qui est inclus dans Care","Wszystko, co zawiera Care","Всё, что входит в Care"],
       ["Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар"],
       ["Discount on spare parts","Descuento en repuestos","Sconto sui pezzi di ricambio","Remise sur les pièces détachées","Rabat na części zamienne","Скидка на запчасти"],
       ["Vehicle pickup and return","Recogida y entrega del vehículo","Ritiro e riconsegna del veicolo","Enlèvement et restitution du véhicule","Odbiór i zwrot pojazdu","Забор и возврат транспортного средства"],
-      ["Priority WhatsApp support","Asistencia prioritaria por WhatsApp","Assistenza WhatsApp prioritaria","Assistance WhatsApp prioritaire","Priorytetowe wsparcie przez WhatsApp","Приоритетная поддержка в WhatsApp"],
     ],
     wa:["Hi, I'm interested in TAAAC Care Plus, I'd like some additional information.","Hola, me interesa TAAAC Care Plus, me gustaría más información.","Ciao, sono interessato a TAAAC Care Plus, vorrei un'informazione in più.","Bonjour, je suis intéressé par TAAAC Care Plus, je voudrais quelques informations supplémentaires.","Cześć, jestem zainteresowany/a TAAAC Care Plus, chciałbym/chciałabym dodatkowych informacji.","Здравствуйте, меня интересует TAAAC Care Plus, хотел(а) бы получить дополнительную информацию."] },
 ];
@@ -2250,7 +2252,27 @@ const CARE_CSS = `
 .tc-pr{display:flex;align-items:baseline;gap:6px;margin-bottom:12px}
 .tc-pr b{color:var(--w);font-size:42px;font-weight:900;line-height:1;letter-spacing:-1px}
 .tc-pr span{color:var(--m);font-size:14px}
-.tc-desc{color:var(--m);font-size:14px;line-height:1.6;margin:0 0 18px;min-height:3.2em}
+.tc-card .tc-hd{min-height:2.6em}
+.tc-hd{color:var(--w);font-size:19px;font-weight:800;line-height:1.3;margin:0 0 10px}
+.tc-concept{margin-top:14px;border-left:3px solid var(--g);padding:4px 0 4px 12px;color:var(--gl);font-weight:700;font-size:14px;line-height:1.5}
+.tc-sh{color:var(--w);font-size:15px;font-weight:800;margin:6px 0 2px;padding-bottom:8px;border-bottom:1px solid #222}
+.tc-ck.x{background:#e0555514;border-color:#e0555555}
+.tc-fm{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;margin-top:14px}
+.tc-f{position:relative;border:1px solid #2a2a2a;border-radius:14px;padding:16px;background:#181818}
+.tc-f.best{border-color:var(--g);background:linear-gradient(135deg,#C9A84C1f,#C9A84C08);box-shadow:0 0 22px rgba(201,168,76,.12)}
+.tc-f-tag{position:absolute;top:-10px;right:12px;background:#5fbf6e;color:#06210c;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:12px}
+.tc-f-k{color:var(--g);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.tc-f .tc-pr b{font-size:32px}
+.tc-f-s{color:var(--m);font-size:12.5px;margin-top:6px}
+.tc-f-s s{color:#e05555}
+.tc-f-n{color:var(--m);font-size:12.5px;line-height:1.55;margin:12px 0 0}
+.tc-cmpbox{margin:22px 0 4px;border:1px solid #2a2a2a;border-radius:14px;padding:16px;background:#111}
+.tc-cmpbox-h{color:var(--w);font-weight:800;font-size:14.5px;margin-bottom:12px}
+.tc-cmpbox-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tc-sm{min-height:46px;font-size:12px;letter-spacing:.6px;padding:10px 10px}
+.tc-linkb{display:block;margin:12px auto 0;background:none;border:none;color:var(--gl);font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;padding:10px;font-family:inherit;text-decoration:underline;text-underline-offset:4px}
+.tc-cp-c{color:var(--gl);font-weight:700;font-size:15px;line-height:1.5;margin:-4px 0 16px}
+.tc-desc{color:var(--m);font-size:14px;line-height:1.6;margin:0 0 18px}
 .tc-ul{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .tc-ul li{display:flex;gap:10px;align-items:flex-start;color:var(--w);font-size:14px;line-height:1.45}
 .tc-ck{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#C9A84C22;border:1px solid #C9A84C66;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -2271,6 +2293,7 @@ const CARE_CSS = `
 .tc-t thead th.pr,.tc-t td.pr{background:#C9A84C10}
 .tc-t thead th.pr{color:var(--gl)}
 .tc-t tr.price td{font-weight:900;color:var(--w);font-size:15px}
+.tc-t .tc-ck{width:22px;height:22px}
 .tc-t tr.grp td{background:#0f0f0f;color:var(--g);font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;text-align:left;padding:9px 16px}
 .tc-no{color:#555;font-weight:700}
 .tc-note{color:var(--gl);font-size:13px;font-weight:600;padding:12px 16px;text-align:center;background:#C9A84C0d}
@@ -2301,12 +2324,8 @@ const CARE_CSS = `
 .tc-gh.off{color:#666}
 .tc-li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--w);padding:6px 0}
 .tc-li.off{color:#5f5f5f}
-.tc-promo{margin:18px 0 6px;border:1px solid #C9A84C55;border-radius:14px;padding:16px;background:linear-gradient(135deg,#C9A84C18,#C9A84C06)}
-.tc-promo-k{color:var(--g);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:4px}
-.tc-promo-s{color:var(--m);font-size:12.5px;line-height:1.5;margin-bottom:12px}
 .tc-promo-r{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}
-.tc-promo-r s{color:#e05555;font-size:16px}
-.tc-promo-r b{color:#5fbf6e;font-size:26px;font-weight:900}
+.tc-promo-r b{color:#5fbf6e;font-size:32px;font-weight:900;line-height:1}
 .tc-promo-r span{color:var(--m);font-size:12.5px}
 .tc-save{display:inline-block;margin-top:10px;background:#5fbf6e1f;color:#7fd68c;border:1px solid #5fbf6e55;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}
 .tc-mf{position:sticky;bottom:0;padding:14px 24px 20px;background:linear-gradient(180deg,rgba(20,20,20,0),#141414 30%)}
@@ -2325,11 +2344,15 @@ const CARE_CSS = `
   .tc-card{padding:24px 18px 18px}
   .tc-pr b{font-size:38px}
   .tc-cmpb{width:100%;justify-content:center}
-  .tc-t{font-size:12px}
-  .tc-t th,.tc-t td{padding:9px 3px}
-  .tc-t th:first-child,.tc-t td:first-child{padding-left:10px;width:46%}
-  .tc-t thead th{font-size:10px;letter-spacing:0}
-  .tc-t tr.price td{font-size:13px}
+  .tc-t{font-size:14px}
+  .tc-t th,.tc-t td{padding:13px 2px;line-height:1.35}
+  .tc-t th:first-child,.tc-t td:first-child{padding-left:12px;padding-right:6px;width:55%}
+  .tc-t thead th{font-size:11.5px;letter-spacing:.2px;line-height:1.2;padding-top:12px;padding-bottom:12px}
+  .tc-t tr.price td{font-size:15px}
+  .tc-t .tc-ck{width:24px;height:24px}
+  .tc-fm{grid-template-columns:1fr;gap:16px}
+  .tc-cmpbox-g{grid-template-columns:1fr}
+  .tc-card .tc-hd{min-height:0}
   .tc-ov{padding:0;align-items:flex-end}
   .tc-md{max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:none}
   .tc-mh{padding:24px 18px 16px}
@@ -2341,7 +2364,7 @@ const CARE_CSS = `
 
 function CareCheck({ off }) {
   return off
-    ? <span className="tc-ck" style={{background:"transparent",borderColor:"#333"}}><svg width="10" height="2" viewBox="0 0 10 2"><rect width="10" height="2" rx="1" fill="#555"/></svg></span>
+    ? <span className="tc-ck x"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1 1l7 7M8 1 1 8" stroke="#e05555" strokeWidth="1.7" strokeLinecap="round"/></svg></span>
     : <span className="tc-ck"><svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4.6 4 7.5 10 1.3" stroke="#E2C07A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span>;
 }
 function CareChevron() {
@@ -2354,9 +2377,12 @@ function TaaacCarePlans({ t6 }) {
   const [cmp, setCmp] = useState(false);
   const [terms, setTerms] = useState(false);
   const closeRef = useRef(null);
+  const modalRef = useRef(null);
+  const tableRef = useRef(null);
   const plan = CARE_PLANS.find(p => p.id === open);
   useEffect(() => {
     if (!open) return undefined;
+    if (modalRef.current) modalRef.current.scrollTop = 0;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e) => { if (e.key === "Escape") setOpen(null); };
@@ -2364,8 +2390,13 @@ function TaaacCarePlans({ t6 }) {
     if (closeRef.current) closeRef.current.focus();
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [open]);
+  const premiumLbl = t6("Premium plan","Plan premium","Piano premium","Formule premium","Plan premium","Премиум-план");
   const perYear = t6("/ year","/ año","/ anno","/ an","/ rok","/ год");
-  const discover = t6("See what's included","Descubre qué incluye","Scopri cosa include","Découvrez ce qui est inclus","Zobacz, co zawiera","Что входит");
+  const discover = t6("Learn more","Descubre más","Scopri di più","En savoir plus","Dowiedz się więcej","Подробнее");
+  const goCompareAll = () => {
+    setOpen(null); setCmp(true);
+    setTimeout(() => { if (tableRef.current) tableRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+  };
   const groups = [
     t6("Included in all plans","Incluido en todos los planes","Inclusi in tutti i piani","Inclus dans toutes les formules","W każdym planie","Входит во все планы"),
     t6("Care and Care Plus benefits","Ventajas Care y Care Plus","Vantaggi Care e Care Plus","Avantages Care et Care Plus","Korzyści Care i Care Plus","Преимущества Care и Care Plus"),
@@ -2383,9 +2414,9 @@ function TaaacCarePlans({ t6 }) {
       <div className="tc-grid">
         {CARE_PLANS.map(p => (
           <div key={p.id} className={"tc-card" + (p.premium ? " pr" : "")}>
-            {p.premium && <div className="tc-badge">{t6("Premium plan","Plan premium","Piano premium","Formule premium","Plan premium","Премиум-план")}</div>}
+            {p.premium && <div className="tc-badge">{premiumLbl}</div>}
             <div className="tc-nm">{p.name}</div>
-            <div className="tc-pr"><b>${p.price}</b><span>{perYear}</span></div>
+            <h3 className="tc-hd">{tr(p.headline)}</h3>
             <p className="tc-desc">{tr(p.desc)}</p>
             <ul className="tc-ul">{p.perks.map((k, i) => <li key={i}><CareCheck/><span>{tr(k)}</span></li>)}</ul>
             <button type="button" className={"tc-btn " + (p.premium ? "tc-gold" : "tc-out")} onClick={() => setOpen(p.id)}>{discover}</button>
@@ -2399,7 +2430,7 @@ function TaaacCarePlans({ t6 }) {
         </button>
       </div>
       {cmp && (
-        <div className="tc-tw">
+        <div className="tc-tw" ref={tableRef}>
           <table className="tc-t">
             <thead><tr>
               <th>{t6("Services and benefits","Servicios y ventajas","Servizi e vantaggi","Services et avantages","Usługi i korzyści","Услуги и преимущества")}</th>
@@ -2424,6 +2455,7 @@ function TaaacCarePlans({ t6 }) {
         <div className="tc-cp-tx">
           <div className="tc-cp-k">TAAAC Care Plus · {t6("Courtesy Golf Cart","Golf Cart de cortesía","Golf Cart di cortesia","Golf Cart de courtoisie","Zastępczy Golf Cart","Подменный гольф-кар")}</div>
           <h3 className="tc-cp-h">{t6("Your golf cart stops. Your service keeps going.","Tu golf cart se detiene. Tu servicio continúa.","Il tuo golf cart si ferma. Il tuo servizio continua.","Votre golf cart s'arrête. Votre service continue.","Twój golf cart staje. Twoja usługa trwa dalej.","Ваш гольф-кар остановился. Ваш сервис продолжается.")}</h3>
+          <div className="tc-cp-c">{tr(CARE_PLANS[2].concept)}</div>
           <p>{t6("Imagine renting out your apartment with a golf cart included.","Imagina que alquilas tu apartamento con un golf cart incluido.","Immagina di affittare il tuo appartamento con un golf cart incluso.","Imaginez que vous louez votre appartement avec un golf cart inclus.","Wyobraź sobie, że wynajmujesz mieszkanie z golf cartem w pakiecie.","Представьте, что вы сдаёте квартиру вместе с гольф-каром.")}</p>
           <p>{t6("During your guests' stay, the vehicle has a technical problem and needs a repair.","Durante la estancia de tus huéspedes, el vehículo presenta un problema técnico y necesita una reparación.","Durante il soggiorno dei tuoi ospiti, il veicolo presenta un problema tecnico e necessita di una riparazione.","Pendant le séjour de vos hôtes, le véhicule présente un problème technique et doit être réparé.","W trakcie pobytu Twoich gości pojazd ma usterkę i wymaga naprawy.","Во время пребывания ваших гостей у транспортного средства возникает техническая неисправность, и ему нужен ремонт.")}</p>
           <p>{t6("With TAAAC Care Plus you can request a courtesy golf cart for the duration of the repair, subject to availability and the service conditions.","Con TAAAC Care Plus puedes solicitar un golf cart de cortesía durante el período de reparación, según disponibilidad y las condiciones del servicio.","Con TAAAC Care Plus puoi richiedere un golf cart di cortesia durante il periodo di riparazione, secondo disponibilità e condizioni del servizio.","Avec TAAAC Care Plus, vous pouvez demander un golf cart de courtoisie pendant la durée de la réparation, selon disponibilité et les conditions du service.","Z TAAAC Care Plus możesz poprosić o zastępczy golf cart na czas naprawy, w zależności od dostępności i warunków usługi.","С TAAAC Care Plus вы можете запросить подменный гольф-кар на время ремонта — при наличии и согласно условиям услуги.")}</p>
@@ -2448,17 +2480,21 @@ function TaaacCarePlans({ t6 }) {
 
       {plan && (
         <div className="tc-ov" onClick={() => setOpen(null)}>
-          <div className={"tc-md" + (plan.premium ? " pr" : "")} role="dialog" aria-modal="true" aria-label={plan.name} onClick={e => e.stopPropagation()}>
+          <div ref={modalRef} className={"tc-md" + (plan.premium ? " pr" : "")} role="dialog" aria-modal="true" aria-label={plan.name} onClick={e => e.stopPropagation()}>
             <button ref={closeRef} type="button" className="tc-x" onClick={() => setOpen(null)} aria-label={t6("Close","Cerrar","Chiudi","Fermer","Zamknij","Закрыть")}>
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
             </button>
-            <div className="tc-mh">
-              {plan.premium && <div className="tc-badge" style={{position:"static",display:"inline-block",marginBottom:12}}>{t6("Premium plan","Plan premium","Piano premium","Formule premium","Plan premium","Премиум-план")}</div>}
+            {/* A · presentazione */}
+            <div className="tc-mh" key={plan.id}>
+              {plan.premium && <div className="tc-badge" style={{position:"static",display:"inline-block",marginBottom:12}}>{premiumLbl}</div>}
               <div className="tc-nm">{plan.name}</div>
-              <div className="tc-pr"><b>${plan.price}</b><span>{perYear}</span></div>
+              <h3 className="tc-hd" style={{paddingRight:40}}>{tr(plan.headline)}</h3>
               <p className="tc-desc" style={{margin:0,minHeight:0}}>{tr(plan.desc)}</p>
+              {plan.concept && <div className="tc-concept">{tr(plan.concept)}</div>}
             </div>
             <div className="tc-mb">
+              {/* B · servizi inclusi */}
+              <div className="tc-sh">{t6("Included services","Servicios incluidos","Servizi inclusi","Services inclus","Usługi w pakiecie","Включённые услуги")}</div>
               {[0, 1, 2].map(g => {
                 const off = plan.tier < g;
                 return (
@@ -2468,12 +2504,32 @@ function TaaacCarePlans({ t6 }) {
                   </div>
                 );
               })}
-              <div className="tc-promo">
-                <div className="tc-promo-k">{t6("3-year offer for TAAAC customers","Oferta de 3 años para clientes TAAAC","Offerta triennale per clienti TAAAC","Offre 3 ans pour les clients TAAAC","Oferta 3-letnia dla klientów TAAAC","Трёхлетнее предложение для клиентов TAAAC")}</div>
-                <div className="tc-promo-s">{t6("Pay for three years in advance.","Paga tres años por adelantado.","Acquista tre anni di abbonamento in anticipo.","Réglez trois ans à l'avance.","Opłać trzy lata z góry.","Оплатите три года вперёд.")} {t6("Normal price for 3 years","Precio normal por 3 años","Prezzo normale per 3 anni","Prix normal pour 3 ans","Cena standardowa za 3 lata","Обычная цена за 3 года")}: ${plan.price} × 3 = ${plan.price * 3}</div>
-                <div className="tc-promo-r"><s>${plan.price * 3}</s><b>${plan.promo3}</b><span>{t6("for 3 years","por 3 años","per 3 anni","pour 3 ans","za 3 lata","за 3 года")}</span></div>
-                <div className="tc-save">{t6("You save $","Ahorras $","Risparmi $","Vous économisez $","Oszczędzasz $","Экономия $")}{plan.price * 3 - plan.promo3}</div>
-                <div style={{color:"#E2C07A",fontSize:12.5,fontWeight:600,marginTop:10}}>{saveUpTo}</div>
+              {/* C · prezzi e formule */}
+              <div className="tc-sh" style={{marginTop:26}}>{t6("Prices and plans","Precios y modalidades","Prezzi e formule","Prix et formules","Ceny i warianty","Цены и варианты")}</div>
+              <div className="tc-fm">
+                <div className="tc-f">
+                  <div className="tc-f-k">{t6("Annual","Anual","Annuale","Annuel","Roczny","Годовой")}</div>
+                  <div className="tc-pr" style={{margin:"6px 0 0"}}><b>${plan.price}</b><span>{perYear}</span></div>
+                  <div className="tc-f-s">{t6("Renewed every year","Se renueva cada año","Si rinnova ogni anno","Renouvelé chaque année","Odnawiany co roku","Продлевается каждый год")}</div>
+                </div>
+                <div className="tc-f best">
+                  <div className="tc-f-tag">{t6("Best value","Más conveniente","Più conveniente","Plus avantageux","Najkorzystniej","Выгоднее всего")}</div>
+                  <div className="tc-f-k">{t6("3-year plan","Plan de 3 años","Triennale","Formule 3 ans","Plan 3-letni","Трёхлетний план")}</div>
+                  <div className="tc-promo-r" style={{marginTop:6}}><b>${plan.promo3}</b><span>{t6("for 3 years","por 3 años","per 3 anni","pour 3 ans","za 3 lata","за 3 года")}</span></div>
+                  <div className="tc-f-s">{t6("Normal price","Precio normal","Prezzo normale","Prix normal","Cena standardowa","Обычная цена")}: <s>${plan.price * 3}</s></div>
+                  <div className="tc-save">{t6("You save $","Ahorras $","Risparmi $","Vous économisez $","Oszczędzasz $","Экономия $")}{plan.price * 3 - plan.promo3}</div>
+                </div>
+              </div>
+              <div className="tc-f-n">{t6("The 3-year offer is reserved for TAAAC Solutions customers who purchase three years of subscription in advance.","La oferta de 3 años está reservada a los clientes TAAAC Solutions que contratan tres años de suscripción por adelantado.","La promozione triennale è riservata ai clienti TAAAC Solutions che acquistano anticipatamente tre anni di abbonamento.","L'offre 3 ans est réservée aux clients TAAAC Solutions qui souscrivent trois ans d'abonnement à l'avance.","Oferta 3-letnia jest zarezerwowana dla klientów TAAAC Solutions, którzy wykupią trzy lata subskrypcji z góry.","Трёхлетнее предложение действует для клиентов TAAAC Solutions, оплачивающих три года подписки вперёд.")} {saveUpTo}</div>
+              {/* confronto */}
+              <div className="tc-cmpbox">
+                <div className="tc-cmpbox-h">{t6("Want to compare this plan?","¿Quieres comparar este plan?","Vuoi confrontare questo piano?","Vous voulez comparer cette formule ?","Chcesz porównać ten plan?","Хотите сравнить этот план?")}</div>
+                <div className="tc-cmpbox-g">
+                  {CARE_PLANS.filter(o => o.id !== plan.id).map(o => (
+                    <button key={o.id} type="button" className="tc-btn tc-out tc-sm" onClick={() => setOpen(o.id)}>{t6("Compare with","Comparar con","Confronta con","Comparer avec","Porównaj z","Сравнить с")} {o.name}</button>
+                  ))}
+                </div>
+                <button type="button" className="tc-linkb" onClick={goCompareAll}>{t6("Compare all plans","Comparar todos los planes","Confronta tutti gli abbonamenti","Comparer toutes les formules","Porównaj wszystkie plany","Сравнить все планы")} →</button>
               </div>
             </div>
             <div className="tc-mf">
