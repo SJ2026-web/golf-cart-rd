@@ -2969,17 +2969,19 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   const cardsRef = useRef([]);
   const drag = useRef(null);
   const moved = useRef(false);
+  const touched = useRef(false);   // il cliente ha già usato il girello: niente più accenni di movimento
+  const hintBase = useRef(null);   // posizione di partenza mentre è in corso l'accenno
   const palette = QG_COLORS.map(code => RAL_COLORS.find(c => c.code === code)).filter(Boolean);
   const colOf = (id) => cols[id] || palette.find(c => c.code === QG_DEFAULT[id]) || palette[0];
   const wrap = (x) => { let r = ((x % N) + N) % N; if (r > N - 2) r -= N; return r; };
-  const place = (anim) => {
+  const place = (anim, tr) => {
     cardsRef.current.forEach((c, i) => {
       if (!c) return;
       const r = wrap(i - pos.current);
       let x, y, sc, rot, op, br;
       if (r < 0) { const k = Math.min(1, -r); x = -k * 72; y = k * 14; sc = 1 - k * 0.1; rot = -k * 8; op = 1 - k * 0.25; br = 1 - k * 0.35; }
       else { x = r * 7; y = 0; sc = 1 - r * 0.09; rot = r * 1.2; op = r > 2.5 ? 1 - (r - 2.5) * 0.9 : 1; br = 1 - r * 0.2; }
-      c.style.transition = anim ? "" : "none";
+      c.style.transition = anim ? (tr || "") : "none";
       c.style.transform = "translate(" + x + "%," + y + "px) scale(" + sc + ") rotate(" + rot + "deg)";
       c.style.zIndex = String(Math.round(100 - Math.abs(r) * 10 - (r < 0 ? 5 : 0)));
       c.style.opacity = String(op);
@@ -2992,9 +2994,22 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     QG_HINTED = true;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return undefined;
-    const t1 = setTimeout(() => { if (drag.current) return; const p0 = pos.current; pos.current = p0 + 0.22; place(true);
-      setTimeout(() => { pos.current = p0; place(true); }, 420); }, 900);
-    return () => clearTimeout(t1);
+    // Accenno: mezzo giro in senso orario e ritorno, fino a 3 volte (1,5 s dopo l'apertura, poi ogni 6 s)
+    const HINT_TR = "transform .8s cubic-bezier(.45,0,.25,1),opacity .8s,filter .8s";
+    const timers = [];
+    const nudge = (n) => {
+      if (touched.current || drag.current) return;
+      const p0 = Math.round(pos.current);
+      hintBase.current = p0; pos.current = p0 + 0.5; place(true, HINT_TR);
+      timers.push(setTimeout(() => {
+        if (hintBase.current === null) return;
+        if (!drag.current) { pos.current = p0; place(true, HINT_TR); }
+        hintBase.current = null;
+        if (n < 3 && !touched.current) timers.push(setTimeout(() => nudge(n + 1), 6000));
+      }, 1400));
+    };
+    timers.push(setTimeout(() => nudge(1), 1500));
+    return () => timers.forEach(clearTimeout);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const settle = (p) => {
     const before = Math.round(pos.current);
@@ -3002,9 +3017,13 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     const c = ((p % N) + N) % N; QG_LAST = c; setCur(c);
     if (Math.round(p) !== before && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) { /* non supportato */ } }
   };
-  const go = (d) => settle(Math.round(pos.current) + d);
+  const stopHint = () => {
+    touched.current = true;
+    if (hintBase.current !== null) { pos.current = hintBase.current; hintBase.current = null; }
+  };
+  const go = (d) => { stopHint(); settle(Math.round(pos.current) + d); };
   const choose = (i) => { setIndex(i); track("model_wheel_choose", { model: models[i].id, color: colOf(models[i].id).code }); onChoose(models[i].id, colOf(models[i].id)); };
-  const onDown = (e) => { if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
+  const onDown = (e) => { stopHint(); if (e.target.closest(".qg-arr,.qg-sw")) return; drag.current = { x: e.clientX, y: e.clientY, p0: Math.round(pos.current), on: false }; moved.current = false; };
   const onMove = (e) => {
     const d = drag.current; if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
