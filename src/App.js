@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from "react";
 import { CARE_WA, CARE_ITEMS, CARE_PLANS, CARE_TERMS } from "./careData";
 import { track } from "./track";
+import { decodeCfg } from "./shareCfg";
 
 const PrivacyPage = lazy(() => import("./PrivacyPage"));
 const FAQPage = lazy(() => import("./FAQPage"));
@@ -3063,6 +3064,86 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     </div>
   );
 }
+// Confronto rapido dei modelli A–D sotto il girello della home (dati presi da MODELS e QG_SEATS)
+const MC_DESC = {
+  A:["Classic and elegant. Perfect for golf courses, resorts and hotels.","Clásico y elegante. Perfecto para campos de golf, resorts y hoteles.","Classico ed elegante. Perfetto per campi da golf, resort e hotel.","Classique et élégant. Parfait pour les golfs, les resorts et les hôtels.","Klasyczny i elegancki. Idealny na pola golfowe, do resortów i hoteli.","Классический и элегантный. Идеален для гольф-полей, курортов и отелей."],
+  B:["Powerful off-road. Conquers any terrain.","Todoterreno potente. Conquista cualquier terreno.","Off-road potente. Conquista ogni terreno.","Tout-terrain puissant. Il conquiert tous les terrains.","Mocny model terenowy. Pokona każdy teren.","Мощный внедорожник. Покоряет любую местность."],
+  C:["Sporty and refined. Leather seats and premium wheels.","Deportivo y refinado. Asientos de cuero y llantas premium.","Sportivo e raffinato. Sedili in pelle e cerchi premium.","Sportif et raffiné. Sièges en cuir et jantes premium.","Sportowy i dopracowany. Skórzane siedzenia i felgi premium.","Спортивный и изысканный. Кожаные сиденья и премиальные диски."],
+  D:["Maximum family comfort. Extra space with golf bag holder.","Máximo confort familiar. Espacio extra con portapalos de golf.","Massimo comfort per famiglie e gruppi.","Confort maximal pour la famille. Espace supplémentaire avec porte-sacs de golf.","Maksymalny komfort dla rodziny. Dodatkowe miejsce z uchwytem na torby golfowe.","Максимальный комфорт для семьи. Дополнительное место с держателем для гольф-сумок."],
+};
+const MC_CSS = `
+.mc{max-width:980px;margin:14px auto 0;padding:0 14px;box-sizing:border-box}
+.mc-b{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;min-height:48px;padding:12px 24px;border-radius:12px;background:transparent;color:#C9A84C;border:1.5px solid #C9A84C;font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.mc-b svg{transition:transform .3s}.mc-b.on svg{transform:rotate(180deg)}
+.mc-w{margin-top:14px;border:1px solid #2a2a2a;border-radius:16px;overflow:hidden;background:#121212;animation:mcFade .3s ease}
+.mc-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+.mc-t th,.mc-t td{padding:11px 6px;border-bottom:1px solid #1f1f1f;text-align:center;vertical-align:middle;color:#F5F0E8;line-height:1.35}
+.mc-t th:first-child,.mc-t td:first-child{text-align:left;padding-left:14px;color:#a8a8a8;width:22%;font-weight:600}
+.mc-t thead th{background:#181818;color:#C9A84C;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.mc-t thead th b{display:block;font-size:20px;color:#F5F0E8;letter-spacing:0}
+.mc-t td.pr{font-weight:900;font-size:15px}
+.mc-t td.ds{font-size:12.5px;color:#cfcfcf}
+.mc-go{display:inline-block;width:100%;box-sizing:border-box;min-height:40px;padding:9px 6px;border-radius:10px;border:none;background:linear-gradient(135deg,#C9A84C,#E2C07A);color:#000;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.mc-go-a{display:none}
+@keyframes mcFade{from{opacity:0}to{opacity:1}}
+@media (max-width:560px){
+  .mc{padding:0 10px}
+  .mc-b{width:100%}
+  .mc-t{font-size:12.5px}
+  .mc-t th,.mc-t td{padding:10px 3px}
+  .mc-t th:first-child,.mc-t td:first-child{padding-left:9px;width:25%;font-size:11.5px}
+  .mc-t thead th{font-size:9.5px;letter-spacing:0}
+  .mc-t thead th b{font-size:17px}
+  .mc-t td.pr{font-size:11.5px;letter-spacing:-.2px}
+  .mc-t tr.ds-row{display:none}
+  .mc-go{font-size:13px;padding:8px 1px;letter-spacing:0;min-height:40px}
+  .mc-go-t{display:none}.mc-go-a{display:inline}
+}
+@media (prefers-reduced-motion:reduce){.mc-w{animation:none}}
+`;
+function ModelCompare({ models, onChoose, t6 }) {
+  const [open, setOpen] = useState(false);
+  const L = (a) => t6(a[0], a[1], a[2], a[3], a[4], a[5]);
+  const spec = (md, k) => ((md.specs && md.specs.en) || {})[k] || "—";
+  const rows = [
+    [["Style","Estilo","Stile","Style","Styl","Стиль"], md => md.tag],
+    [["Price from","Precio desde","Prezzo da","Prix à partir de","Cena od","Цена от"], md => "$" + md.price.toLocaleString("en-US"), "pr"],
+    [["Motor","Motor","Motore","Moteur","Silnik","Мотор"], md => spec(md, "Motor").replace(" AC", "")],
+    [["Seats","Plazas","Posti","Places","Miejsca","Места"], md => QG_SEATS[md.id] || "—"],
+    [["Range","Autonomía","Autonomia","Autonomie","Zasięg","Запас хода"], md => spec(md, "Range")],
+    [["Top speed","Velocidad","Velocità","Vitesse","Prędkość","Скорость"], md => spec(md, "Speed")],
+    [["Max slope","Pendiente máx.","Pendenza max","Pente max","Maks. nachylenie","Макс. уклон"], md => spec(md, "Slope")],
+    [["In short","En breve","In breve","En bref","W skrócie","Коротко"], md => MC_DESC[md.id] ? L(MC_DESC[md.id]) : "", "ds"],
+  ];
+  const pick = (md) => {
+    const col = RAL_COLORS.find(c => c.code === QG_DEFAULT[md.id]) || RAL_COLORS[0];
+    track("model_compare_choose", { model: md.id });
+    onChoose(md.id, col);
+  };
+  return (
+    <div className="mc">
+      <style>{MC_CSS}</style>
+      <button type="button" className={"mc-b" + (open ? " on" : "")} aria-expanded={open}
+        onClick={() => { if (!open) track("model_compare_open", {}); setOpen(v => !v); }}>
+        {t6("Compare the models","Compara los modelos","Confronta i modelli","Comparer les modèles","Porównaj modele","Сравнить модели")}
+        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      </button>
+      {open && (
+        <div className="mc-w">
+          <table className="mc-t">
+            <thead><tr><th></th>{models.map(md => <th key={md.id}>{t6("Model","Modelo","Modello","Modèle","Model","Модель")}<b>{md.id}</b></th>)}</tr></thead>
+            <tbody>
+              {rows.map(([lbl, fn, cls], i) => (
+                <tr key={i} className={cls === "ds" ? "ds-row" : ""}><td>{L(lbl)}</td>{models.map(md => <td key={md.id} className={cls || ""}>{fn(md)}</td>)}</tr>
+              ))}
+              <tr><td></td>{models.map(md => <td key={md.id}><button type="button" className="mc-go" onClick={() => pick(md)} aria-label={t6("Configure","Configurar","Configura","Configurer","Konfiguruj","Настроить") + " " + md.id}><span className="mc-go-t">{t6("Configure","Configurar","Configura","Configurer","Konfiguruj","Настроить")}</span><span className="mc-go-a">{md.id} →</span></button></td>)}</tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
   const trackRef = useRef(null);
   const timer = useRef(null);
@@ -3091,6 +3172,7 @@ function QuickPick({ models, index, setIndex, onChoose, t, t6 }) {
       <style>{QP_CSS}</style>
       <div className="qp-kicker">{t6("Choose your golf cart","Elige tu golf cart","Scegli il tuo golf cart","Choisissez votre golf cart","Wybierz swój wózek golfowy","Выберите свой гольф-кар")}</div>
       <ModelWheel models={models} index={index} setIndex={setIndex} onChoose={onChoose} t={t} t6={t6}/>
+      <ModelCompare models={models} onChoose={onChoose} t6={t6}/>
       <div className="qp-track" ref={trackRef} onScroll={onScroll}>
         {models.map((m,i)=>(
           <div className="qp-slide" key={m.id}>
@@ -3872,6 +3954,23 @@ export default function App() {
   const clearDraft = () => {
     try { localStorage.removeItem(DRAFT_KEY); } catch(e) {}
   };
+
+  // Configurazione condivisa (/configurator?c=…): letta una sola volta all'apertura e mostrata nel riepilogo
+  const [sharedCfg] = useState(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get("c");
+      if (!code || pathToPage(window.location.pathname) !== "configurator") return null;
+      return decodeCfg(code, { MODELS, SEATS_OPTIONS, RAL_COLORS, SEAT_COLORS, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS });
+    } catch(e) { return null; }
+  });
+  useEffect(() => {
+    if (!sharedCfg) return;
+    setCfg(p => ({ ...p, ...sharedCfg }));
+    setResumeDraft(null);
+    setPage("configurator");
+    setStep(7);
+    track("shared_config_open", { model: sharedCfg.model, seats: sharedCfg.seats });
+  }, [sharedCfg]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Posti da 6 a 12 sono ordinabili solo su richiesta (nessuna foto, prezzo "Su
   // Richiesta"), ma il motore di serie assegnato di default segue comunque la

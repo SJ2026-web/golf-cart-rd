@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { useState, useRef } from "react";
 import { CARE_PLANS } from "./careData";
 import { track } from "./track";
+import { shareUrlFor } from "./shareCfg";
 
 function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, ru, fr, pl, Img, cartDisplayName, PaintedCart}) {
   const t = (en,es,it) => lang==="ru"?ru(en):lang==="fr"?fr(en):lang==="pl"?pl(en):lang==="es"?es:lang==="it"?it:en;
@@ -19,6 +20,22 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
   const careTermLabel = (lng) => careTerm === "3y"
     ? ({en:"3-year plan",es:"plan de 3 años",it:"formula triennale",fr:"formule 3 ans",pl:"plan 3-letni",ru:"трёхлетний план"})[lng]
     : ({en:"annual",es:"anual",it:"annuale",fr:"annuel",pl:"roczny",ru:"годовой"})[lng];
+  const [shareMsg, setShareMsg] = useState("");
+  const shareConfig = async () => {
+    const url = shareUrlFor(cfg);
+    const title = cartName + " — TAAAC Solutions";
+    const text = t6("Look at the golf cart I configured with TAAAC Solutions:","Mira el golf cart que configuré con TAAAC Solutions:","Guarda il golf cart che ho configurato con TAAAC Solutions:","Regarde le golf cart que j'ai configuré avec TAAAC Solutions :","Zobacz golf cart, który skonfigurowałem w TAAAC Solutions:","Посмотри гольф-кар, который я настроил в TAAAC Solutions:");
+    track("config_share", { model: cfg.model, seats: cfg.seats });
+    try {
+      if (navigator.share) { await navigator.share({ title, text, url }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareMsg(t6("Link copied! Paste it in WhatsApp or an email.","¡Enlace copiado! Pégalo en WhatsApp o en un email.","Link copiato! Incollalo su WhatsApp o in un'email.","Lien copié ! Collez-le dans WhatsApp ou un e-mail.","Link skopiowany! Wklej go na WhatsApp lub w e-mailu.","Ссылка скопирована! Вставьте её в WhatsApp или письмо."));
+    } catch (e) {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
+    }
+  };
   const pickCare = (id) => { const next = care === id ? null : id; setCare(next); if (next) track("care_summary_select", { plan: next, term: careTerm }); };
   const payment1 = Math.round(totalPrice * 0.40);
   const payment2 = Math.round(totalPrice * 0.40);
@@ -352,6 +369,16 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
         <div style={{color:"#F5F0E8",fontWeight:900,fontSize:34}}>${totalPrice.toLocaleString('en-US')} <span style={{fontSize:14,fontWeight:700}}>USD</span></div>
         {carePlan && <div style={{color:"#E2C07A",fontSize:13,fontWeight:700,marginTop:6}}>+ {carePlan.name} ({careTermLabel(L6.includes(lang)?lang:"en")}): ${carePrice}</div>}
         <div style={{color:"#7ac47a",fontSize:11,marginTop:4}}>{t("Price includes taxes and standard delivery in the Dominican Republic. Remote or difficult-access locations may require a delivery adjustment.","El precio incluye impuestos y entrega estándar en República Dominicana. Las zonas remotas o de difícil acceso pueden requerir un ajuste en el costo de entrega.","Il prezzo include tasse e consegna standard in Repubblica Dominicana. Le località remote o di difficile accesso possono richiedere un adeguamento del costo di consegna.")}</div>
+      </div>
+
+      {/* Condividi la configurazione: link che riapre questo golf cart nel riepilogo */}
+      <div style={{marginBottom:20,textAlign:"center"}}>
+        <button type="button" onClick={shareConfig}
+          style={{...out,width:"100%",minHeight:48,display:"flex",alignItems:"center",justifyContent:"center",gap:10,fontWeight:800,letterSpacing:.6,boxSizing:"border-box",fontFamily:"inherit"}}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          {t6("Share your configuration","Comparte tu configuración","Condividi la tua configurazione","Partagez votre configuration","Udostępnij konfigurację","Поделиться конфигурацией")}
+        </button>
+        <div style={{color:"#888",fontSize:11.5,marginTop:6}}>{shareMsg || t6("Send it to your family or partner: the link reopens this exact golf cart.","Envíalo a tu familia o socio: el enlace abre exactamente este golf cart.","Mandalo alla famiglia o al socio: il link riapre esattamente questo golf cart.","Envoyez-le à votre famille ou associé : le lien rouvre exactement ce golf cart.","Wyślij rodzinie lub wspólnikowi: link otworzy dokładnie ten golf cart.","Отправьте семье или партнёру: ссылка откроет именно этот гольф-кар.")}</div>
       </div>
 
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:16,marginBottom:20}}>
