@@ -137,7 +137,7 @@ function GolfCartsDRPage({ t, t6, S, C, navigateTo, MODELS, Img }) {
       <div style={{textAlign:"center",borderTop:"1px solid #222",paddingTop:32}}>
         <h2 style={{...S.title,fontSize:"clamp(1.4rem,4vw,1.9rem)"}}>{t("Ready to Find Your Golf Cart?","¿Listo para Encontrar tu Carrito de Golf?","Pronto a Trovare il Tuo Golf Cart?")}</h2>
         <div style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center",marginTop:16}}>
-          <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t("Configure Now","Configurar Ahora","Configura Ora")}</a>
+          <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.goldBtn,textDecoration:"none",display:"inline-block"}}>{t("Configure Now","Configurar Ahora","Configura Ora")}</a>
           <a href="/contact" onClick={(e)=>navigateTo("/contact", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t("Contact Us","Contáctanos","Contattaci")}</a>
         </div>
       </div>

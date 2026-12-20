@@ -186,7 +186,7 @@ function GolfCartsBayahibePage({ t, t6, S, C, navigateTo, MODELS, Img }) {
           {t6("Ready to Find Your Golf Cart in Bayahibe?","¿Listo para Encontrar tu Carrito de Golf en Bayahibe?","Pronto a Trovare il Tuo Golf Cart a Bayahibe?","Prêt à Trouver Votre Voiturette de Golf à Bayahibe ?","Gotowy, aby Znaleźć Swój Wózek Golfowy w Bayahibe?","Готовы найти свой гольф-кар в Bayahibe?")}
         </h2>
         <div style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center",marginTop:16}}>
-          <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>
+          <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.goldBtn,textDecoration:"none",display:"inline-block"}}>
             {t6("Configure Now","Configurar Ahora","Configura Ora","Configurer Maintenant","Konfiguruj Teraz","Настроить Сейчас")}
           </a>
           <a href="/contact" onClick={(e)=>navigateTo("/contact", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>

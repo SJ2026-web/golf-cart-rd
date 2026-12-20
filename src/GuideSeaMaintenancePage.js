@@ -437,7 +437,7 @@ function GuideSeaMaintenancePage({ t6, S, C, navigateTo }) {
       {/* CTA finale */}
       <div style={{textAlign:"center",borderTop:"1px solid #222",paddingTop:32,marginBottom:32}}>
         <div style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center",marginBottom:16}}>
-          <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t6("CONFIGURE YOUR CART →","CONFIGURA TU CARRITO →","CONFIGURA IL TUO GOLF CART →","CONFIGURE TON GOLF CART →","SKONFIGURUJ SWÓJ WÓZEK →","НАСТРОЙТЕ СВОЙ ГОЛЬФ-КАР →")}</a>
+          <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.goldBtn,textDecoration:"none",display:"inline-block"}}>{t6("CONFIGURE YOUR CART →","CONFIGURA TU CARRITO →","CONFIGURA IL TUO GOLF CART →","CONFIGURE TON GOLF CART →","SKONFIGURUJ SWÓJ WÓZEK →","НАСТРОЙТЕ СВОЙ ГОЛЬФ-КАР →")}</a>
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:10,alignItems:"center"}}>
           <a href="/como-elegir-carrito-de-golf-republica-dominicana" onClick={(e)=>navigateTo("/como-elegir-carrito-de-golf-republica-dominicana", e)} style={linkStyle}>{t6("How to Choose a Golf Cart →","Cómo elegir un carrito de golf →","Come scegliere un golf cart →","Comment choisir un golf cart →","Jak wybrać wózek golfowy →","Как выбрать гольф-кар →")}</a>
