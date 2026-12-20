@@ -437,7 +437,6 @@ function GuideSeaMaintenancePage({ t6, S, C, navigateTo }) {
       {/* CTA finale */}
       <div style={{textAlign:"center",borderTop:"1px solid #222",paddingTop:32,marginBottom:32}}>
         <div style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center",marginBottom:16}}>
-          <a href="/choose-your-golf-cart" onClick={(e)=>navigateTo("/choose-your-golf-cart", e)} style={{...S.goldBtn,textDecoration:"none",display:"inline-block"}}>{t6("FIND YOUR TAAAC →","ENCUENTRA TU TAAAC →","TROVA IL TUO TAAAC →","TROUVE TON TAAAC →","ZNAJDŹ SWÓJ TAAAC →","НАЙДИТЕ СВОЙ TAAAC →")}</a>
           <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t6("CONFIGURE YOUR CART →","CONFIGURA TU CARRITO →","CONFIGURA IL TUO GOLF CART →","CONFIGURE TON GOLF CART →","SKONFIGURUJ SWÓJ WÓZEK →","НАСТРОЙТЕ СВОЙ ГОЛЬФ-КАР →")}</a>
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:10,alignItems:"center"}}>

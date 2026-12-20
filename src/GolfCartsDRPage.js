@@ -12,7 +12,7 @@ function GolfCartsDRPage({ t, t6, S, C, navigateTo, MODELS, Img }) {
     },
     {
       q: t("Which golf cart model should I choose?","¿Qué modelo de carrito de golf debería elegir?","Quale modello di golf cart dovrei scegliere?"),
-      a: t("It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort. Our guided assistant can help you decide.","Depende de tus necesidades: el Model A es clásico y elegante, el Model B está hecho para terrenos todoterreno, el Model C es deportivo y el Model D está pensado para el confort familiar. Nuestro asistente guiado puede ayudarte a decidir.","Dipende dalle tue esigenze: il Model A è classico ed elegante, il Model B è pensato per terreni off-road, il Model C è sportivo e il Model D è progettato per il comfort in famiglia. Il nostro assistente guidato può aiutarti a scegliere."),
+      a: t("It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort.","Depende de tus necesidades: el Model A es clásico y elegante, el Model B está hecho para terrenos todoterreno, el Model C es deportivo y el Model D está pensado para el confort familiar.","Dipende dalle tue esigenze: il Model A è classico ed elegante, il Model B è pensato per terreni off-road, il Model C è sportivo e il Model D è progettato per il comfort in famiglia."),
     },
     {
       q: t("How can I request information or a quote?","¿Cómo puedo solicitar información o una cotización?","Come posso richiedere informazioni o un preventivo?"),
@@ -137,7 +137,6 @@ function GolfCartsDRPage({ t, t6, S, C, navigateTo, MODELS, Img }) {
       <div style={{textAlign:"center",borderTop:"1px solid #222",paddingTop:32}}>
         <h2 style={{...S.title,fontSize:"clamp(1.4rem,4vw,1.9rem)"}}>{t("Ready to Find Your Golf Cart?","¿Listo para Encontrar tu Carrito de Golf?","Pronto a Trovare il Tuo Golf Cart?")}</h2>
         <div style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center",marginTop:16}}>
-          <a href="/choose-your-golf-cart" onClick={(e)=>navigateTo("/choose-your-golf-cart", e)} style={{...S.goldBtn,textDecoration:"none",display:"inline-block"}}>{t("Get Guided","Déjate Guiar","Fatti Guidare")}</a>
           <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t("Configure Now","Configurar Ahora","Configura Ora")}</a>
           <a href="/contact" onClick={(e)=>navigateTo("/contact", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t("Contact Us","Contáctanos","Contattaci")}</a>
         </div>

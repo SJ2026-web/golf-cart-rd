@@ -12,7 +12,6 @@ const GuideBeforeBuyingPage = lazy(() => import("./GuideBeforeBuyingPage"));
 const GuideSeaMaintenancePage = lazy(() => import("./GuideSeaMaintenancePage"));
 const GolfCartsDRPage = lazy(() => import("./GolfCartsDRPage"));
 const GolfCartsBayahibePage = lazy(() => import("./GolfCartsBayahibePage"));
-const GuidedAssistantPage = lazy(() => import("./GuidedAssistantPage"));
 const ConfiguratorPage = lazy(() => import("./ConfiguratorPage"));
 const BlogPage = lazy(() => import("./BlogPage"));
 
@@ -555,7 +554,7 @@ const RU_DICT = {
   "Can I customize my golf cart?":"Могу ли я настроить свой гольф-кар по индивидуальным параметрам?",
   "Yes. Our online configurator lets you choose colors, seats, wheels, steering wheel and accessories for your golf cart.":"Да. Наш онлайн-конфигуратор позволяет выбрать цвета, сиденья, колёса, руль и аксессуары для вашего гольф-кара.",
   "Which golf cart model should I choose?":"Какую модель гольф-кара мне выбрать?",
-  "It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort. Our guided assistant can help you decide.":"Это зависит от ваших потребностей: Модель A — классическая и элегантная, Модель B создана для бездорожья, Модель C — спортивная, а Модель D разработана для комфорта всей семьи. Наш виртуальный ассистент поможет вам определиться.",
+  "It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort.":"Это зависит от ваших потребностей: Модель A — классическая и элегантная, Модель B создана для бездорожья, Модель C — спортивная, а Модель D разработана для комфорта всей семьи.",
   "How can I request information or a quote?":"Как я могу запросить информацию или расчёт стоимости?",
   "You can configure your golf cart online and submit a request, or contact us directly through our contact page.":"Вы можете настроить гольф-кар онлайн и отправить запрос, либо связаться с нами напрямую через страницу контактов.",
   "Choose Your Golf Cart":"Выберите Свой Гольф-кар",
@@ -1106,7 +1105,7 @@ const FR_DICT = {
   "Can I customize my golf cart?":"Puis-je personnaliser ma voiturette de golf ?",
   "Yes. Our online configurator lets you choose colors, seats, wheels, steering wheel and accessories for your golf cart.":"Oui. Notre configurateur en ligne vous permet de choisir les couleurs, les sièges, les roues, le volant et les accessoires de votre voiturette de golf.",
   "Which golf cart model should I choose?":"Quel modèle de voiturette de golf dois-je choisir ?",
-  "It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort. Our guided assistant can help you decide.":"Cela dépend de vos besoins : le Modèle A est classique et élégant, le Modèle B est conçu pour les terrains tout-terrain, le Modèle C est sportif, et le Modèle D est pensé pour le confort familial. Notre assistant guidé peut vous aider à décider.",
+  "It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort.":"Cela dépend de vos besoins : le Modèle A est classique et élégant, le Modèle B est conçu pour les terrains tout-terrain, le Modèle C est sportif, et le Modèle D est pensé pour le confort familial.",
   "How can I request information or a quote?":"Comment puis-je demander des informations ou un devis ?",
   "You can configure your golf cart online and submit a request, or contact us directly through our contact page.":"Vous pouvez configurer votre voiturette de golf en ligne et envoyer une demande, ou nous contacter directement via notre page de contact.",
   "Choose Your Golf Cart":"Choisissez Votre Voiturette de Golf",
@@ -1627,7 +1626,7 @@ const PL_DICT = {
   "Can I customize my golf cart?":"Czy mogę spersonalizować swój wózek golfowy?",
   "Yes. Our online configurator lets you choose colors, seats, wheels, steering wheel and accessories for your golf cart.":"Tak. Nasz konfigurator online pozwala wybrać kolory, siedzenia, koła, kierownicę i akcesoria do Twojego wózka golfowego.",
   "Which golf cart model should I choose?":"Który model wózka golfowego powinienem wybrać?",
-  "It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort. Our guided assistant can help you decide.":"Zależy to od Twoich potrzeb: Model A jest klasyczny i elegancki, Model B stworzony jest do terenów off-road, Model C jest sportowy, a Model D zaprojektowano z myślą o komforcie rodzinnym. Nasz asystent poprowadzi Cię przez wybór.",
+  "It depends on your needs: Model A is classic and elegant, Model B is built for off-road terrain, Model C is sporty, and Model D is designed for family comfort.":"Zależy to od Twoich potrzeb: Model A jest klasyczny i elegancki, Model B stworzony jest do terenów off-road, Model C jest sportowy, a Model D zaprojektowano z myślą o komforcie rodzinnym.",
   "How can I request information or a quote?":"Jak mogę poprosić o informacje lub wycenę?",
   "You can configure your golf cart online and submit a request, or contact us directly through our contact page.":"Możesz skonfigurować swój wózek golfowy online i wysłać zapytanie, lub skontaktować się z nami bezpośrednio przez naszą stronę kontaktową.",
   "Choose Your Golf Cart":"Wybierz Swój Wózek Golfowy",
@@ -3220,7 +3219,7 @@ function ReadyGallery({ photos, index, setIndex, onClose, t6 }) {
 }
 
 export default function App() {
-  const VALID_PAGES = ["home","about","configurator","service","maintenance","contact","faq","privacy","model-a","model-b","model-c","model-d","choose-your-golf-cart","golf-carts-dominican-republic","golf-carts-bayahibe","guias","como-elegir-carrito-de-golf-republica-dominicana","bateria-litio-vs-plomo-carrito-de-golf","48v-vs-72v-carrito-de-golf","carrito-de-golf-2-4-o-6-plazas","que-revisar-antes-de-comprar-carrito-de-golf","mantenimiento-carrito-de-golf-cerca-del-mar","chooseMode","readyModels","blog","quickConfig"];
+  const VALID_PAGES = ["home","about","configurator","service","maintenance","contact","faq","privacy","model-a","model-b","model-c","model-d","golf-carts-dominican-republic","golf-carts-bayahibe","guias","como-elegir-carrito-de-golf-republica-dominicana","bateria-litio-vs-plomo-carrito-de-golf","48v-vs-72v-carrito-de-golf","carrito-de-golf-2-4-o-6-plazas","que-revisar-antes-de-comprar-carrito-de-golf","mantenimiento-carrito-de-golf-cerca-del-mar","chooseMode","readyModels","blog","quickConfig"];
   const pathToPage = (pathname) => {
     const clean = pathname.replace(/^\/+|\/+$/g, "");
     if (!clean) return "home";
@@ -3253,13 +3252,9 @@ export default function App() {
     return "home";
   });
   const [step, setStep] = useState(0);
-  const [aStep, setAStep] = useState(0);
   const [readyPhoto, setReadyPhoto] = useState(0);
   const [readyGalleryOpen, setReadyGalleryOpen] = useState(false);
-  const [aUsage, setAUsage] = useState(null);
-  const [aShowMoreOpts, setAShowMoreOpts] = useState(false);
-  const [showRobotHint, setShowRobotHint] = useState(true);
-  // Sul telefono la home è già il percorso d'acquisto: fumetto del robot e Instagram fluttuante coprirebbero il golf cart
+  // Sul telefono la home è già il percorso d'acquisto: Instagram fluttuante coprirebbe il golf cart
   // (Instagram resta nel piè di pagina).
   const narrowScreen = typeof window !== "undefined" && window.innerWidth < 700;
   const [lang, setLang] = useState(() => {
@@ -3309,11 +3304,6 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({top:0, behavior:"instant"});
   }, [page, step]);
-
-  useEffect(() => {
-    const hintTimer = setTimeout(() => setShowRobotHint(false), 10000);
-    return () => { clearTimeout(hintTimer); };
-  }, []);
 
   useEffect(() => {
     if (cookieConsent === "accepted" && window.gtag) {
@@ -3536,10 +3526,6 @@ export default function App() {
       configurator: {
         title: t("Customize Your Electric Golf Cart | TAAAC Solutions Bayahibe","Personaliza tu Golf Cart Eléctrico | TAAAC Solutions Bayahibe","Personalizza il Tuo Golf Cart Elettrico | TAAAC Solutions Bayahibe"),
         description: t("Configure your electric golf cart online. Choose your model, colors, seats, wheels and accessories with TAAAC Solutions in Bayahibe.","Configura tu golf cart eléctrico en línea. Elige modelo, colores, asientos, ruedas y accesorios con TAAAC Solutions en Bayahibe, República Dominicana.","Configura online il tuo golf cart elettrico. Scegli modello, colori, sedili, ruote e accessori con TAAAC Solutions a Bayahibe, Repubblica Dominicana."),
-      },
-      "choose-your-golf-cart": {
-        title: t("How to Choose Your Golf Cart | TAAAC Solutions Bayahibe","Cómo Elegir tu Golf Cart | TAAAC Solutions Bayahibe","Come Scegliere il Tuo Golf Cart | TAAAC Solutions Bayahibe"),
-        description: t("Find the right electric golf cart for your needs with the TAAAC Solutions guided assistant in Bayahibe, Dominican Republic.","Encuentra el golf cart eléctrico ideal para ti con el asistente guiado de TAAAC Solutions en Bayahibe, República Dominicana.","Trova il golf cart elettrico più adatto a te con l'assistente guidato di TAAAC Solutions a Bayahibe, Repubblica Dominicana."),
       },
       "golf-carts-dominican-republic": {
         title: t6(
@@ -3970,7 +3956,6 @@ export default function App() {
   const navItems = [
     {id:"home",it:"Home",es:"Inicio",en:"Home"},
     {id:"about",it:"Chi Siamo",es:"Quiénes Somos",en:"About Us"},
-    {id:"choose-your-golf-cart",it:"Fatti Guidare",es:"Déjate Guiar",en:"Get Guided"},
     {id:"service",it:"Assistenza",es:"Asistencia",en:"Service"},
     {id:"maintenance",it:"Manutenzione",es:"Mantenimiento",en:"Maintenance"},
     {id:"contact",it:"Contatti",es:"Contacto",en:"Contact"},
@@ -4933,15 +4918,6 @@ export default function App() {
         </Suspense>
       )}
       {(page==="model-a"||page==="model-b"||page==="model-c"||page==="model-d")&&<ModelPage/>}
-      {page==="choose-your-golf-cart"&&(
-        <Suspense fallback={
-          <div style={{minHeight:"40vh",display:"flex",alignItems:"center",justifyContent:"center",color:"#888"}}>
-            Loading...
-          </div>
-        }>
-          <GuidedAssistantPage t={t} t6={t6} tName={tName} S={S} C={C} setPage={setPage} setStep={setStep} cfg={cfg} setCfg={setCfg} upd={upd} MODELS={MODELS} SEAT_TYPES={SEAT_TYPES} TIRES={TIRES} STEERING={STEERING} WINDSHIELDS={WINDSHIELDS} OPTIONAL_ITEMS={OPTIONAL_ITEMS} RAL_COLORS={RAL_COLORS} SEAT_COLORS={SEAT_COLORS} defaultMotorFor={defaultMotorFor} defaultBatteryFor={defaultBatteryFor} Img={Img} aStep={aStep} setAStep={setAStep} aUsage={aUsage} setAUsage={setAUsage} aShowMoreOpts={aShowMoreOpts} setAShowMoreOpts={setAShowMoreOpts} showRobotHint={showRobotHint} toggleOpt={toggleOpt} />
-        </Suspense>
-      )}
       {page==="faq"&&(
         <Suspense fallback={
           <div style={{minHeight:"40vh",display:"flex",alignItems:"center",justifyContent:"center",color:"#888"}}>
@@ -5088,7 +5064,7 @@ export default function App() {
                 Loading...
               </div>
             }>
-              <ConfiguratorPage t={t} tName={tName} S={S} C={C} setPage={setPage} step={step} setStep={setStep} cfg={cfg} setCfg={setCfg} upd={upd} lang={lang} totalPrice={totalPrice} showOptionals={showOptionals} setShowOptionals={setShowOptionals} MODELS={MODELS} SEATS_OPTIONS={SEATS_OPTIONS} SEAT_PRICE_EXTRA={SEAT_PRICE_EXTRA} TIRE_PRICE_EXTRA={TIRE_PRICE_EXTRA} BATTERIES={BATTERIES} MOTORS={MOTORS} SEAT_TYPES={SEAT_TYPES} TIRES={TIRES} STEERING={STEERING} WINDSHIELDS={WINDSHIELDS} OPTIONAL_ITEMS={OPTIONAL_ITEMS} RAL_COLORS={RAL_COLORS} SEAT_COLORS={SEAT_COLORS} Img={Img} GolfCartPreview={GolfCartPreview} PaintedCart={PaintedCart} defaultMotorFor={defaultMotorFor} defaultBatteryFor={defaultBatteryFor} motorPrice={motorPrice} batteryPrice={batteryPrice} seatTypePrice={seatTypePrice} toggleOpt={toggleOpt} ru={ru} fr={fr} pl={pl} tNamePrefix={tNamePrefix} cartDisplayName={cartDisplayName} showRobotHint={showRobotHint} SummaryBar={SummaryBar} showSeatOpts={showSeatOpts} setShowSeatOpts={setShowSeatOpts} showSteerOpts={showSteerOpts} setShowSteerOpts={setShowSteerOpts} showOtherInch={showOtherInch} setShowOtherInch={setShowOtherInch} showGrass={showGrass} setShowGrass={setShowGrass} showWindOpts={showWindOpts} setShowWindOpts={setShowWindOpts} showTip={showTip} setShowTip={setShowTip} showBattOpts={showBattOpts} setShowBattOpts={setShowBattOpts} showMotorOpts={showMotorOpts} setShowMotorOpts={setShowMotorOpts} prevPage={prevPage} />
+              <ConfiguratorPage t={t} tName={tName} S={S} C={C} setPage={setPage} step={step} setStep={setStep} cfg={cfg} setCfg={setCfg} upd={upd} lang={lang} totalPrice={totalPrice} showOptionals={showOptionals} setShowOptionals={setShowOptionals} MODELS={MODELS} SEATS_OPTIONS={SEATS_OPTIONS} SEAT_PRICE_EXTRA={SEAT_PRICE_EXTRA} TIRE_PRICE_EXTRA={TIRE_PRICE_EXTRA} BATTERIES={BATTERIES} MOTORS={MOTORS} SEAT_TYPES={SEAT_TYPES} TIRES={TIRES} STEERING={STEERING} WINDSHIELDS={WINDSHIELDS} OPTIONAL_ITEMS={OPTIONAL_ITEMS} RAL_COLORS={RAL_COLORS} SEAT_COLORS={SEAT_COLORS} Img={Img} GolfCartPreview={GolfCartPreview} PaintedCart={PaintedCart} defaultMotorFor={defaultMotorFor} defaultBatteryFor={defaultBatteryFor} motorPrice={motorPrice} batteryPrice={batteryPrice} seatTypePrice={seatTypePrice} toggleOpt={toggleOpt} ru={ru} fr={fr} pl={pl} tNamePrefix={tNamePrefix} cartDisplayName={cartDisplayName} SummaryBar={SummaryBar} showSeatOpts={showSeatOpts} setShowSeatOpts={setShowSeatOpts} showSteerOpts={showSteerOpts} setShowSteerOpts={setShowSteerOpts} showOtherInch={showOtherInch} setShowOtherInch={setShowOtherInch} showGrass={showGrass} setShowGrass={setShowGrass} showWindOpts={showWindOpts} setShowWindOpts={setShowWindOpts} showTip={showTip} setShowTip={setShowTip} showBattOpts={showBattOpts} setShowBattOpts={setShowBattOpts} showMotorOpts={showMotorOpts} setShowMotorOpts={setShowMotorOpts} prevPage={prevPage} />
             </Suspense>
           </div>
         </div>
@@ -5111,42 +5087,6 @@ export default function App() {
           </a>
         </div>
         </footer>
-      {(page==="home" || (page==="configurator" && step!==7)) && (
-        <>
-          {showRobotHint && !(page==="home" && narrowScreen) && (
-            <div onClick={()=>setPage("choose-your-golf-cart")}
-              style={{position:"fixed",bottom:105,left:20,zIndex:300,background:C.card,border:"1.5px solid #C9A84C",borderRadius:20,padding:"14px 23px",boxShadow:"0 4px 16px rgba(0,0,0,0.4)",cursor:"pointer",display:"flex",alignItems:"center",gap:12,maxWidth:288}}>
-              <span style={{color:C.gold,fontWeight:700,fontSize:19,whiteSpace:"nowrap"}}>{t("Can I guide you?","¿Puedo guiarte?","Posso guidarti?")}</span>
-              <span onClick={(e)=>{e.stopPropagation();setShowRobotHint(false);}} style={{color:"#666",fontSize:23,lineHeight:1,cursor:"pointer",flexShrink:0}}>×</span>
-              <div style={{position:"absolute",bottom:-12,left:20,width:0,height:0,borderLeft:"12px solid transparent",borderRight:"12px solid transparent",borderTop:"12px solid #C9A84C"}}/>
-            </div>
-          )}
-          <div onClick={()=>setPage("choose-your-golf-cart")} title={t("Get Guided","Déjate Guiar","Fatti Guidare")}
-            style={{position:"fixed",bottom:20,left:20,zIndex:300,cursor:"pointer",filter:"drop-shadow(0 4px 10px rgba(0,0,0,0.5))"}}>
-            <svg viewBox="0 -3 40 59" width="49" height="77" fill="none" stroke="#C9A84C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="20" y1="8" x2="20" y2="2"/>
-              <path d="M20 2 C18 -1 13 -1 13 3 C13 6 20 10 20 10 C20 10 27 6 27 3 C27 -1 22 -1 20 2 Z" fill="#0a0a0a"/>
-              <rect x="8" y="10" width="24" height="18" rx="6" fill="#0a0a0a"/>
-              <circle cx="6" cy="19" r="2.5"/>
-              <circle cx="34" cy="19" r="2.5"/>
-              <circle cx="15" cy="19" r="3" fill="#0a0a0a"/>
-              <circle cx="25" cy="19" r="3" fill="#0a0a0a"/>
-              <path d="M16 24 Q20 27 24 24" fill="none"/>
-              <line x1="16" y1="28" x2="16" y2="31"/>
-              <line x1="24" y1="28" x2="24" y2="31"/>
-              <rect x="10" y="31" width="20" height="18" rx="5" fill="#0a0a0a"/>
-              <path d="M10 35 Q5 38 6 44 Q6 48 9 50" fill="none"/>
-              <g style={{transformOrigin:"30px 35px", animation: showRobotHint ? "robotWave 0.8s ease-in-out infinite" : "none"}}>
-                <path d="M30 35 Q36 32 35 26 Q34 22 30 20" fill="none"/>
-              </g>
-              <line x1="16" y1="49" x2="16" y2="54"/>
-              <line x1="24" y1="49" x2="24" y2="54"/>
-              <ellipse cx="16" cy="55" rx="4" ry="1.5"/>
-              <ellipse cx="24" cy="55" rx="4" ry="1.5"/>
-            </svg>
-          </div>
-        </>
-      )}
       {!(page==="configurator" && step===7) && page!=="quickConfig" && (
       <a href={"https://wa.me/18494100261?text="+encodeURIComponent(
           (page==="configurator" && cfg.model)

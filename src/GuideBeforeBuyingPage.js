@@ -384,7 +384,6 @@ function GuideBeforeBuyingPage({ t6, S, C, navigateTo }) {
           {t6("You don't need to become a mechanic. You need to know what to ask and what to check before deciding.","No necesitas convertirte en mecánico. Necesitas saber qué preguntar y qué comprobar antes de decidir.","Non devi diventare un meccanico. Devi sapere cosa chiedere e cosa controllare prima di decidere.","Tu n'as pas besoin de devenir mécanicien. Tu dois savoir quoi demander et quoi vérifier avant de décider.","Nie musisz zostać mechanikiem. Musisz wiedzieć, o co pytać i co sprawdzić przed podjęciem decyzji.","Вам не нужно становиться механиком. Нужно знать, что спрашивать и что проверять перед принятием решения.")}
         </p>
         <div style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center",marginBottom:16}}>
-          <a href="/choose-your-golf-cart" onClick={(e)=>navigateTo("/choose-your-golf-cart", e)} style={{...S.goldBtn,textDecoration:"none",display:"inline-block"}}>{t6("FIND YOUR TAAAC →","ENCUENTRA TU TAAAC →","TROVA IL TUO TAAAC →","TROUVE TON TAAAC →","ZNAJDŹ SWÓJ TAAAC →","НАЙДИТЕ СВОЙ TAAAC →")}</a>
           <a href="/configurator" onClick={(e)=>navigateTo("/configurator", e)} style={{...S.outBtn,textDecoration:"none",display:"inline-block"}}>{t6("CONFIGURE YOUR CART →","CONFIGURA TU CARRITO →","CONFIGURA IL TUO GOLF CART →","CONFIGURE TON GOLF CART →","SKONFIGURUJ SWÓJ WÓZEK →","НАСТРОЙТЕ СВОЙ ГОЛЬФ-КАР →")}</a>
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:10,alignItems:"center"}}>

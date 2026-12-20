@@ -342,7 +342,7 @@ const CF_CSS = `
 // contorno verde della scelta, come nelle pagine di colore, sedili, volante, ruote e parabrezza
 const GREEN_SEL = { border:"1.5px solid #2ECC71", boxShadow:"0 0 0 1px #2ECC71,0 0 14px rgba(46,204,113,.3)" };
 
-function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg, upd, lang, totalPrice, showOptionals, setShowOptionals, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, TIRE_PRICE_EXTRA, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, RAL_COLORS, SEAT_COLORS, Img, GolfCartPreview, PaintedCart, defaultMotorFor, defaultBatteryFor, motorPrice, batteryPrice, seatTypePrice, toggleOpt, ru, fr, pl, tNamePrefix, cartDisplayName, showRobotHint, SummaryBar, showSeatOpts, setShowSeatOpts, showSteerOpts, setShowSteerOpts, showOtherInch, setShowOtherInch, showGrass, setShowGrass, showWindOpts, setShowWindOpts, showTip, setShowTip, showBattOpts, setShowBattOpts, showMotorOpts, setShowMotorOpts, prevPage }) {
+function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg, upd, lang, totalPrice, showOptionals, setShowOptionals, MODELS, SEATS_OPTIONS, SEAT_PRICE_EXTRA, TIRE_PRICE_EXTRA, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, RAL_COLORS, SEAT_COLORS, Img, GolfCartPreview, PaintedCart, defaultMotorFor, defaultBatteryFor, motorPrice, batteryPrice, seatTypePrice, toggleOpt, ru, fr, pl, tNamePrefix, cartDisplayName, SummaryBar, showSeatOpts, setShowSeatOpts, showSteerOpts, setShowSteerOpts, showOtherInch, setShowOtherInch, showGrass, setShowGrass, showWindOpts, setShowWindOpts, showTip, setShowTip, showBattOpts, setShowBattOpts, showMotorOpts, setShowMotorOpts, prevPage }) {
   const model = MODELS.find(m=>m.id===cfg.model);
   const cartNameRef = useRef();
   const previewNameRef = useRef();
@@ -395,33 +395,6 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
             "Świetnie, zacznijmy tworzyć ",
             "Отлично, начнём создавать "
           )}<span ref={previewNameRef}>{cartDisplayName}</span>
-        </div>
-      </div>
-
-      <div onClick={()=>setPage("choose-your-golf-cart")} style={{marginTop:28,background:"#C9A84C0d",border:"1.5px solid #C9A84C44",borderRadius:14,padding:"14px 18px",display:"flex",alignItems:"center",gap:12,cursor:"pointer"}}>
-        <svg viewBox="0 -3 40 59" width="27" height="42" fill="none" stroke="#C9A84C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}>
-          <line x1="20" y1="8" x2="20" y2="2"/>
-          <path d="M20 2 C18 -1 13 -1 13 3 C13 6 20 10 20 10 C20 10 27 6 27 3 C27 -1 22 -1 20 2 Z" fill="#0a0a0a"/>
-          <rect x="8" y="10" width="24" height="18" rx="6" fill="#0a0a0a"/>
-          <circle cx="6" cy="19" r="2.5"/>
-          <circle cx="34" cy="19" r="2.5"/>
-          <circle cx="15" cy="19" r="3" fill="#0a0a0a"/>
-          <circle cx="25" cy="19" r="3" fill="#0a0a0a"/>
-          <path d="M16 24 Q20 27 24 24" fill="none"/>
-          <line x1="16" y1="28" x2="16" y2="31"/>
-          <line x1="24" y1="28" x2="24" y2="31"/>
-          <rect x="10" y="31" width="20" height="18" rx="5" fill="#0a0a0a"/>
-          <path d="M10 35 Q5 38 6 44 Q6 48 9 50" fill="none"/>
-          <g style={{transformOrigin:"30px 35px", animation: showRobotHint ? "robotWave 0.8s ease-in-out infinite" : "none"}}>
-            <path d="M30 35 Q36 32 35 26 Q34 22 30 20" fill="none"/>
-          </g>
-          <line x1="16" y1="49" x2="16" y2="54"/>
-          <line x1="24" y1="49" x2="24" y2="54"/>
-          <ellipse cx="16" cy="55" rx="4" ry="1.5"/>
-          <ellipse cx="24" cy="55" rx="4" ry="1.5"/>
-        </svg>
-        <div style={{color:C.goldLight,fontSize:13,fontWeight:600,lineHeight:1.4}}>
-          {t("Prefer to be guided step by step? Try our virtual assistant →","¿Prefieres que te guíen paso a paso? Prueba nuestro asistente virtual →","Preferisci farti guidare passo passo? Prova il nostro assistente virtuale →")}
         </div>
       </div>
 
@@ -1136,7 +1109,6 @@ ConfiguratorPage.propTypes = {
   pl: PropTypes.func.isRequired,
   tNamePrefix: PropTypes.func.isRequired,
   cartDisplayName: PropTypes.string.isRequired,
-  showRobotHint: PropTypes.bool.isRequired,
   SummaryBar: PropTypes.elementType.isRequired,
   showSeatOpts: PropTypes.bool.isRequired,
   setShowSeatOpts: PropTypes.func.isRequired,
