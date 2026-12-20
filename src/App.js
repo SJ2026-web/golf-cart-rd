@@ -2954,7 +2954,30 @@ ${QG_CSS}`;
 // Home viene ricostruito a ogni cambio di stato di App: l'indice vive qui e in QG_LAST (sopravvive ai rimontaggi);
 // ad App passa solo quando si sceglie il modello.
 let QG_LAST = null;
-let QG_HINTED = false;
+// Accenno di rotazione del girello: vive fuori dal componente perché la home viene ricostruita spesso
+// (ogni ricostruzione annullerebbe i timer). Mezzo giro e ritorno, fino a 3 volte; si ferma al primo tocco.
+const QG_HINT = { started: false, done: false, n: 0, base: null, inst: null, idle: 0 };
+const QG_HINT_TR = "transform .8s cubic-bezier(.45,0,.25,1),opacity .8s,filter .8s";
+function qgHintNudge() {
+  const H = QG_HINT; if (H.done) return;
+  const I = H.inst;
+  if (!I || I.drag.current) { if (++H.idle > 20) { H.done = true; return; } setTimeout(qgHintNudge, 1000); return; }
+  const p0 = Math.round(I.pos.current);
+  H.base = p0; I.pos.current = p0 + 0.5; I.place(true, QG_HINT_TR);
+  setTimeout(() => {
+    const J = H.inst;
+    if (H.base !== null && J && !J.drag.current) { J.pos.current = H.base; J.place(true, QG_HINT_TR); }
+    H.base = null; H.n += 1;
+    if (H.n < 3 && !H.done) setTimeout(qgHintNudge, 6000);
+  }, 1400);
+}
+function qgHintStart() {
+  if (QG_HINT.started) return;
+  QG_HINT.started = true;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { QG_HINT.done = true; return; }
+  setTimeout(qgHintNudge, 1500);
+}
 // colori di prova sulla scheda (stessi codici RAL del configuratore)
 const QG_COLORS = ["RAL 9010","RAL 7016","RAL 3020","RAL 5015","RAL 6018"];
 // colore di partenza di ogni modello nel girello della home
@@ -2969,8 +2992,6 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   const cardsRef = useRef([]);
   const drag = useRef(null);
   const moved = useRef(false);
-  const touched = useRef(false);   // il cliente ha già usato il girello: niente più accenni di movimento
-  const hintBase = useRef(null);   // posizione di partenza mentre è in corso l'accenno
   const palette = QG_COLORS.map(code => RAL_COLORS.find(c => c.code === code)).filter(Boolean);
   const colOf = (id) => cols[id] || palette.find(c => c.code === QG_DEFAULT[id]) || palette[0];
   const wrap = (x) => { let r = ((x % N) + N) % N; if (r > N - 2) r -= N; return r; };
@@ -2990,26 +3011,10 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
   };
   useEffect(() => {
     place(false);
-    if (QG_HINTED) return undefined;
-    QG_HINTED = true;
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return undefined;
-    // Accenno: mezzo giro in senso orario e ritorno, fino a 3 volte (1,5 s dopo l'apertura, poi ogni 6 s)
-    const HINT_TR = "transform .8s cubic-bezier(.45,0,.25,1),opacity .8s,filter .8s";
-    const timers = [];
-    const nudge = (n) => {
-      if (touched.current || drag.current) return;
-      const p0 = Math.round(pos.current);
-      hintBase.current = p0; pos.current = p0 + 0.5; place(true, HINT_TR);
-      timers.push(setTimeout(() => {
-        if (hintBase.current === null) return;
-        if (!drag.current) { pos.current = p0; place(true, HINT_TR); }
-        hintBase.current = null;
-        if (n < 3 && !touched.current) timers.push(setTimeout(() => nudge(n + 1), 6000));
-      }, 1400));
-    };
-    timers.push(setTimeout(() => nudge(1), 1500));
-    return () => timers.forEach(clearTimeout);
+    const inst = { pos, place, drag };
+    QG_HINT.inst = inst;
+    qgHintStart();
+    return () => { if (QG_HINT.inst === inst) QG_HINT.inst = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const settle = (p) => {
     const before = Math.round(pos.current);
@@ -3018,8 +3023,8 @@ function ModelWheel({ models, index, setIndex, onChoose, t, t6 }) {
     if (Math.round(p) !== before && navigator.vibrate) { try { navigator.vibrate(8); } catch (er) { /* non supportato */ } }
   };
   const stopHint = () => {
-    touched.current = true;
-    if (hintBase.current !== null) { pos.current = hintBase.current; hintBase.current = null; }
+    QG_HINT.done = true;
+    if (QG_HINT.base !== null) { pos.current = QG_HINT.base; QG_HINT.base = null; }
   };
   const go = (d) => { stopHint(); settle(Math.round(pos.current) + d); };
   const choose = (i) => { setIndex(i); track("model_wheel_choose", { model: models[i].id, color: colOf(models[i].id).code }); onChoose(models[i].id, colOf(models[i].id)); };
