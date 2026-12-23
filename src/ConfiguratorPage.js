@@ -306,7 +306,7 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
         <span style={{fontSize:24}}>🚚</span>
         <div>
           <div style={{color:"#5a9a5a",fontWeight:700,fontSize:13}}>{t("Estimated Delivery","Entrega estimada","Consegna stimata")}</div>
-          <div style={{color:"#7ac47a",fontSize:12,marginTop:2}}>~90 {t("days from deposit confirmation","días desde la confirmación del depósito","giorni dalla conferma del deposito")}</div>
+          <div style={{color:"#7ac47a",fontSize:12,marginTop:2}}>{t6("About 60 days from the first payment","Unos 60 días desde el primer pago","Circa 60 giorni dal primo pagamento","Environ 60 jours après le premier paiement","Około 60 dni od pierwszej płatności","Около 60 дней после первого платежа")}</div>
         </div>
       </div>
       {/* Warranty */}
@@ -366,12 +366,11 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
       <div style={{background:"#161616",border:"1px solid #C9A84C",borderRadius:16,padding:20,marginBottom:20,textAlign:"center"}}>
         <div style={{color:"#888",fontSize:11,marginBottom:4}}>{t("Total","Total","Totale")}</div>
         <div style={{color:"#F5F0E8",fontWeight:900,fontSize:34}}>${totalPrice.toLocaleString('en-US')} <span style={{fontSize:14,fontWeight:700}}>USD</span></div>
-        {/* Pagamento e tempi di consegna */}
+        {/* Rate di pagamento */}
         <div style={{display:"flex",justifyContent:"center",gap:8,flexWrap:"wrap",marginTop:10}}>
           <span style={{background:"#1f1d18",border:"1px solid #3a352a",borderRadius:10,padding:"6px 10px",fontSize:12,color:"#cfcfcf"}}>{t6("50% on order","50% al pedido","50% all'ordine","50 % à la commande","50% przy zamówieniu","50% при заказе")}: <b style={{color:"#F5F0E8"}}>${payment1.toLocaleString('en-US')}</b></span>
           <span style={{background:"#1f1d18",border:"1px solid #3a352a",borderRadius:10,padding:"6px 10px",fontSize:12,color:"#cfcfcf"}}>{t6("50% on delivery","50% a la entrega","50% alla consegna","50 % à la livraison","50% przy odbiorze","50% при доставке")}: <b style={{color:"#F5F0E8"}}>${payment2.toLocaleString('en-US')}</b></span>
         </div>
-        <div style={{color:"#bbb",fontSize:12,marginTop:8}}>{t6("Estimated delivery: about 60 days from the first payment","Entrega estimada: unos 60 días desde el primer pago","Consegna stimata: circa 60 giorni dal primo pagamento","Livraison estimée : environ 60 jours après le premier paiement","Szacowana dostawa: około 60 dni od pierwszej płatności","Ориентировочная доставка: около 60 дней после первого платежа")}</div>
         {carePlan && <div style={{color:"#E2C07A",fontSize:13,fontWeight:700,marginTop:6}}>+ {carePlan.name} ({careTermLabel(L6.includes(lang)?lang:"en")}): ${carePrice}</div>}
         <div style={{color:"#7ac47a",fontSize:11,marginTop:4}}>{t("Price includes taxes and standard delivery in the Dominican Republic. Remote or difficult-access locations may require a delivery adjustment.","El precio incluye impuestos y entrega estándar en República Dominicana. Las zonas remotas o de difícil acceso pueden requerir un ajuste en el costo de entrega.","Il prezzo include tasse e consegna standard in Repubblica Dominicana. Le località remote o di difficile accesso possono richiedere un adeguamento del costo di consegna.")}</div>
       </div>

@@ -151,7 +151,6 @@ const RU_DICT = {
   "What they say about us":"Что говорят о нас наши клиенты",
   "Windshield":"Лобовое стекло",
   "Your Details":"Ваши данные",
-  "days from deposit confirmation":"дней с момента подтверждения депозита",
   "from":"от",
   "of":"из",
   "seats":"мест",
@@ -445,10 +444,8 @@ const RU_DICT = {
   "What's included":"Что включено",
   "Solar panel included on every unit":"Солнечная панель включена в каждый экземпляр",
   "Fully customizable body color, seats and accessories":"Полностью настраиваемый цвет кузова, сиденья и аксессуары",
-  "Seat configurations: 2, 2+2 or 4+2":"Конфигурации сидений: 2, 2+2 или 4+2",
   "Configure this Model":"Настроить эту модель",
   "12-month warranty included":"Гарантия 12 месяцев включена",
-  "Estimated delivery: ~90 days from deposit":"Ориентировочный срок доставки: ~90 дней с момента депозита",
   "About Us":"О нас",
   "Our Models":"Наши модели",
   "Back to Home":"Вернуться на главную",
@@ -732,7 +729,6 @@ const FR_DICT = {
   "What they say about us":"Ce que disent nos clients à propos de nous",
   "Windshield":"Pare-brise",
   "Your Details":"Vos coordonnées",
-  "days from deposit confirmation":"jours à partir de la confirmation de l'acompte",
   "from":"à partir de",
   "of":"sur",
   "seats":"places",
@@ -1026,10 +1022,8 @@ const FR_DICT = {
   "What's included":"Ce qui est inclus",
   "Solar panel included on every unit":"Panneau solaire inclus sur chaque unité",
   "Fully customizable body color, seats and accessories":"Couleur de carrosserie, sièges et accessoires entièrement personnalisables",
-  "Seat configurations: 2, 2+2 or 4+2":"Configurations de sièges : 2, 2+2 ou 4+2",
   "Configure this Model":"Configurer ce modèle",
   "12-month warranty included":"Garantie de 12 mois incluse",
-  "Estimated delivery: ~90 days from deposit":"Livraison estimée : ~90 jours après l'acompte",
   "About Us":"À propos de nous",
   "Our Models":"Nos Modèles",
   "Back to Home":"Retour à l'accueil",
@@ -1313,7 +1307,6 @@ const PL_DICT = {
   "What they say about us":"Co mówią o nas nasi klienci",
   "Windshield":"Szyba przednia",
   "Your Details":"Twoje dane",
-  "days from deposit confirmation":"dni od potwierdzenia zaliczki",
   "from":"od",
   "of":"z",
   "seats":"miejsc",
@@ -1577,10 +1570,8 @@ const PL_DICT = {
   "What's included":"Co jest wliczone",
   "Solar panel included on every unit":"Panel słoneczny w zestawie z każdym egzemplarzem",
   "Fully customizable body color, seats and accessories":"W pełni konfigurowalny kolor nadwozia, siedzenia i akcesoria",
-  "Seat configurations: 2, 2+2 or 4+2":"Konfiguracje miejsc: 2, 2+2 lub 4+2",
   "Configure this Model":"Skonfiguruj ten model",
   "12-month warranty included":"Gwarancja 12 miesięcy w cenie",
-  "Estimated delivery: ~90 days from deposit":"Szacowany czas dostawy: ~90 dni od zadatku",
   "About Us":"O Nas",
   "Our Models":"Nasze Modele",
   "Back to Home":"Powrót do strony głównej",
@@ -4512,11 +4503,11 @@ export default function App() {
           </div>
           <div style={{color:C.muted,fontSize:13,lineHeight:1.9,marginBottom:14}}>
             🎨 {t("Fully customizable body color, seats and accessories","Color, asientos y accesorios totalmente personalizables","Colore carrozzeria, sedili e accessori completamente personalizzabili")}<br/>
-            🪑 {t("Seat configurations: 2, 2+2 or 4+2","Configuraciones de asientos: 2, 2+2 o 4+2","Configurazioni sedili: 2, 2+2 o 4+2")}
+            🪑 {(() => { const [lo, hi] = (QG_SEATS[model.id] || "2–4+2").split("–"); return t6("Seat configurations: from "+lo+" to "+hi,"Configuraciones de asientos: de "+lo+" a "+hi,"Configurazioni sedili: da "+lo+" a "+hi,"Configurations de sièges : de "+lo+" à "+hi,"Konfiguracje miejsc: od "+lo+" do "+hi,"Конфигурации сидений: от "+lo+" до "+hi); })()}
           </div>
 
           <div style={{borderTop:"1px solid #222",paddingTop:10}}>
-            <span style={{color:C.muted,fontSize:13,opacity:0.75}}>🕒 {t("Estimated delivery: ~90 days from deposit","Entrega estimada: ~90 días desde el depósito","Consegna stimata: ~90 giorni dal deposito")}</span>
+            <span style={{color:C.muted,fontSize:13,opacity:0.75}}>🕒 {t6("Estimated delivery: about 60 days from the first payment","Entrega estimada: unos 60 días desde el primer pago","Consegna stimata: circa 60 giorni dal primo pagamento","Livraison estimée : environ 60 jours après le premier paiement","Szacowana dostawa: około 60 dni od pierwszej płatności","Ориентировочная доставка: около 60 дней после первого платежа")}</span>
           </div>
         </div>
 
