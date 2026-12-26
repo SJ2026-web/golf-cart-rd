@@ -5191,7 +5191,7 @@ export default function App() {
           style={{display:"inline-block",marginTop:8,color:"#C9A84C",fontSize:12,fontWeight:600,textDecoration:"none"}}>
           {t6("★ Leave us a review on Google","★ Déjanos una reseña en Google","★ Lasciaci una recensione su Google","★ Laissez-nous un avis sur Google","★ Zostaw nam opinię w Google","★ Оставьте нам отзыв в Google")}
         </a>
-        <div style={{color:"#555",fontSize:11,marginTop:4}}>© 2025 TAAAC Solutions. {t("All rights reserved","Todos los derechos reservados","Tutti i diritti riservati")}.</div>
+        <div style={{color:"#555",fontSize:11,marginTop:4}}>© {new Date().getFullYear()} TAAAC Solutions. {t("All rights reserved","Todos los derechos reservados","Tutti i diritti riservati")}.</div>
         <div style={{marginTop:8,display:"flex",gap:16,justifyContent:"center",alignItems:"center"}}>
           <span style={{color:"#555",fontSize:10,cursor:"pointer",textDecoration:"underline"}} onClick={()=>setPage("faq")}>
             FAQ
