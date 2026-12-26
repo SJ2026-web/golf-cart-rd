@@ -3807,7 +3807,8 @@ export default function App() {
     const path = pageToPath(page);
     let title, description;
     if(page==="configurator") {
-      title = `${t("Designing","Diseñando","Configurando")} ${cartDisplayName} 🚗`;
+      // Titolo personalizzato solo se il cliente ha dato un nome al golf cart; altrimenti titolo SEO
+      title = (cfg.cartName && cfg.cartName.trim()) ? `${t("Designing","Diseñando","Configurando")} ${cartDisplayName} 🚗` : seoContent.configurator.title;
       description = seoContent.configurator.description;
     } else {
       const entry = seoContent[page] || seoContent.home;
