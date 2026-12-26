@@ -108,9 +108,9 @@ function buildHtml(template, page, nav) {
     swap(/<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${esc(page.image)}"/>`);
   }
   let head = page.jsonLd.map((s) => `<script id="${esc(s.id)}" type="application/ld+json">${s.json.replace(/</g, "\\u003c")}</script>`).join("");
-  // Il file della home serve anche gli indirizzi senza file proprio (es. gli articoli del blog):
-  // niente canonical/og:url fissi, altrimenti quegli indirizzi risulterebbero copie della home.
-  if (page.route !== "/") head += `<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/>`;
+  // Il file della home serve anche gli indirizzi senza file proprio, quello di /blog anche gli articoli
+  // (/blog?post=...): niente canonical/og:url fissi, altrimenti risulterebbero copie della home o dell'elenco.
+  if (page.route !== "/" && page.route !== "/blog") head += `<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/>`;
   swap(/<\/head>/, head + "</head>");
   swap(/<noscript>[\s\S]*?<\/noscript>/, `<noscript>\n${page.body}\n${nav}\n</noscript>`);
   return html;
