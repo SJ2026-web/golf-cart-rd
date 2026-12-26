@@ -40,9 +40,9 @@ function FAQPage({ t, S, C, setPage }) {
     {
       q: {en:"What is the battery range?", es:"¿Cuál es la autonomía de la batería?", it:"Qual è l'autonomia della batteria?"},
       a: {
-        en:"The realistic range is approximately 70–80 km per charge. With the 500W solar panel included on every golf cart, in 2 hours of full sun you recover approximately 0.7–0.9 kWh, equivalent to about 7–12 extra km.",
-        es:"La autonomía realista es de aproximadamente 70–80 km por carga. Con el panel solar de 500W incluido en cada golf cart, en 2 horas de sol pleno se recuperan aproximadamente 0,7–0,9 kWh, equivalentes a unos 7–12 km adicionales.",
-        it:"L'autonomia realistica è di circa 70–80 km per carica. Con il pannello solare da 500W incluso su ogni golf cart, in 2 ore di sole pieno si recuperano circa 0,7–0,9 kWh, equivalenti a circa 7–12 km aggiuntivi."
+        en:"The range is approximately 70–80 km on a full charge. With the 500W solar panel, always included, it reaches approximately 80–100 km in good sunlight: 2 hours of full sun recover about 7–12 km.",
+        es:"La autonomía es de aproximadamente 70–80 km con una carga completa. Con el panel solar de 500W, siempre incluido, se llega a unos 80–100 km en buenas condiciones de sol: en 2 horas de sol pleno se recuperan unos 7–12 km.",
+        it:"L'autonomia è di circa 70–80 km con una carica completa. Con il pannello solare da 500W, sempre incluso, si arriva a circa 80–100 km in buone condizioni di sole: in 2 ore di sole pieno si recuperano circa 7–12 km."
       }
     },
     {
@@ -128,9 +128,9 @@ function FAQPage({ t, S, C, setPage }) {
     {
       q: {en:"What is the maximum speed and passenger capacity?", es:"¿Cuál es la velocidad máxima y capacidad de pasajeros?", it:"Qual è la velocità massima e la capacità passeggeri?"},
       a: {
-        en:"The maximum speed is 30 km/h. The passenger capacity depends on the number of seats chosen during configuration.",
-        es:"La velocidad máxima es de 30 km/h. La capacidad de pasajeros depende del número de asientos elegidos durante la configuración.",
-        it:"La velocità massima è di 30 km/h. La capacità passeggeri dipende dal numero di posti scelti durante la configurazione."
+        en:"The maximum speed is 20–25 km/h. The passenger capacity depends on the number of seats chosen during configuration.",
+        es:"La velocidad máxima es de 20–25 km/h. La capacidad de pasajeros depende del número de asientos elegidos durante la configuración.",
+        it:"La velocità massima è di 20–25 km/h. La capacità passeggeri dipende dal numero di posti scelti durante la configurazione."
       }
     },
     {
