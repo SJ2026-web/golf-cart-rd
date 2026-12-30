@@ -16,6 +16,7 @@ const GuideBeforeBuyingPage = lazy(() => import("./GuideBeforeBuyingPage"));
 const GuideSeaMaintenancePage = lazy(() => import("./GuideSeaMaintenancePage"));
 const GolfCartsDRPage = lazy(() => import("./GolfCartsDRPage"));
 const GolfCartsBayahibePage = lazy(() => import("./GolfCartsBayahibePage"));
+const GolfCartsPuntaCanaPage = lazy(() => import("./GolfCartsPuntaCanaPage"));
 const ConfiguratorPage = lazy(() => import("./ConfiguratorPage"));
 const BlogPage = lazy(() => import("./BlogPage"));
 
@@ -539,7 +540,7 @@ const RU_DICT = {
   "Every TAAAC Solutions golf cart can be personalized through our online configurator — choose your model, colors, seats, wheels, steering wheel and accessories to build a golf cart that's truly yours.":"Каждый гольф-кар TAAAC Solutions можно персонализировать с помощью нашего онлайн-конфигуратора — выберите модель, цвета, сиденья, колёса, руль и аксессуары, чтобы создать гольф-кар, который по-настоящему ваш.",
   "Start configuring your electric golf cart →":"Начните настройку своего электрического гольф-кара →",
   "Delivery Across the Dominican Republic":"Доставка по Всей Доминиканской Республике",
-  "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We regularly serve areas such as Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro and Santo Domingo — but these are just examples: delivery is available nationwide.":"TAAAC Solutions доставляет электрические гольф-кары по всей Доминиканской Республике. Мы регулярно обслуживаем такие районы, как Байяибе, Доминикус, Ла-Романа, Пунта-Кана, Баваро и Санто-Доминго — но это лишь примеры: доставка доступна по всей стране.",
+  "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We are based in Bayahibe and also deliver on request to Punta Cana, Bávaro, Santo Domingo and the rest of the country, with the delivery cost confirmed before you order.":"TAAAC Solutions доставляет электрические гольф-кары по всей Доминиканской Республике. Мы находимся в Байяибе и также доставляем по запросу в Пунта-Кану, Баваро, Санто-Доминго и по всей стране; стоимость доставки подтверждается до заказа.",
   "Why Choose an Electric Golf Cart?":"Почему Стоит Выбрать Электрический Гольф-кар?",
   "Electric golf carts are a practical, quiet and low-impact way to get around residences, villas, resorts, private communities and tourist properties in the Dominican Republic — as well as for local trips where their use is permitted.":"Электрические гольф-кары — это практичный, тихий и щадящий способ передвижения по жилым комплексам, виллам, курортам, закрытым посёлкам и туристическим объектам в Доминиканской Республике, а также для местных поездок там, где это разрешено.",
   "Service & Support":"Сервис и Поддержка",
@@ -1117,7 +1118,7 @@ const FR_DICT = {
   "Every TAAAC Solutions golf cart can be personalized through our online configurator — choose your model, colors, seats, wheels, steering wheel and accessories to build a golf cart that's truly yours.":"Chaque voiturette de golf TAAAC Solutions peut être personnalisée grâce à notre configurateur en ligne — choisissez votre modèle, les couleurs, les sièges, les roues, le volant et les accessoires pour créer une voiturette vraiment à votre image.",
   "Start configuring your electric golf cart →":"Commencez à configurer votre voiturette de golf électrique →",
   "Delivery Across the Dominican Republic":"Livraison dans Toute la République Dominicaine",
-  "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We regularly serve areas such as Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro and Santo Domingo — but these are just examples: delivery is available nationwide.":"TAAAC Solutions livre des voiturettes de golf électriques dans toute la République Dominicaine. Nous desservons régulièrement des zones telles que Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro et Santo Domingo — mais ce ne sont que des exemples : la livraison est disponible dans tout le pays.",
+  "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We are based in Bayahibe and also deliver on request to Punta Cana, Bávaro, Santo Domingo and the rest of the country, with the delivery cost confirmed before you order.":"TAAAC Solutions livre des voiturettes de golf électriques dans toute la République Dominicaine. Nous sommes basés à Bayahibe et livrons aussi sur demande à Punta Cana, Bávaro, Santo Domingo et dans le reste du pays, avec un coût de livraison confirmé avant la commande.",
   "Why Choose an Electric Golf Cart?":"Pourquoi Choisir une Voiturette de Golf Électrique ?",
   "Electric golf carts are a practical, quiet and low-impact way to get around residences, villas, resorts, private communities and tourist properties in the Dominican Republic — as well as for local trips where their use is permitted.":"Les voiturettes de golf électriques sont un moyen pratique, silencieux et à faible impact pour se déplacer dans les résidences, villas, resorts, communautés privées et propriétés touristiques de la République Dominicaine — ainsi que pour les trajets locaux où leur usage est autorisé.",
   "Service & Support":"Service et Assistance",
@@ -1665,7 +1666,7 @@ const PL_DICT = {
   "Every TAAAC Solutions golf cart can be personalized through our online configurator — choose your model, colors, seats, wheels, steering wheel and accessories to build a golf cart that's truly yours.":"Każdy wózek golfowy TAAAC Solutions można spersonalizować za pomocą naszego konfiguratora online — wybierz model, kolory, siedzenia, koła, kierownicę i akcesoria, aby stworzyć wózek naprawdę Twój.",
   "Start configuring your electric golf cart →":"Zacznij konfigurować swój elektryczny wózek golfowy →",
   "Delivery Across the Dominican Republic":"Dostawa na Terenie Całej Republiki Dominikańskiej",
-  "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We regularly serve areas such as Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro and Santo Domingo — but these are just examples: delivery is available nationwide.":"TAAAC Solutions dostarcza elektryczne wózki golfowe na terenie całej Republiki Dominikańskiej. Regularnie obsługujemy takie obszary jak Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro i Santo Domingo — to jednak tylko przykłady: dostawa jest dostępna w całym kraju.",
+  "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We are based in Bayahibe and also deliver on request to Punta Cana, Bávaro, Santo Domingo and the rest of the country, with the delivery cost confirmed before you order.":"TAAAC Solutions dostarcza elektryczne wózki golfowe na terenie całej Republiki Dominikańskiej. Nasza siedziba jest w Bayahibe, a na życzenie dostarczamy także do Punta Cana, Bávaro, Santo Domingo i reszty kraju; koszt dostawy potwierdzamy przed zamówieniem.",
   "Why Choose an Electric Golf Cart?":"Dlaczego Warto Wybrać Elektryczny Wózek Golfowy?",
   "Electric golf carts are a practical, quiet and low-impact way to get around residences, villas, resorts, private communities and tourist properties in the Dominican Republic — as well as for local trips where their use is permitted.":"Elektryczne wózki golfowe to praktyczny, cichy i mało uciążliwy sposób poruszania się po osiedlach, willach, ośrodkach wypoczynkowych, zamkniętych społecznościach i obiektach turystycznych w Republice Dominikańskiej — a także do lokalnych przejazdów tam, gdzie jest to dozwolone.",
   "Service & Support":"Serwis i Wsparcie",
@@ -3259,7 +3260,7 @@ function ReadyGallery({ photos, index, setIndex, onClose, t6 }) {
 }
 
 export default function App() {
-  const VALID_PAGES = ["home","about","configurator","service","maintenance","contact","faq","privacy","model-a","model-b","model-c","model-d","golf-carts-dominican-republic","golf-carts-bayahibe","guias","como-elegir-carrito-de-golf-republica-dominicana","bateria-litio-vs-plomo-carrito-de-golf","48v-vs-72v-carrito-de-golf","carrito-de-golf-2-4-o-6-plazas","que-revisar-antes-de-comprar-carrito-de-golf","mantenimiento-carrito-de-golf-cerca-del-mar","chooseMode","readyModels","blog","quickConfig"];
+  const VALID_PAGES = ["home","about","configurator","service","maintenance","contact","faq","privacy","model-a","model-b","model-c","model-d","golf-carts-dominican-republic","golf-carts-bayahibe","golf-carts-punta-cana","guias","como-elegir-carrito-de-golf-republica-dominicana","bateria-litio-vs-plomo-carrito-de-golf","48v-vs-72v-carrito-de-golf","carrito-de-golf-2-4-o-6-plazas","que-revisar-antes-de-comprar-carrito-de-golf","mantenimiento-carrito-de-golf-cerca-del-mar","chooseMode","readyModels","blog","quickConfig"];
   const pathToPage = (pathname) => {
     const clean = pathname.replace(/^\/+|\/+$/g, "");
     if (!clean) return "home";
@@ -3622,6 +3623,10 @@ export default function App() {
           "Персонализируемые электрические гольф-кары доступны по всей Доминиканской Республике, включая Bayahibe, La Romana, Punta Cana и Cap Cana. Настройте свой TAAAC онлайн."
         ),
       },
+      "golf-carts-punta-cana": {
+        title: t6("Golf Carts for Sale in Punta Cana & Bávaro | TAAAC Solutions","Carritos de Golf en Punta Cana y Bávaro | TAAAC Solutions","Golf Cart a Punta Cana e Bávaro | TAAAC Solutions","Voiturettes de Golf à Punta Cana et Bávaro | TAAAC Solutions","Wózki Golfowe w Punta Cana i Bávaro | TAAAC Solutions","Гольф-кары в Punta Cana и Bávaro | TAAAC Solutions"),
+        description: t6("New electric golf carts for sale in Punta Cana, Bávaro and Cap Cana. Four customizable models with solar panel included, clear prices and delivery on request.","Carritos de golf eléctricos nuevos en venta en Punta Cana, Bávaro y Cap Cana. Cuatro modelos personalizables con panel solar incluido, precios claros y entrega bajo pedido.","Golf cart elettrici nuovi in vendita a Punta Cana, Bávaro e Cap Cana. Quattro modelli personalizzabili con pannello solare incluso, prezzi chiari e consegna su richiesta.","Voiturettes de golf électriques neuves à vendre à Punta Cana, Bávaro et Cap Cana. Quatre modèles personnalisables avec panneau solaire inclus, prix clairs et livraison sur demande.","Nowe elektryczne wózki golfowe na sprzedaż w Punta Cana, Bávaro i Cap Cana. Cztery personalizowane modele z panelem słonecznym, jasne ceny i dostawa na życzenie.","Новые электрические гольф-кары в Punta Cana, Bávaro и Cap Cana. Четыре настраиваемые модели с солнечной панелью, понятные цены и доставка по запросу."),
+      },
       "golf-carts-bayahibe": {
         title: t6(
           "Golf Carts for Sale in Bayahibe & Dominicus | TAAAC Solutions",
@@ -3835,6 +3840,8 @@ export default function App() {
 
     if(page === "golf-carts-dominican-republic") {
       setLocalBusinessStructuredData(["Dominican Republic"], description, path);
+    } else if(page === "golf-carts-punta-cana") {
+      setLocalBusinessStructuredData(["Punta Cana", "Bávaro", "Cap Cana"], description, path);
     } else if(page === "golf-carts-bayahibe") {
       setLocalBusinessStructuredData(["Bayahibe", "Dominicus", "Casa de Campo"], description, path);
     } else {
@@ -5051,6 +5058,15 @@ export default function App() {
           </div>
         }>
           <GolfCartsDRPage t={t} t6={t6} S={S} C={C} navigateTo={navigateTo} MODELS={MODELS} Img={Img} />
+        </Suspense>
+      )}
+      {page==="golf-carts-punta-cana"&&(
+        <Suspense fallback={
+          <div style={{minHeight:"40vh",display:"flex",alignItems:"center",justifyContent:"center",color:"#888"}}>
+            Loading...
+          </div>
+        }>
+          <GolfCartsPuntaCanaPage t={t} t6={t6} S={S} C={C} navigateTo={navigateTo} MODELS={MODELS} Img={Img} />
         </Suspense>
       )}
       {page==="golf-carts-bayahibe"&&(

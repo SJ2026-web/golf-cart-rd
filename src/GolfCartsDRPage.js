@@ -76,10 +76,15 @@ function GolfCartsDRPage({ t, t6, S, C, navigateTo, MODELS, Img }) {
       <h2 style={S.title}>{t("Delivery Across the Dominican Republic","Entrega en Toda República Dominicana","Consegna in tutta la Repubblica Dominicana")}</h2>
       <p style={{color:C.muted,fontSize:15,lineHeight:1.8,marginBottom:16}}>
         {t(
-          "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We regularly serve areas such as Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro and Santo Domingo — but these are just examples: delivery is available nationwide.",
-          "TAAAC Solutions entrega carritos de golf eléctricos en toda República Dominicana. Atendemos regularmente zonas como Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro y Santo Domingo — pero estos son solo ejemplos: la entrega está disponible en todo el país.",
-          "TAAAC Solutions consegna golf cart elettrici in tutta la Repubblica Dominicana. Serviamo regolarmente zone come Bayahibe, Dominicus, La Romana, Punta Cana, Bávaro e Santo Domingo — ma sono solo esempi: la consegna è disponibile in tutto il paese."
+          "TAAAC Solutions delivers electric golf carts throughout the Dominican Republic. We are based in Bayahibe and also deliver on request to Punta Cana, Bávaro, Santo Domingo and the rest of the country, with the delivery cost confirmed before you order.",
+          "TAAAC Solutions entrega carritos de golf eléctricos en toda República Dominicana. Tenemos nuestra base en Bayahibe y también entregamos bajo pedido en Punta Cana, Bávaro, Santo Domingo y el resto del país, con el costo de entrega confirmado antes de tu orden.",
+          "TAAAC Solutions consegna golf cart elettrici in tutta la Repubblica Dominicana. Abbiamo sede a Bayahibe e consegniamo su richiesta anche a Punta Cana, Bávaro, Santo Domingo e nel resto del paese, con il costo di consegna confermato prima dell'ordine."
         )}
+      </p>
+      <p style={{marginBottom:32}}>
+        <a href="/golf-carts-punta-cana" onClick={(e)=>navigateTo("/golf-carts-punta-cana", e)} style={linkStyle}>
+          {t6("golf carts for sale in Punta Cana →","carritos de golf en venta en Punta Cana →","golf cart in vendita a Punta Cana →","voiturettes de golf à vendre à Punta Cana →","wózki golfowe na sprzedaż w Punta Cana →","продажа гольф-каров в Punta Cana →")}
+        </a>
       </p>
       <p style={{marginBottom:32}}>
         <a href="/golf-carts-bayahibe" onClick={(e)=>navigateTo("/golf-carts-bayahibe", e)} style={linkStyle}>

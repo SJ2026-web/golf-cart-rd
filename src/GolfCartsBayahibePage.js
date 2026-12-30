@@ -137,6 +137,11 @@ function GolfCartsBayahibePage({ t, t6, S, C, navigateTo, MODELS, Img }) {
         )}
       </p>
       <p style={{marginBottom:32}}>
+        <a href="/golf-carts-punta-cana" onClick={(e)=>navigateTo("/golf-carts-punta-cana", e)} style={linkStyle}>
+          {t6("golf carts for sale in Punta Cana →","carritos de golf en venta en Punta Cana →","golf cart in vendita a Punta Cana →","voiturettes de golf à vendre à Punta Cana →","wózki golfowe na sprzedaż w Punta Cana →","продажа гольф-каров в Punta Cana →")}
+        </a>
+      </p>
+      <p style={{marginBottom:32}}>
         <a href="/golf-carts-dominican-republic" onClick={(e)=>navigateTo("/golf-carts-dominican-republic", e)} style={linkStyle}>
           {t6("golf carts across the Dominican Republic →","carritos de golf en República Dominicana →","golf cart in Repubblica Dominicana →","voiturettes de golf en République Dominicaine →","wózki golfowe na Dominikanie →","гольф-кары в Доминиканской Республике →")}
         </a>
