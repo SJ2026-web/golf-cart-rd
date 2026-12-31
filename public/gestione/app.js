@@ -126,11 +126,17 @@ const MODULI = {
   canc: x => `<p class="stato n" style="margin:0">Eliminare ${E(x.nome)} con tutta la sua storia? Non si può annullare.</p><div class="btn">${B("cancOk", x.id, "Elimina per sempre", "no")}${chiudi(x.id)}</div>`,
 };
 const aperto = x => S.open?.id === x.id;
+// Configurazione scelta sul sito. Del link si usa solo il codice, aperto sempre sul nostro sito.
+const config = x => {
+  const c = x.configurazione, k = (x.link || "").match(/[?&]c=([\w-]+)$/);
+  if (!c && !k) return "";
+  return `<details><summary>Configurazione</summary>${c?.righe ? `<ul>${c.righe.map(r => `<li>${E(r.v)}${r.p ? ": " + usd(r.p) : ""}</li>`).join("")}${c.care ? `<li>Richiesta manutenzione: ${E(c.care)}</li>` : ""}${c.lingua ? `<li>Lingua del cliente: ${E(c.lingua.toUpperCase())}</li>` : ""}</ul>` : ""}${k ? `<div class="sub"><a href="/configurator?c=${E(k[1])}" target="_blank" rel="noopener noreferrer">Apri il golf cart sul sito</a></div>` : ""}</details>`;
+};
 const scheda = (x, corpo, k = "") => {
   const n = x.tel.replace(/\D/g, "");
-  return `<article class="${k}"><div class="r1"><h3>${E(x.nome)}</h3><span class="pr">${x.totale ? usd(x.totale) : ""}</span></div><div class="sub">${E(x.golf_cart)}</div>
+  return `<article class="${k}"><div class="r1"><h3>${E(x.nome)}</h3><span class="pr">${x.configurazione?.su_richiesta ? "Su richiesta" : x.totale ? usd(x.totale) : ""}</span></div><div class="sub">${E(x.golf_cart)}</div>
   <div class="sub">${x.tel ? (n.length > 6 ? `<a href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">WhatsApp ${E(x.tel)}</a>` : E(x.tel)) + "<br>" : ""}${x.email ? `<a href="mailto:${E(encodeURI(x.email))}">${E(x.email)}</a>` : ""}${x.paese ? (x.email ? ", " : "") + E(x.paese) : ""}</div>
-  ${x.note_cliente ? `<div class="sub">Nota del cliente: ${E(x.note_cliente)}</div>` : ""}${corpo}${aperto(x) ? `<div class="box">${MODULI[S.open.f](x)}</div>` : ""}
+  ${x.note_cliente ? `<div class="sub">Nota del cliente: ${E(x.note_cliente)}</div>` : ""}${config(x)}${corpo}${aperto(x) ? `<div class="box">${MODULI[S.open.f](x)}</div>` : ""}
   <details><summary>Storia e dati</summary><ul>${x.preventivo ? `<li>Preventivo ${E(x.preventivo)} del ${dt(x.pdf_il)}</li>` : ""}${x.storia.map(s => `<li>${dt(iso(new Date(s.quando)))}, ${E(s.autore)}: ${E(s.testo)}</li>`).join("")}</ul>${B("mod", x.id, "Modifica dati", "lnk")} ${B("canc", x.id, "Elimina cliente", "lnk")}</details></article>`;
 };
 const prev = x => {

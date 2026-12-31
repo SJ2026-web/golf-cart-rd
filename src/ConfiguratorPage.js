@@ -3,8 +3,9 @@ import { useState, useRef } from "react";
 import { CARE_PLANS } from "./careData";
 import { track } from "./track";
 import { shareUrlFor } from "./shareCfg";
+import { buildQuote, fmtDate, FOLLOW_UP_DAYS, isOnRequest, LANGS, plusDays, quoteLines, quoteNumber, qx, sendToManager, usd } from "./quoteData";
 
-function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, ru, fr, pl, Img, cartDisplayName, PaintedCart}) {
+function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, ru, fr, pl, Img, cartDisplayName, PaintedCart, quoteD}) {
   const t = (en,es,it) => lang==="ru"?ru(en):lang==="fr"?fr(en):lang==="pl"?pl(en):lang==="es"?es:lang==="it"?it:en;
   const [sent, setSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -40,11 +41,20 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
   // Schema di pagamento: 50% all'ordine, 50% alla consegna (il secondo è per differenza, così la somma è sempre esatta)
   const payment1 = Math.round(totalPrice * 0.50);
   const payment2 = totalPrice - payment1;
+  // Preventivo PDF: il modulo si apre dal pulsante; il file resta disponibile dopo l'invio
+  const [formOpen, setFormOpen] = useState(false);
+  const [sendError, setSendError] = useState(false);
+  const [pdf, setPdf] = useState(null); // { url, file, name }
+  const [customer, setCustomer] = useState("");
+  const numberRef = useRef(null);
   const nomeRef = useRef();
-  const cognomeRef = useRef();
+  const telRef = useRef();
   const emailRef = useRef();
-  const indirizzoRef = useRef();
-  const consegnaRef = useRef();
+  const paeseRef = useRef();
+  const noteRef = useRef();
+  const trapRef = useRef();
+  const x = qx(lang);
+  const onReq = isOnRequest(cfg, quoteD.SEAT_PRICE_EXTRA);
   const bat = BATTERIES.find(b=>b.id===cfg.battery);
   const mot = MOTORS.find(m=>m.id===cfg.motor);
   const st = SEAT_TYPES.find(s=>s.id===cfg.seatType);
@@ -55,85 +65,22 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
   const inp = {width:"100%",background:"#111",border:"1px solid #333",borderRadius:10,padding:"11px 14px",color:"#F5F0E8",fontSize:14,outline:"none",boxSizing:"border-box",fontFamily:"inherit"};
   const inpErr = {...inp, border:"1px solid #e05555"};
   const errText = {color:"#e05555",fontSize:11,marginTop:4};
-  const validateFields = (nome, cognome, indirizzo, consegna, email) => {
+  const validateFields = (nome, tel, email) => {
     const errs = {};
-    if(!nome.trim() || !/^[A-Za-zÀ-ÿ\s]+$/.test(nome.trim())) errs.nome = t("Letters only","Solo letras","Solo lettere");
-    if(!cognome.trim() || !/^[A-Za-zÀ-ÿ\s]+$/.test(cognome.trim())) errs.cognome = t("Letters only","Solo letras","Solo lettere");
-    if(!indirizzo.trim()) errs.indirizzo = t("Required","Obligatorio","Obbligatorio");
-    if(!consegna.trim()) errs.consegna = t("Required","Obligatorio","Obbligatorio");
-    if(!email.includes("@")) errs.email = t("Must contain @","Debe contener @","Deve contenere @");
+    if(nome.length < 2) errs.nome = t("Required","Obligatorio","Obbligatorio");
+    if(tel.replace(/\D/g,"").length < 7) errs.tel = t6("Enter a valid number","Escribe un número válido","Inserisci un numero valido","Saisissez un numéro valide","Wpisz prawidłowy numer","Введите правильный номер");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = t6("Enter a valid email","Escribe un email válido","Inserisci un'email valida","Saisissez un e-mail valide","Wpisz prawidłowy adres e-mail","Введите правильный email");
     return errs;
   };
   const gold = {background:"linear-gradient(135deg,#C9A84C,#E2C07A)",color:"#000",border:"none",padding:"13px 28px",borderRadius:12,fontSize:14,fontWeight:700,cursor:"pointer"};
   const out = {background:"transparent",color:"#C9A84C",border:"1.5px solid #C9A84C",padding:"11px 24px",borderRadius:12,fontSize:13,fontWeight:600,cursor:"pointer"};
 
-  if(sent) return (
-    <div style={{textAlign:"center",padding:"60px 20px"}}>
-      <div style={{fontSize:56,marginBottom:18}}>✅</div>
-      <h2 style={{color:"#C9A84C",fontSize:24,fontWeight:800,marginBottom:12}}>{t("Request Sent!","¡Solicitud Enviada!","Richiesta Inviata!")}</h2>
-      <p style={{color:"#888",fontSize:14,maxWidth:440,margin:"0 auto 24px",lineHeight:1.7}}>
-        {t("Our team will contact you within 24 hours.","Le contactaremos en 24 horas.","Ti contatteremo entro 24 ore.")}
-      </p>
-      <button style={gold} onClick={()=>onSubmit()}>🏠 {t("Home","Inicio","Home")}</button>
-    </div>
-  );
+  const opts = cfg.optionals.map(id=>OPTIONAL_ITEMS.find(o=>o.id===id)).filter(Boolean);
+  const careLine = carePlan ? carePlan.name+" — "+careTermLabel(L6.includes(lang)?lang:"en")+" $"+carePrice+(careTerm==="3y" ? "" : t6(" / year"," / año"," / anno"," / an"," / rok"," / год")) : "";
 
-  const handleSend = async () => {
-    if(isSending) return;
-    const nome = nomeRef.current?.value || "";
-    const cognome = cognomeRef.current?.value || "";
-    const email = emailRef.current?.value || "";
-    const indirizzo = indirizzoRef.current?.value || "";
-    const consegna = consegnaRef.current?.value || "";
-    if(!nome || !cognome || !email || !indirizzo || !consegna) { alert(t("Please fill in all required fields","Completa todos los campos obligatorios","Compila tutti i campi obbligatori")); return; }
-    const errs = validateFields(nome, cognome, indirizzo, consegna, email);
-    setFieldErrors(errs);
-    if(Object.keys(errs).length > 0) return;
-
-    const opts = cfg.optionals.map(id=>OPTIONAL_ITEMS.find(x=>x.id===id)).filter(Boolean);
-
-    const configLines = [
-      "CONFIGURATION:",
-      "Model: "+cfg.model,
-      "Seats: "+cfg.seats,
-      "Body color: "+cfg.bodyColor.code+" "+cfg.bodyColor.en,
-      "Battery: "+(bat?.en||""),
-      "Motor: "+(mot?.en||""),
-      "Seat type: "+(st?.en||""),
-      "Seat color: "+cfg.seatColor.en,
-      "Tires: "+(ti?.en||""),
-      "Steering: "+(sw?.en||""),
-      "Windshield: "+(ws?.en||""),
-      "",
-      "OPTIONS:",
-      ...opts.map(o=>"- "+o.en+": "+(o.always?"Included":"$"+o.price)),
-    ];
-
-    // Email interna: mantiene la suddivisione 40/40/20 come riferimento per il team.
-    const msg = [
-      "NEW GOLF CART QUOTE REQUEST",
-      "=====================================",
-      "GOLF CART NAME (chosen by customer): "+cartName,
-      "",
-      "CUSTOMER INFO:",
-      "Name: "+nome+" "+cognome,
-      "Email: "+email,
-      "Address: "+indirizzo,
-      "Delivery location: "+consegna,
-      "",
-      ...configLines,
-      "",
-      "PRICING:",
-      "Base price: $"+(model?.price?.toLocaleString('en-US')||""),
-      "Total: $"+totalPrice.toLocaleString('en-US'),
-      "50% on order: $"+payment1.toLocaleString('en-US'),
-      "50% on delivery: $"+payment2.toLocaleString('en-US'),
-      "",
-      "TAAAC CARE (separate from the golf cart price): "+(carePlan ? carePlan.name+" — "+careTermLabel("en")+" $"+carePrice+(careTerm==="3y" ? " (normal price $"+(carePlan.price*3)+")" : " / year") : "not requested"),
-    ].join("\n");
-
-    // Righe di configurazione tradotte nella lingua del cliente, per il solo
-    // messaggio WhatsApp (l'email interna resta in inglese, invariata sopra).
+  // Pulsante WhatsApp: messaggio già scritto nella lingua del cliente, inviato solo se è lui a premerlo.
+  const openWhatsApp = () => {
+    const nome = (nomeRef.current?.value || customer || "").trim();
     const waConfigLines = [
       t("CONFIGURATION:","CONFIGURACIÓN:","CONFIGURAZIONE:"),
       t("Model","Modelo","Modello")+": "+cfg.model,
@@ -151,44 +98,163 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
       ...opts.map(o=>"- "+t(o.en,o.es,o.it)+": "+(o.always?t("Included","Incluido","Incluso"):"$"+o.price)),
     ];
 
-    // Messaggio WhatsApp: stesso riepilogo, ma solo il totale (nessuna rata),
-    // così il cliente può discutere le condizioni di pagamento direttamente.
-    // Tradotto nella lingua di navigazione attiva sul sito in quel momento.
     const waMsg = [
       t("Hi, I'd like a personalized quote for","Hola, me gustaría un presupuesto personalizado para","Ciao, vorrei un preventivo personalizzato per")+" \""+cartName+"\".",
       "",
-      t("Name","Nombre","Nome")+": "+nome+" "+cognome,
-      "Email: "+email,
-      t("Address","Dirección","Indirizzo")+": "+indirizzo,
-      t("Delivery location","Lugar de entrega","Luogo consegna")+": "+consegna,
-      "",
+      ...(nome ? [t("Name","Nombre","Nome")+": "+nome, ""] : []),
       ...waConfigLines,
       "",
-      t("Total","Total","Totale")+": $"+totalPrice.toLocaleString('en-US'),
-      ...(carePlan ? ["", "TAAAC Care: "+carePlan.name+" — "+careTermLabel(L6.includes(lang)?lang:"en")+" $"+carePrice+(careTerm==="3y" ? "" : t6(" / year"," / año"," / anno"," / an"," / rok"," / год"))] : []),
+      t("Total","Total","Totale")+": "+(onReq ? x("onRequest") : "$"+totalPrice.toLocaleString('en-US')),
+      ...(carePlan ? ["", "TAAAC Care: "+careLine] : []),
+      ...(sent && numberRef.current ? ["", x("number")+" "+numberRef.current] : []),
     ].join("\n");
-
-    // Apriamo subito WhatsApp, nello stesso istante del click: alcuni browser
-    // mobile bloccano l'apertura se avviene dopo un'attesa (es. una chiamata
-    // di rete come l'invio email), quindi non aspettiamo nulla prima di questo.
+    track("quote_whatsapp", { model: cfg.model, seats: cfg.seats });
     window.open("https://wa.me/18494100261?text="+encodeURIComponent(waMsg), "_blank");
-    track("quote_request", { model: cfg.model, seats: cfg.seats, value: totalPrice, currency: "USD", care_plan: care || "none", care_term: care ? careTerm : "none" });
+  };
+  const waButton = (
+    <button type="button" onClick={openWhatsApp} style={{...out,width:"100%",minHeight:50,color:"#5fd38a",border:"1.5px solid #2f7d4c",display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontWeight:800,letterSpacing:.6,textTransform:"uppercase",boxSizing:"border-box",fontFamily:"inherit"}}>
+      <svg viewBox="0 0 32 32" width="16" height="16" style={{verticalAlign:"middle",flexShrink:0}} fill="currentColor" aria-hidden="true"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.625.86 5.055 2.312 7.031L4 29l7.157-2.281A11.94 11.94 0 0 0 16.001 27C22.628 27 28 21.627 28 15S22.628 3 16.001 3zm0 2c5.523 0 10 4.477 10 10s-4.477 10-10 10a9.96 9.96 0 0 1-5.086-1.398l-.365-.217-3.789 1.207 1.229-3.693-.239-.38A9.96 9.96 0 0 1 6 15c0-5.523 4.478-10 10.001-10zm-3.61 5.06c-.198 0-.52.074-.792.372-.271.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.075.148.198 2.057 3.278 5.076 4.462 2.516.988 3.028.792 3.575.743.546-.05 1.762-.72 2.01-1.414.247-.694.247-1.29.173-1.414-.074-.124-.271-.198-.568-.347-.297-.148-1.762-.87-2.036-.968-.273-.099-.472-.148-.67.148-.198.297-.767.968-.94 1.166-.173.198-.347.223-.644.074-.297-.148-1.253-.462-2.387-1.472-.883-.788-1.48-1.762-1.653-2.06-.173-.297-.019-.457.13-.605.134-.133.297-.347.446-.52.148-.174.198-.298.297-.496.099-.198.05-.372-.025-.52-.074-.148-.67-1.613-.918-2.208-.242-.583-.487-.504-.67-.513-.173-.008-.371-.01-.57-.01z"/></svg>
+      {t6("Contact us on WhatsApp","Contáctanos por WhatsApp","Contattaci su WhatsApp","Contactez-nous sur WhatsApp","Napisz do nas na WhatsApp","Напишите нам в WhatsApp")}
+    </button>
+  );
+
+  const downloadPdf = (p) => {
+    const a = document.createElement("a");
+    a.href = p.url; a.download = p.name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const canSharePdf = !!(pdf && navigator.canShare && navigator.canShare({ files: [pdf.file] }));
+  const sharePdf = async () => { try { await navigator.share({ files: [pdf.file], title: pdf.name }); } catch(e) { /* chiuso dal cliente */ } };
+  const openForm = () => {
+    setFormOpen(true);
+    track("quote_form_open", { model: cfg.model, seats: cfg.seats });
+    import("./quotePdf").then(m => m.preload()).catch(() => {}); // prepara i file mentre il cliente scrive
+  };
+
+  if(sent) return (
+    <div style={{textAlign:"center",padding:"60px 0"}}>
+      <div style={{fontSize:56,marginBottom:18}}>✅</div>
+      <h2 style={{color:"#C9A84C",fontSize:24,fontWeight:800,marginBottom:12}}>{t("Request Sent!","¡Solicitud Enviada!","Richiesta Inviata!")}</h2>
+      <p style={{color:"#aaa",fontSize:14,maxWidth:440,margin:"0 auto 8px",lineHeight:1.7}}>
+        {pdf
+          ? t6("Your PDF quote has been downloaded.","Tu cotización en PDF se ha descargado.","Il tuo preventivo PDF è stato scaricato.","Votre devis PDF a été téléchargé.","Twoja oferta PDF została pobrana.","Ваше предложение в PDF скачано.")
+          : t6("We received your request, but the PDF could not be created on this device. We will send it to you.","Recibimos tu solicitud, pero no se pudo crear el PDF en este dispositivo. Te lo enviaremos.","Abbiamo ricevuto la richiesta, ma su questo dispositivo non è stato possibile creare il PDF. Te lo mandiamo noi.","Nous avons reçu votre demande, mais le PDF n'a pas pu être créé sur cet appareil. Nous vous l'enverrons.","Otrzymaliśmy zapytanie, ale na tym urządzeniu nie udało się utworzyć PDF. Wyślemy go do Ciebie.","Мы получили запрос, но на этом устройстве не удалось создать PDF. Мы отправим его вам.")}
+      </p>
+      <p style={{color:"#888",fontSize:14,maxWidth:440,margin:"0 auto 24px",lineHeight:1.7}}>
+        {t("Our team will contact you within 24 hours.","Le contactaremos en 24 horas.","Ti contatteremo entro 24 ore.")}
+      </p>
+      <div style={{maxWidth:380,margin:"0 auto",display:"grid",gap:12}}>
+        {pdf && <a href={pdf.url} download={pdf.name} style={{...gold,textDecoration:"none",display:"block",boxSizing:"border-box"}}>{t6("Download the PDF again","Descargar el PDF de nuevo","Scarica di nuovo il PDF","Télécharger à nouveau le PDF","Pobierz PDF ponownie","Скачать PDF ещё раз")}</a>}
+        {canSharePdf && <button type="button" style={{...out,minHeight:48,fontFamily:"inherit"}} onClick={sharePdf}>{t6("Save or share the PDF","Guardar o compartir el PDF","Salva o condividi il PDF","Enregistrer ou partager le PDF","Zapisz lub udostępnij PDF","Сохранить или отправить PDF")}</button>}
+        {waButton}
+        <button type="button" style={{...out,minHeight:48,fontFamily:"inherit"}} onClick={()=>onSubmit()}>{t("Home","Inicio","Home")}</button>
+      </div>
+    </div>
+  );
+
+  const handleSend = async (ev) => {
+    if(ev) ev.preventDefault();
+    if(isSending) return;
+    const val = (r) => (r.current?.value || "").trim();
+    const nome = val(nomeRef), tel = val(telRef), email = val(emailRef), paese = val(paeseRef), note = val(noteRef);
+    const errs = validateFields(nome, tel, email);
+    setFieldErrors(errs);
+    setSendError(false);
+    if(Object.keys(errs).length > 0) { (errs.nome ? nomeRef : errs.tel ? telRef : emailRef).current?.focus(); return; }
 
     setIsSending(true);
-    try {
-      await window.emailjs.send("service_f1ysovn","template_e36a3gp",{
-        to_email:"info@taaac.solutions",
-        subject:"Golf Cart Quote Request — \""+cartName+"\" — "+nome+" "+cognome,
-        message:msg,
-        name:nome+" "+cognome,
-        from_name:nome+" "+cognome,
-        from_email:email,
-        email:email,
-        phone:"",
-      },"G_ndpmoIfpB6oi8pP");
+    setCustomer(nome);
+    const now = new Date();
+    if(!numberRef.current) numberRef.current = quoteNumber(now);
+    const number = numberRef.current;
+    const link = shareUrlFor(cfg);
 
-      // Email di conferma automatica al cliente
-      try {
+    // 1. PDF, creato nel telefono del cliente e scaricato subito
+    let made = null;
+    try {
+      const lng = LANGS.includes(lang) ? lang : "en";
+      const q = buildQuote({ cfg, D: quoteD, total: totalPrice, lang: lng, tr: t, customer: nome, careText: careLine, number, now });
+      const { makeQuotePdf } = await import("./quotePdf");
+      const blob = await makeQuotePdf(q, PaintedCart?.picture ? PaintedCart.picture(cfg) : null);
+      const file = new File([blob], q.fileName, { type: "application/pdf" });
+      made = { url: URL.createObjectURL(file), file, name: q.fileName };
+      setPdf(made);
+      downloadPdf(made);
+    } catch(e) { console.error("PDF:", e); }
+
+    // 2. Email interna a TAAAC Solutions
+    const msg = [
+      "NEW GOLF CART QUOTE REQUEST",
+      "=====================================",
+      "QUOTE NUMBER: "+number+(made ? "" : " (PDF NOT created on the customer's device: please send it)"),
+      "RICONTATTARE DAL: "+fmtDate(plusDays(now, FOLLOW_UP_DAYS)),
+      "GOLF CART NAME (chosen by customer): "+cartName,
+      "",
+      "CUSTOMER INFO:",
+      "Name: "+nome,
+      "WhatsApp: "+tel,
+      "Email: "+email,
+      "Country: "+(paese||"-"),
+      "Notes: "+(note||"-"),
+      "Language: "+lang,
+      "",
+      "CONFIGURATION:",
+      "Model: "+cfg.model,
+      "Seats: "+cfg.seats,
+      "Body color: "+cfg.bodyColor.code+" "+cfg.bodyColor.en,
+      "Battery: "+(bat?.en||""),
+      "Motor: "+(mot?.en||""),
+      "Seat type: "+(st?.en||""),
+      "Seat color: "+cfg.seatColor.en,
+      "Tires: "+(ti?.en||""),
+      "Steering: "+(sw?.en||""),
+      "Windshield: "+(ws?.en||""),
+      "",
+      "OPTIONS:",
+      ...opts.map(o=>"- "+o.en+": "+(o.always?"Included":"$"+o.price)),
+      "",
+      "PRICING:",
+      "Base price: $"+(model?.price?.toLocaleString('en-US')||""),
+      ...(onReq
+        ? ["Total: ON REQUEST ("+cfg.seats+" seats have no list price). Partial sum without the seats: $"+totalPrice.toLocaleString('en-US')]
+        : ["Total: $"+totalPrice.toLocaleString('en-US'),
+           "50% on order: $"+payment1.toLocaleString('en-US'),
+           "50% on delivery: $"+payment2.toLocaleString('en-US')]),
+      "",
+      "TAAAC CARE (separate from the golf cart price): "+(carePlan ? carePlan.name+" — "+careTermLabel("en")+" $"+carePrice+(careTerm==="3y" ? " (normal price $"+(carePlan.price*3)+")" : " / year") : "not requested"),
+      "",
+      "OPEN THIS CONFIGURATION: "+link,
+    ].join("\n");
+    const internal = () => window.emailjs.send("service_f1ysovn","template_e36a3gp",{
+      to_email:"info@taaac.solutions",
+      subject:"Golf Cart Quote Request "+number+" — "+nome,
+      message:msg,
+      name:nome,
+      from_name:nome,
+      from_email:email,
+      email:email,
+      phone:tel,
+    },"G_ndpmoIfpB6oi8pP");
+
+    // 3. Scheda in "Nuovi" nella gestione, in italiano
+    const posti = cfg.seats==="other" ? "altre sedute" : cfg.seats+" posti";
+    const CAT_IT = { tire:"Pneumatici", steering:"Volante", windshield:"Parabrezza", motor:"Motore", battery:"Batteria" };
+    const card = async () => sendToManager({
+      numero: number, nome, tel, email, paese, note, lingua: lang, link, totale: totalPrice, su_richiesta: onReq,
+      golf_cart: "Modello "+cfg.model+", "+posti+", "+cfg.bodyColor.it.toLowerCase()+" ("+cfg.bodyColor.code+")",
+      care: carePlan ? carePlan.name+", "+careTermLabel("it")+" $"+carePrice : "",
+      azienda: trapRef.current?.value || "",
+      righe: [{ v: "Colore sedili: "+cfg.seatColor.it, p: 0 }].concat(quoteLines(cfg, quoteD, totalPrice).map(r => ({
+        v: r.kind==="base" ? "Prezzo base modello "+cfg.model : r.kind==="seats" ? posti+(onReq ? ": prezzo su richiesta" : "") : (CAT_IT[r.kind] ? CAT_IT[r.kind]+": " : "")+r.label.it, p: r.price }))),
+    });
+
+    const [mail, scheda] = await Promise.allSettled([(async () => internal())(), card()]);
+    if(mail.status==="rejected") console.error("Email interna:", mail.reason);
+    if(scheda.status==="rejected") console.error("Gestione:", scheda.reason);
+    if(mail.status==="rejected" && scheda.status==="rejected") { setSendError(true); setIsSending(false); return; }
+
+    // 4. Email di conferma automatica al cliente
+    try {
         const confirmTemplates = {
           en: "Hi {name},\n\nWe've received your request for \"{cart}\"! Our team will contact you within 24 hours to finalize the details.\n\nThank you for choosing TAAAC Solutions.",
           es: "Hola {name},\n\n¡Hemos recibido tu solicitud para \"{cart}\"! Nuestro equipo te contactará dentro de 24 horas para finalizar los detalles.\n\nGracias por elegir TAAAC Solutions.",
@@ -210,25 +276,32 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
           email:"info@taaac.solutions",
           phone:"",
         },"G_ndpmoIfpB6oi8pP");
-      } catch(confirmErr) {
-        console.error("Errore invio email di conferma al cliente:", confirmErr);
-        // Non blocco il flusso principale se questa seconda email fallisce
-      }
+    } catch(confirmErr) {
+      console.error("Errore invio email di conferma al cliente:", confirmErr);
+      // Non blocco il flusso principale se questa seconda email fallisce
+    }
 
-      try { localStorage.removeItem("golfcart_draft"); } catch(e) {}
-      setSent(true);
-      if (typeof window.gtag === "function") {
-        window.gtag('event', 'conversion', {
-          'send_to': 'AW-18371544376/-d_QCknUw-AcELiKnrhE'
-        });
-      }
-    } catch(err) {
-      console.error(err);
-      alert(t("Error sending request. Please try WhatsApp.","Error al enviar la solicitud. Prueba WhatsApp.","Errore nell'invio della richiesta. Prova WhatsApp."));
-    } finally {
-      setIsSending(false);
+    track("quote_request", { model: cfg.model, seats: cfg.seats, value: totalPrice, currency: "USD", care_plan: care || "none", care_term: care ? careTerm : "none" });
+    try { localStorage.removeItem("golfcart_draft"); } catch(e) {}
+    setIsSending(false);
+    setSent(true);
+    window.scrollTo({top:0});
+    if (typeof window.gtag === "function") {
+      window.gtag('event', 'conversion', {
+        'send_to': 'AW-18371544376/-d_QCknUw-AcELiKnrhE'
+      });
     }
   };
+
+  const pdfLabel = t6("Download the PDF quote","Descargar la cotización en PDF","Scarica il preventivo PDF","Télécharger le devis PDF","Pobierz ofertę PDF","Скачать предложение в PDF");
+  const lab = {display:"block",fontSize:12,color:"#aaa",marginBottom:5};
+  const field = (id, ref, label, props) => (
+    <div>
+      <label htmlFor={"q-"+id} style={lab}>{label}</label>
+      <input id={"q-"+id} ref={ref} style={{...(fieldErrors[id]?inpErr:inp),fontSize:16}} aria-invalid={!!fieldErrors[id]} onInput={()=>fieldErrors[id]&&setFieldErrors(f=>({...f,[id]:undefined}))} {...props}/>
+      {fieldErrors[id] && <div role="alert" style={errText}>{fieldErrors[id]}</div>}
+    </div>
+  );
 
   return (
     <div>
@@ -365,14 +438,16 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
 
       <div style={{background:"#161616",border:"1px solid #C9A84C",borderRadius:16,padding:20,marginBottom:20,textAlign:"center"}}>
         <div style={{color:"#888",fontSize:11,marginBottom:4}}>{t("Total","Total","Totale")}</div>
-        <div style={{color:"#F5F0E8",fontWeight:900,fontSize:34}}>${totalPrice.toLocaleString('en-US')} <span style={{fontSize:14,fontWeight:700}}>USD</span></div>
+        {onReq
+          ? <><div style={{color:"#F5F0E8",fontWeight:900,fontSize:26}}>{x("onRequest")}</div><div style={{color:"#aaa",fontSize:12.5,lineHeight:1.5,marginTop:6}}>{x("onReqNote")}</div></>
+          : <div style={{color:"#F5F0E8",fontWeight:900,fontSize:34}}>{usd(totalPrice)} <span style={{fontSize:14,fontWeight:700}}>USD</span></div>}
         {/* Rate di pagamento */}
-        <div style={{display:"flex",justifyContent:"center",gap:8,flexWrap:"wrap",marginTop:10}}>
+        {!onReq && <div style={{display:"flex",justifyContent:"center",gap:8,flexWrap:"wrap",marginTop:10}}>
           <span style={{background:"#1f1d18",border:"1px solid #3a352a",borderRadius:10,padding:"6px 10px",fontSize:12,color:"#cfcfcf"}}>{t6("50% on order","50% al pedido","50% all'ordine","50 % à la commande","50% przy zamówieniu","50% при заказе")}: <b style={{color:"#F5F0E8"}}>${payment1.toLocaleString('en-US')}</b></span>
           <span style={{background:"#1f1d18",border:"1px solid #3a352a",borderRadius:10,padding:"6px 10px",fontSize:12,color:"#cfcfcf"}}>{t6("50% on delivery","50% a la entrega","50% alla consegna","50 % à la livraison","50% przy odbiorze","50% при доставке")}: <b style={{color:"#F5F0E8"}}>${payment2.toLocaleString('en-US')}</b></span>
-        </div>
+        </div>}
         {carePlan && <div style={{color:"#E2C07A",fontSize:13,fontWeight:700,marginTop:6}}>+ {carePlan.name} ({careTermLabel(L6.includes(lang)?lang:"en")}): ${carePrice}</div>}
-        <div style={{color:"#7ac47a",fontSize:11,marginTop:4}}>{t("Price includes taxes and standard delivery in the Dominican Republic. Remote or difficult-access locations may require a delivery adjustment.","El precio incluye impuestos y entrega estándar en República Dominicana. Las zonas remotas o de difícil acceso pueden requerir un ajuste en el costo de entrega.","Il prezzo include tasse e consegna standard in Repubblica Dominicana. Le località remote o di difficile accesso possono richiedere un adeguamento del costo di consegna.")}</div>
+        <div style={{color:"#7ac47a",fontSize:11,marginTop:4}}>{(onReq ? "" : t6("Price includes taxes.","El precio incluye impuestos.","Il prezzo include le tasse.","Le prix inclut les taxes.","Cena zawiera podatki.","Цена включает налоги.")+" ")+t6("Delivery included in Bayahibe and Dominicus. We also deliver to the rest of the country: the cost is paid by the customer and confirmed before the order.","Entrega incluida en Bayahibe y Dominicus. También entregamos en el resto del país: el costo corre a cargo del cliente y se confirma antes de la orden.","Consegna inclusa a Bayahibe e Dominicus. Consegniamo anche nel resto del paese: il costo è a carico del cliente e viene confermato prima dell'ordine.","Livraison incluse à Bayahibe et Dominicus. Nous livrons aussi dans le reste du pays : le coût est à la charge du client et confirmé avant la commande.","Dostawa w cenie w Bayahibe i Dominicus. Dostarczamy też do reszty kraju: koszt pokrywa klient, a kwotę potwierdzamy przed zamówieniem.","Доставка включена в Bayahibe и Dominicus. Мы также доставляем по всей стране: стоимость оплачивает клиент, она подтверждается до заказа.")}</div>
       </div>
 
       {/* Condividi la configurazione: link che riapre questo golf cart nel riepilogo */}
@@ -385,19 +460,29 @@ function CustomerForm({onSubmit, totalPrice, model, cfg, lang="en", BATTERIES, M
         <div style={{color:"#888",fontSize:11.5,marginTop:6}}>{shareMsg || t6("Send it to your family or partner: the link reopens this exact golf cart.","Envíalo a tu familia o socio: el enlace abre exactamente este golf cart.","Mandalo alla famiglia o al socio: il link riapre esattamente questo golf cart.","Envoyez-le à votre famille ou associé : le lien rouvre exactement ce golf cart.","Wyślij rodzinie lub wspólnikowi: link otworzy dokładnie ten golf cart.","Отправьте семье или партнёру: ссылка откроет именно этот гольф-кар.")}</div>
       </div>
 
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:16,marginBottom:20}}>
-        <div><div style={{fontSize:11,color:"#888",marginBottom:4}}>{t("Name *","Nombre *","Nome *")}</div><input ref={nomeRef} style={fieldErrors.nome?inpErr:inp} placeholder="Mario"/>{fieldErrors.nome&&<div style={errText}>{fieldErrors.nome}</div>}</div>
-        <div><div style={{fontSize:11,color:"#888",marginBottom:4}}>{t("Surname *","Apellido *","Cognome *")}</div><input ref={cognomeRef} style={fieldErrors.cognome?inpErr:inp} placeholder="Rossi"/>{fieldErrors.cognome&&<div style={errText}>{fieldErrors.cognome}</div>}</div>
-        <div><div style={{fontSize:11,color:"#888",marginBottom:4}}>Email *</div><input ref={emailRef} style={fieldErrors.email?inpErr:inp} placeholder="email@example.com"/>{fieldErrors.email&&<div style={errText}>{fieldErrors.email}</div>}</div>
-        <div><div style={{fontSize:11,color:"#888",marginBottom:4}}>{t("Address *","Dirección *","Indirizzo *")}</div><input ref={indirizzoRef} style={fieldErrors.indirizzo?inpErr:inp} placeholder="Bayahibe, Dominicus"/>{fieldErrors.indirizzo&&<div style={errText}>{fieldErrors.indirizzo}</div>}</div>
-        <div><div style={{fontSize:11,color:"#888",marginBottom:4}}>{t("Delivery location *","Lugar de entrega *","Luogo consegna *")}</div><input ref={consegnaRef} style={fieldErrors.consegna?inpErr:inp} placeholder="Hotel, Villa..."/>{fieldErrors.consegna&&<div style={errText}>{fieldErrors.consegna}</div>}</div>
+      {/* Preventivo PDF: un solo modulo, aperto dal pulsante */}
+      <div style={{display:"grid",gap:12,marginBottom:20}}>
+        {!formOpen && <button type="button" onClick={openForm} style={{...gold,width:"100%",minHeight:54,fontSize:15.5,fontWeight:800,fontFamily:"inherit"}}>{pdfLabel}</button>}
+        {formOpen && (
+          <form onSubmit={handleSend} noValidate style={{background:"#161616",border:"1px solid #C9A84C",borderRadius:16,padding:18}}>
+            <div style={{color:"#F5F0E8",fontWeight:800,fontSize:18,lineHeight:1.3,marginBottom:16}}>{t6("Who is the quote for?","¿Para quién es la cotización?","A chi intestiamo il preventivo?","À quel nom établir le devis ?","Dla kogo jest oferta?","На чьё имя оформить предложение?")}</div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:14}}>
+              {field("nome", nomeRef, t6("Full name *","Nombre y apellido *","Nome e cognome *","Nom et prénom *","Imię i nazwisko *","Имя и фамилия *"), { autoComplete:"name", maxLength:160 })}
+              {field("tel", telRef, t6("WhatsApp, with country code *","WhatsApp, con prefijo *","WhatsApp, con prefisso *","WhatsApp, avec indicatif *","WhatsApp, z kierunkowym *","WhatsApp, с кодом страны *"), { type:"tel", inputMode:"tel", autoComplete:"tel", maxLength:60, placeholder:"+1 849 ..." })}
+              {field("email", emailRef, "Email *", { type:"email", inputMode:"email", autoComplete:"email", autoCapitalize:"none", maxLength:200, placeholder:"email@example.com" })}
+              {field("paese", paeseRef, t6("Country (optional)","País (opcional)","Paese (facoltativo)","Pays (facultatif)","Kraj (opcjonalnie)","Страна (необязательно)"), { autoComplete:"country-name", maxLength:80 })}
+            </div>
+            <label htmlFor="q-note" style={{...lab,marginTop:14}}>{t6("Notes (optional)","Notas (opcional)","Note (facoltative)","Notes (facultatif)","Uwagi (opcjonalnie)","Примечания (необязательно)")}</label>
+            <textarea id="q-note" ref={noteRef} rows={3} maxLength={2000} style={{...inp,fontSize:16,resize:"vertical"}}/>
+            <input ref={trapRef} name="azienda" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{position:"absolute",left:-9999,width:1,height:1,opacity:0}}/>
+            {sendError && <div role="alert" style={{color:"#ff8a8a",fontSize:13,lineHeight:1.5,marginTop:12}}>{t("Error sending request. Please try WhatsApp.","Error al enviar la solicitud. Prueba WhatsApp.","Errore nell'invio della richiesta. Prova WhatsApp.")}</div>}
+            <button type="submit" disabled={isSending} style={{...gold,width:"100%",minHeight:54,fontSize:15.5,fontWeight:800,fontFamily:"inherit",marginTop:16,opacity:isSending?0.6:1,cursor:isSending?"not-allowed":"pointer"}}>{isSending ? t6("Preparing the PDF...","Preparando el PDF...","Preparo il PDF...","Préparation du PDF...","Przygotowuję PDF...","Готовим PDF...") : pdfLabel}</button>
+            <div style={{textAlign:"center",marginTop:8}}><a href="/privacy" target="_blank" rel="noopener noreferrer" style={{color:"#888",fontSize:12,textDecoration:"underline",textUnderlineOffset:3,display:"inline-block",padding:"6px 10px"}}>Privacy</a></div>
+          </form>
+        )}
+        {waButton}
       </div>
-      <div style={{display:"flex",justifyContent:"space-between"}}>
-        <button style={out} onClick={()=>onSubmit("back")}>← {t("Back","Atrás","Indietro")}</button>
-        <button style={{...gold, opacity:isSending?0.6:1, cursor:isSending?"not-allowed":"pointer"}} onClick={handleSend} disabled={isSending}>
-          {isSending ? "…" : <svg viewBox="0 0 32 32" width="16" height="16" style={{verticalAlign:"middle",marginRight:2}} fill="#000"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.625.86 5.055 2.312 7.031L4 29l7.157-2.281A11.94 11.94 0 0 0 16.001 27C22.628 27 28 21.627 28 15S22.628 3 16.001 3zm0 2c5.523 0 10 4.477 10 10s-4.477 10-10 10a9.96 9.96 0 0 1-5.086-1.398l-.365-.217-3.789 1.207 1.229-3.693-.239-.38A9.96 9.96 0 0 1 6 15c0-5.523 4.478-10 10.001-10zm-3.61 5.06c-.198 0-.52.074-.792.372-.271.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.876 1.213 3.075.148.198 2.057 3.278 5.076 4.462 2.516.988 3.028.792 3.575.743.546-.05 1.762-.72 2.01-1.414.247-.694.247-1.29.173-1.414-.074-.124-.271-.198-.568-.347-.297-.148-1.762-.87-2.036-.968-.273-.099-.472-.148-.67.148-.198.297-.767.968-.94 1.166-.173.198-.347.223-.644.074-.297-.148-1.253-.462-2.387-1.472-.883-.788-1.48-1.762-1.653-2.06-.173-.297-.019-.457.13-.605.134-.133.297-.347.446-.52.148-.174.198-.298.297-.496.099-.198.05-.372-.025-.52-.074-.148-.67-1.613-.918-2.208-.242-.583-.487-.504-.67-.513-.173-.008-.371-.01-.57-.01z"/></svg>} {isSending ? t("Sending...","Enviando...","Invio...") : t("Request a personalized quote","Solicita tu presupuesto personalizado","Richiedi un preventivo personalizzato")}
-        </button>
-      </div>
+      <button style={out} onClick={()=>onSubmit("back")}>← {t("Back","Atrás","Indietro")}</button>
     </div>
   );
 }
@@ -1157,6 +1242,7 @@ function ConfiguratorPage({ t, tName, S, C, setPage, step, setStep, cfg, setCfg,
         Img={Img}
         cartDisplayName={cartDisplayName}
         PaintedCart={PaintedCart}
+        quoteD={{model, SEAT_PRICE_EXTRA, TIRE_PRICE_EXTRA, BATTERIES, MOTORS, SEAT_TYPES, TIRES, STEERING, WINDSHIELDS, OPTIONAL_ITEMS, motorPrice, batteryPrice, seatTypePrice}}
       />
     );
   }

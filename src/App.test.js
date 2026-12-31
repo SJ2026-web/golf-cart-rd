@@ -1,6 +1,23 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import App from './App';
 
+// Il PDF vero richiede un browser (canvas, font): qui si controlla ciò che riceve.
+jest.mock('./quotePdf', () => ({ preload: jest.fn().mockResolvedValue([]), makeQuotePdf: jest.fn() }));
+const { makeQuotePdf } = require('./quotePdf');
+beforeEach(() => {
+  makeQuotePdf.mockReset().mockResolvedValue(new Blob(['%PDF-'], { type: 'application/pdf' }));
+  URL.createObjectURL = jest.fn(() => 'blob:preventivo');
+  global.fetch = jest.fn().mockResolvedValue({ ok: true });
+  jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  window.scrollTo = jest.fn();
+});
+const fillQuoteForm = (nome = 'Mario Rossi') => {
+  fireEvent.click(screen.getByText(/Download the PDF quote/i));
+  fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: nome } });
+  fireEvent.change(screen.getByLabelText(/WhatsApp, with country code/i), { target: { value: '+39 333 1234567' } });
+  fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'mario.rossi@example.com' } });
+};
+
 // Il timeout di default di Jest per un intero test è 5000ms. Diversi test in
 // questo file eseguono più `waitFor` in sequenza (ognuno con timeout fino a
 // 15000ms per gestire il lazy-loading e i controlli PropTypes attivi in
@@ -306,7 +323,7 @@ test('10. lo schema di pagamento 50%-50% somma esattamente al totale configurato
   await advanceFromStep(2, 7); // step 2 -> ... -> step 7 (Riepilogo unificato)
 
   await waitFor(() => {
-    expect(screen.getByText(/Request a personalized quote/i)).toBeInTheDocument();
+    expect(screen.getByText(/Download the PDF quote/i)).toBeInTheDocument();
   }, { timeout: 15000 });
 
   // Verifica indipendente che il totale mostrato sulla pagina sia esattamente
@@ -322,12 +339,8 @@ test('10. lo schema di pagamento 50%-50% somma esattamente al totale configurato
   const total = 11305;
 
   // Compiliamo il form e inviamo: la suddivisione 50/50 è anche nell'email interna.
-  fireEvent.change(screen.getByPlaceholderText('Mario'), { target: { value: 'Mario' } });
-  fireEvent.change(screen.getByPlaceholderText('Rossi'), { target: { value: 'Rossi' } });
-  fireEvent.change(screen.getByPlaceholderText('email@example.com'), { target: { value: 'mario.rossi@example.com' } });
-  fireEvent.change(screen.getByPlaceholderText('Bayahibe, Dominicus'), { target: { value: 'Calle Principale 1' } });
-  fireEvent.change(screen.getByPlaceholderText('Hotel, Villa...'), { target: { value: 'Hotel Test' } });
-  fireEvent.click(screen.getByText(/Request a personalized quote/i));
+  fillQuoteForm();
+  fireEvent.click(screen.getByText(/Download the PDF quote/i));
 
   await waitFor(() => {
     expect(sendMock).toHaveBeenCalled();
@@ -445,7 +458,7 @@ test('13. il cambio lingua (EN -> FR) aggiorna il testo dell\'interfaccia', asyn
   expect(screen.queryByText(/Choose a ready-for-delivery model/i)).not.toBeInTheDocument();
 });
 
-test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre WhatsApp con il numero e il totale corretti, e il messaggio email interno riporta totale e schema di pagamento 50/50', async () => {
+test('14. l\'invio del form finale scarica il PDF, crea la scheda, chiama EmailJS (mockato) due volte senza aprire WhatsApp da solo, e il messaggio email interno riporta totale e schema di pagamento 50/50', async () => {
   const sendMock = jest.fn().mockResolvedValue({ status: 200, text: 'OK' });
   window.emailjs = { send: sendMock };
   const openMock = jest.spyOn(window, 'open').mockImplementation(() => {});
@@ -455,7 +468,7 @@ test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre What
   await advanceFromStep(1, 7); // step 1 -> ... -> step 7 (Riepilogo unificato)
 
   await waitFor(() => {
-    expect(screen.getByText(/Request a personalized quote/i)).toBeInTheDocument();
+    expect(screen.getByText(/Download the PDF quote/i)).toBeInTheDocument();
   }, { timeout: 15000 });
 
   // Prima dell'invio: la bozza deve esistere in localStorage (salvata
@@ -464,13 +477,8 @@ test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre What
     expect(localStorage.getItem('golfcart_draft')).not.toBeNull();
   }, { timeout: 15000 });
 
-  fireEvent.change(screen.getByPlaceholderText('Mario'), { target: { value: 'Mario' } });
-  fireEvent.change(screen.getByPlaceholderText('Rossi'), { target: { value: 'Rossi' } });
-  fireEvent.change(screen.getByPlaceholderText('email@example.com'), { target: { value: 'mario.rossi@example.com' } });
-  fireEvent.change(screen.getByPlaceholderText('Bayahibe, Dominicus'), { target: { value: 'Calle Principale 1' } });
-  fireEvent.change(screen.getByPlaceholderText('Hotel, Villa...'), { target: { value: 'Hotel Test' } });
-
-  fireEvent.click(screen.getByText(/Request a personalized quote/i));
+  fillQuoteForm();
+  fireEvent.click(screen.getByText(/Download the PDF quote/i));
 
   await waitFor(() => {
     expect(screen.getByText(/Request Sent!/i)).toBeInTheDocument();
@@ -482,9 +490,10 @@ test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre What
     expect(localStorage.getItem('golfcart_draft')).toBeNull();
   }, { timeout: 15000 });
 
-  // WhatsApp deve essere stato aperto (in una nuova scheda) con il numero
-  // corretto e un messaggio contenente il totale, MA senza la suddivisione
-  // di pagamento (che resta nell'email interna, non nel messaggio WhatsApp).
+  // L'invio non apre WhatsApp da solo: lo fa solo il suo pulsante, con numero,
+  // totale e nome corretti e senza la suddivisione di pagamento.
+  expect(openMock).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText(/Contact us on WhatsApp/i));
   expect(openMock).toHaveBeenCalledTimes(1);
   const [waUrl, waTarget] = openMock.mock.calls[0];
   expect(waUrl).toContain('https://wa.me/18494100261?text=');
@@ -494,7 +503,13 @@ test('14. l\'invio del form finale chiama EmailJS (mockato) due volte, apre What
   expect(waMsg).not.toContain('50% on order');
   expect(waMsg).not.toContain('50% on delivery');
   expect(waMsg).toContain('Mario Rossi');
-  expect(waMsg).toContain('mario.rossi@example.com');
+
+  // PDF creato una volta e scheda inviata alla gestione, con gli stessi dati.
+  expect(makeQuotePdf).toHaveBeenCalledTimes(1);
+  expect(makeQuotePdf.mock.calls[0][0].total).toBe('$11,080 USD');
+  const card = JSON.parse(global.fetch.mock.calls.find(c => /functions\/v1\/preventivo/.test(c[0]))[1].body);
+  expect(card).toMatchObject({ nome: 'Mario Rossi', tel: '+39 333 1234567', email: 'mario.rossi@example.com', totale: 11080, su_richiesta: false });
+  expect(card.righe.reduce((t, r) => t + r.p, 0)).toBe(11080);
 
   // EmailJS deve essere stato chiamato esattamente 2 volte: notifica interna
   // a TAAAC Solutions + email di conferma automatica al cliente.
@@ -543,4 +558,40 @@ test('15. una bozza salvata più vecchia di 5 giorni non viene proposta per la r
   await waitFor(() => {
     expect(localStorage.getItem('golfcart_draft')).toBeNull();
   }, { timeout: 15000 });
+});
+
+const openShared = async (o) => {
+  const c = btoa(JSON.stringify({ v: 1, n: '', b: 'RAL 9010', c: 'black', st: 'sport', sw: 'sport', o: ['solar'], ...o }));
+  window.history.pushState({}, '', '/configurator?c=' + c.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+  render(<App />);
+  await screen.findByText(/Download the PDF quote/i, {}, { timeout: 15000 });
+};
+
+test('16. da 6 posti in su il riepilogo e il PDF dicono "prezzo su richiesta" e non un totale', async () => {
+  window.emailjs = { send: jest.fn().mockResolvedValue({ status: 200 }) };
+  await openShared({ m: 'C', s: '6', ba: '48v150a-litio', mo: '5kw', t: 'offroad-12', w: 'standard' });
+  expect(screen.getByText('Price on request')).toBeInTheDocument();
+  expect(screen.queryByText(/50% on order/i)).toBeNull();
+  fillQuoteForm('Иван Петров'); // i nomi non latini sono accettati
+  fireEvent.click(screen.getByText(/Download the PDF quote/i));
+  await screen.findByText(/Request Sent!/i, {}, { timeout: 15000 });
+  const q = makeQuotePdf.mock.calls[0][0];
+  expect(q.total).toBe('Price on request');
+  expect(JSON.stringify(q.cond)).not.toContain('$');
+  expect(window.emailjs.send.mock.calls[0][2].message).toContain('Total: ON REQUEST');
+  window.history.pushState({}, '', '/');
+});
+
+test('17. se gestione ed email falliscono insieme il cliente vede l\'errore e il modulo resta aperto', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  window.emailjs = { send: jest.fn().mockRejectedValue(new Error('rete')) };
+  global.fetch.mockRejectedValue(new Error('rete'));
+  await openShared({ m: 'A', s: '2', ba: '48v150a-litio', mo: '3.5kw', t: 'offroad-12', w: 'standard' });
+  fillQuoteForm();
+  fireEvent.click(screen.getByText(/Download the PDF quote/i));
+  await screen.findByText(/Error sending request/i, {}, { timeout: 15000 });
+  expect(screen.queryByText(/Request Sent!/i)).toBeNull();
+  expect(screen.getByLabelText(/Full name/i).value).toBe('Mario Rossi');
+  console.error.mockRestore();
+  window.history.pushState({}, '', '/');
 });

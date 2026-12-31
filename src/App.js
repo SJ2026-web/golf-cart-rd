@@ -489,6 +489,18 @@ const RU_DICT = {
   "We deliver electric golf carts across the whole country — see our ":"Мы доставляем электрические гольф-кары по всей стране — смотрите наши ",
   "golf carts available across the Dominican Republic":"гольф-кары, доступные по всей Доминиканской Республике",
   "Pure white":"Чисто-белый",
+  "Cream":"Кремово-белый",
+  "Traffic red":"Транспортный красный",
+  "Traffic orange":"Транспортный оранжевый",
+  "Yellow orange":"Жёлто-оранжевый",
+  "Signal yellow":"Сигнальный жёлтый",
+  "Yellow green":"Жёлто-зелёный",
+  "Traffic green":"Транспортный зелёный",
+  "Traffic blue":"Транспортный синий",
+  "Traffic purple":"Транспортный пурпурный",
+  "48V 150Ah — Elite Lithium Battery":"48V 150Ah — литиевая батарея Elite",
+  "60V 150Ah — Elite Lithium Battery":"60V 150Ah — литиевая батарея Elite",
+  "72V 120Ah — Elite Lithium Battery":"72V 120Ah — литиевая батарея Elite",
   "Cream white":"Кремово-белый",
   "Grey white":"Серо-белый",
   "White":"Белый",
@@ -1067,6 +1079,18 @@ const FR_DICT = {
   "We deliver electric golf carts across the whole country — see our ":"Nous livrons des voiturettes de golf électriques dans tout le pays — découvrez nos ",
   "golf carts available across the Dominican Republic":"voiturettes de golf disponibles dans toute la République Dominicaine",
   "Pure white":"Blanc pur",
+  "Cream":"Blanc crème",
+  "Traffic red":"Rouge signalisation",
+  "Traffic orange":"Orange signalisation",
+  "Yellow orange":"Orangé jaune",
+  "Signal yellow":"Jaune de sécurité",
+  "Yellow green":"Vert jaune",
+  "Traffic green":"Vert signalisation",
+  "Traffic blue":"Bleu signalisation",
+  "Traffic purple":"Pourpre signalisation",
+  "48V 150Ah — Elite Lithium Battery":"48V 150Ah — batterie lithium Elite",
+  "60V 150Ah — Elite Lithium Battery":"60V 150Ah — batterie lithium Elite",
+  "72V 120Ah — Elite Lithium Battery":"72V 120Ah — batterie lithium Elite",
   "Cream white":"Blanc crème",
   "Grey white":"Blanc grisâtre",
   "White":"Blanc",
@@ -1615,6 +1639,18 @@ const PL_DICT = {
   "We deliver electric golf carts across the whole country — see our ":"Dostarczamy elektryczne wózki golfowe na terenie całego kraju — zobacz nasze ",
   "golf carts available across the Dominican Republic":"wózki golfowe dostępne na terenie całej Dominikany",
   "Pure white":"Biel czysta",
+  "Cream":"Biel kremowa",
+  "Traffic red":"Czerwień drogowa",
+  "Traffic orange":"Pomarańcz drogowy",
+  "Yellow orange":"Żółtopomarańczowy",
+  "Signal yellow":"Żółty sygnałowy",
+  "Yellow green":"Żółtozielony",
+  "Traffic green":"Zieleń drogowa",
+  "Traffic blue":"Błękit drogowy",
+  "Traffic purple":"Purpura drogowa",
+  "48V 150Ah — Elite Lithium Battery":"48V 150Ah — akumulator litowy Elite",
+  "60V 150Ah — Elite Lithium Battery":"60V 150Ah — akumulator litowy Elite",
+  "72V 120Ah — Elite Lithium Battery":"72V 120Ah — akumulator litowy Elite",
   "Cream white":"Biel kremowa",
   "Grey white":"Biel szarawa",
   "White":"Biały",
@@ -2565,6 +2601,17 @@ function PaintedCart({ cfg }) {
     </div>
   );
 }
+// Foto e maschere dello stesso golf cart, per il PDF del preventivo.
+PaintedCart.picture = (cfg) => {
+  const book = SEAT_BOOKS[cfg.model];
+  if (!book) return null;
+  const f = seatFile(book.ids.includes(cfg.seats) ? cfg.seats : book.ids[book.ids.length - 1]);
+  const at = (n, ext) => "/images/" + book.dir + "/" + n + "-" + book.pfx + "-" + f + ext;
+  const layers = [];
+  if (book.paintable) layers.push([at("carrozzeria", ".png"), (cfg.bodyColor && cfg.bodyColor.hex) || "#FFFFFF"]);
+  if (book.paintable && book.seatPaintable && cfg.seatColor && cfg.seatColor.hex) layers.push([at("sedili", ".png"), cfg.seatColor.hex]);
+  return { photo: at("golf-cart", ".webp"), layers };
+};
 // Girello dei posti: stesse schede sfogliabili dei modelli; la scheda al centro è la scelta (contorno verde).
 let QS_HINTED = false;
 function SeatWheel({ ids, dir, pfx, paintable = true, seatPaintable = true, value, onChange, paint, seatPaint, label, priceLabel, tag, altText, hint, t6 }) {
@@ -2827,7 +2874,9 @@ function QuickConfig({ cfg, setCfg, upd, t, t6, total, onBack, onNext, MODELS, S
 
       <div className="qc-bar">
         <button className="qc-prev" onClick={onBack} aria-label={t6("Back to models","Volver a los modelos","Torna ai modelli","Retour aux modèles","Wróć do modeli","Назад к моделям")}>←<span>{t6("Models","Modelos","Modelli","Modèles","Modele","Модели")}</span></button>
-        <div className="qc-tot"><small>{t6("Total","Total","Totale","Total","Razem","Итого")}</small><b>{money(shownTotal)}</b> <span style={{color:"#8d887f",fontSize:12}}>USD</span></div>
+        <div className="qc-tot"><small>{t6("Total","Total","Totale","Total","Razem","Итого")}</small>{cfg.seats && SEAT_PRICE_EXTRA[mid]?.[cfg.seats] === undefined
+          ? <b style={{fontSize:16}}>{t6("On request","Bajo pedido","Su richiesta","Sur demande","Na zamówienie","По запросу")}</b>
+          : <><b>{money(shownTotal)}</b> <span style={{color:"#8d887f",fontSize:12}}>USD</span></>}</div>
         <button className="qc-next" onClick={onNext}>{t6("Next","Siguiente","Avanti","Suivant","Dalej","Далее")} →</button>
       </div>
     </div>
@@ -4069,7 +4118,9 @@ export default function App() {
         </div>
         <div style={{textAlign:"right"}}>
           <div style={{color:"#888",fontSize:8,fontWeight:600,letterSpacing:1,textTransform:"uppercase"}}>{t("Total","Total","Totale")}</div>
-          <div style={{color:C.goldLight,fontWeight:900,fontSize:22,lineHeight:1.1}}>${totalPrice().toLocaleString('en-US')} <span style={{fontSize:10,fontWeight:700}}>USD</span></div>
+          {cfg.seats && SEAT_PRICE_EXTRA[cfg.model]?.[cfg.seats] === undefined
+            ? <div style={{color:C.goldLight,fontWeight:900,fontSize:17,lineHeight:1.2}}>{t6("On request","Bajo pedido","Su richiesta","Sur demande","Na zamówienie","По запросу")}</div>
+            : <div style={{color:C.goldLight,fontWeight:900,fontSize:22,lineHeight:1.1}}>${totalPrice().toLocaleString('en-US')} <span style={{fontSize:10,fontWeight:700}}>USD</span></div>}
         </div>
       </div>
     );
