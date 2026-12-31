@@ -96,11 +96,18 @@ const salva = async (x, testo, evento, fn) => {
     if (await carica()) { undo = { id, prima: x.id ? prima : null, evento }; avviso(testo, true); }
   } finally { S.occupato = false; document.body.classList.remove("lavora"); }
 };
+// Sposta nel cestino (via = true) o ripristina: la scheda non si perde.
+const cestina = async (id, via) => {
+  const { error } = await db.rpc("cestina_cliente", { p_id: id, p_via: via });
+  if (!error) return true;
+  if (error.code === "42501" || /JWT/.test(error.message)) entra("login", "Sessione scaduta. Entra di nuovo."); else avviso("Non salvato. Controlla la connessione e riprova.");
+  return false;
+};
 const annulla = async () => {
   if (!undo || S.occupato) return; const u = undo; undo = null; $("msg").hidden = true; S.occupato = true;
   try {
     const ora = S.L.find(c => c.id === u.id);
-    if (!u.prima) { const { error } = await db.rpc("elimina_cliente", { p_id: u.id }); if (error) return avviso("Non annullato. Riprova."); }
+    if (u.cestino !== undefined || !u.prima) { if (!await cestina(u.id, u.cestino === undefined || !u.cestino)) return; }
     else if (ora) { u.prima.versione = ora.versione; if (!await manda(u.prima, "Annullato: " + u.evento)) return; }
     if (await carica()) avviso("Modifica annullata");
   } finally { S.occupato = false; }
@@ -123,7 +130,7 @@ const MODULI = {
   si: x => abForm(x, "siOk", "Attiva abbonamento"), rsi: x => abForm(x, "rsiOk", "Rinnova abbonamento"),
   rno: x => area("mot", "Perché non rinnova?", x.rinnovo_nota) + `<div class="btn">${B("rnoOk", x.id, "Salva", "pri")}${chiudi(x.id)}</div>`,
   mod: x => campi(x) + `<div class="btn">${B("modOk", x.id, "Salva dati", "pri")}${chiudi(x.id)}</div>`,
-  canc: x => `<p class="stato n" style="margin:0">Eliminare ${E(x.nome)} con tutta la sua storia? Non si può annullare.</p><div class="btn">${B("cancOk", x.id, "Elimina per sempre", "no")}${chiudi(x.id)}</div>`,
+  sempre: x => `<p class="stato n" style="margin:0">Eliminare ${E(x.nome)} con tutta la sua storia? Non si può annullare.</p><div class="btn">${B("sempreOk", x.id, "Elimina per sempre", "no")}${chiudi(x.id)}</div>`,
 };
 const aperto = x => S.open?.id === x.id;
 // Configurazione scelta sul sito. Del link si usa solo il codice, aperto sempre sul nostro sito.
@@ -137,7 +144,7 @@ const scheda = (x, corpo, k = "") => {
   return `<article class="${k}"><div class="r1"><h3>${E(x.nome)}</h3><span class="pr">${x.configurazione?.su_richiesta ? "Su richiesta" : x.totale ? usd(x.totale) : ""}</span></div><div class="sub">${E(x.golf_cart)}</div>
   <div class="sub">${x.tel ? (n.length > 6 ? `<a href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">WhatsApp ${E(x.tel)}</a>` : E(x.tel)) + "<br>" : ""}${x.email ? `<a href="mailto:${E(encodeURI(x.email))}">${E(x.email)}</a>` : ""}${x.paese ? (x.email ? ", " : "") + E(x.paese) : ""}</div>
   ${x.note_cliente ? `<div class="sub">Nota del cliente: ${E(x.note_cliente)}</div>` : ""}${config(x)}${corpo}${aperto(x) ? `<div class="box">${MODULI[S.open.f](x)}</div>` : ""}
-  <details><summary>Storia e dati</summary><ul>${x.preventivo ? `<li>Preventivo ${E(x.preventivo)} del ${dt(x.pdf_il)}</li>` : ""}${x.storia.map(s => `<li>${dt(iso(new Date(s.quando)))}, ${E(s.autore)}: ${E(s.testo)}</li>`).join("")}</ul>${B("mod", x.id, "Modifica dati", "lnk")} ${B("canc", x.id, "Elimina cliente", "lnk")}</details></article>`;
+  <details><summary>Storia e dati</summary><ul>${x.preventivo ? `<li>Preventivo ${E(x.preventivo)} del ${dt(x.pdf_il)}</li>` : ""}${x.storia.map(s => `<li>${dt(iso(new Date(s.quando)))}, ${E(s.autore)}: ${E(s.testo)}</li>`).join("")}</ul>${x.eliminato_il ? "" : B("mod", x.id, "Modifica dati", "lnk") + " " + B("canc", x.id, "Sposta nel cestino", "lnk")}</details></article>`;
 };
 const prev = x => {
   if (x.esito === "stop") return scheda(x, `<p class="stato n">Non ricontattare</p>${aperto(x) ? "" : `<div class="btn">${B("riapri", x.id, "Rimetti in lista")}</div>`}`);
@@ -151,23 +158,35 @@ const man = x => {
   return scheda(x, `<p class="stato y">${P[a.piano][0]}, ${a.anni === 1 ? "1 anno" : "3 anni"}<br><span class="sub">Pagato il ${dt(a.pagato_il)}, ${n < 0 ? "scaduto" : "scade"} il ${dt(f)} (${quando(f)})</span></p>${a.appuntamenti.map((v, i) => `<div class="app ${v.fatta ? "fatto" : ""}"><p><span>Manutenzione ${v.numero} di ${a.appuntamenti.length}${v.fatta ? ": fatta" : v.data ? "" : ": da fissare"}</span>${v.data ? `<button data-a="fatto" data-id="${x.id}" data-i="${i}">${v.fatta ? "Riapri" : "Segna fatta"}</button>` : ""}</p><input type="date" aria-label="Data manutenzione ${v.numero}" data-v="data" data-id="${x.id}" data-i="${i}" value="${v.data}"><input type="time" aria-label="Ora manutenzione ${v.numero}" data-v="ora" data-id="${x.id}" data-i="${i}" value="${v.ora}"></div>`).join("")}
   ${x.rinnovo === "no" ? `<p class="stato n">Non rinnova<br><span class="sub">${E(x.rinnovo_nota || "Nessun motivo scritto")}</span></p>` : ""}${aperto(x) ? "" : `<div style="font-weight:600;margin:12px 0 6px">${scade(x) ? "In scadenza: proporre il rinnovo" : "Rinnovo abbonamento"}</div><div class="btn">${B("rsi", x.id, "Sì, rinnova", "ok")}${B("rno", x.id, "No")}</div>`}${old.length ? `<details><summary>Abbonamenti precedenti (${old.length})</summary><ul>${old.map(o => `<li>${P[o.piano][0]}, dal ${dt(o.pagato_il)}: ${o.appuntamenti.filter(v => v.fatta).length} manutenzioni fatte su ${o.appuntamenti.length}</li>`).join("")}</ul></details>` : ""}`, scade(x) ? "oggi" : "");
 };
+const FASI = { nuovo: "Nuovi", ricontattare: "Da ricontattare", cliente: "Clienti", manutenzione: "Manutenzioni" };
+const cest = x => scheda(x, `<p class="stato n">Nel cestino dal ${dt(iso(new Date(x.eliminato_il)))}<br><span class="sub">Era in ${FASI[x.fase]}</span></p>${aperto(x) ? "" : `<div class="btn">${B("ripristina", x.id, "Ripristina", "ok")}${B("sempre", x.id, "Elimina per sempre", "no")}</div>`}`);
 const gruppo = (t, l, f) => l.length ? `<h2>${t} <span>${l.length}</span></h2>${l.map(f).join("")}` : "";
 const costo = () => { const e = $("costo"); if (e) { const p = P[$("pl").value]; e.textContent = "Prezzo del sito: " + usd($("an").value === "3" ? p[2] : p[1]); } };
 const disegna = () => {
-  const q = S.q.toLowerCase(), T = k => S.L.filter(x => x.fase === k), ord = (a, b) => (a.ricontatta_il || "") < (b.ricontatta_il || "") ? -1 : 1;
+  const q = S.q.toLowerCase(), T = k => S.L.filter(x => k === "cestino" ? x.eliminato_il : x.fase === k && !x.eliminato_il), ord = (a, b) => (a.ricontatta_il || "") < (b.ricontatta_il || "") ? -1 : 1;
   const V = T(S.tab).filter(x => [x.nome, x.tel, x.golf_cart, x.email, x.preventivo].join(" ").toLowerCase().includes(q)), og = x => !x.ricontatta_il || giorni(x.ricontatta_il) <= 0;
-  $("nav").innerHTML = [["nuovo", "Nuovi"], ["ricontattare", "Da ricontattare"], ["cliente", "Clienti"], ["manutenzione", "Manutenzioni"]].map(([k, l]) => { const L = T(k).filter(x => x.esito !== "stop" || k !== "ricontattare"), o = k === "ricontattare" ? L.filter(og).length : 0; return `<button role="tab" aria-selected="${S.tab === k}" data-t="${k}"><b>${L.length}</b>${l}${o ? `<i>${o} oggi</i>` : ""}</button>`; }).join("");
+  $("nav").innerHTML = Object.entries(FASI).map(([k, l]) => { const L = T(k).filter(x => x.esito !== "stop" || k !== "ricontattare"), o = k === "ricontattare" ? L.filter(og).length : 0; return `<button role="tab" aria-selected="${S.tab === k}" data-t="${k}"><b>${L.length}</b>${l}${o ? `<i>${o} oggi</i>` : ""}</button>`; }).join("");
   $("form").innerHTML = S.nuovo ? `<article><h3>Nuovo cliente</h3><div class="box">${campi({})}<div class="btn">${B("nuovoOk", 0, "Aggiungi ai nuovi", "pri")}${chiudi(0)}</div></div></article>` : "";
   let H = "";
   if (S.tab === "nuovo") H = gruppo("Nuove richieste", V.sort(ord), prev);
   if (S.tab === "ricontattare") { const a = V.filter(x => x.esito !== "stop").sort(ord); H = gruppo("Da ricontattare oggi", a.filter(og), prev) + gruppo("Prossimi, in ordine di data", a.filter(x => !og(x)), prev) + gruppo("Non ricontattare", V.filter(x => x.esito === "stop"), prev); }
   if (S.tab === "cliente") H = gruppo("Da abbinare", V.filter(x => x.manutenzione !== "no"), cli) + gruppo("Senza manutenzione", V.filter(x => x.manutenzione === "no"), cli);
   if (S.tab === "manutenzione") { const W = V.filter(attivo); H = gruppo("In scadenza", W.filter(scade), man) + gruppo("Attivi", W.filter(x => !scade(x) && x.rinnovo !== "no"), man) + gruppo("Non rinnovano", W.filter(x => x.rinnovo === "no"), man); }
-  $("lista").innerHTML = H || `<p class="vuoto">${q ? "Nessun risultato in questa scheda." : "Nessun cliente qui."}</p>`; costo();
+  if (S.tab === "cestino") H = gruppo("Cestino", V.sort((a, b) => a.eliminato_il < b.eliminato_il ? 1 : -1), cest);
+  const nc = T("cestino").length, piede = S.tab === "cestino" ? `<button class="lnk" data-t="nuovo">Torna ai Nuovi</button>` : nc ? `<button class="lnk" data-t="cestino">Cestino (${nc})</button>` : "";
+  $("lista").innerHTML = (H || `<p class="vuoto">${q ? "Nessun risultato in questa scheda." : S.tab === "cestino" ? "Il cestino è vuoto." : "Nessun cliente qui."}</p>`) + piede; costo();
 };
 const nuovoAb = () => { const anni = +$("an").value; return { piano: $("pl").value, anni, pagato_il: $("pag").value || G(0), attivo: true, appuntamenti: Array.from({ length: anni * 2 }, (_, i) => ({ numero: i + 1, data: "", ora: "", fatta: false })) }; };
 const con = (t, m) => t + (m ? ": " + m : "");
 const v = i => $(i)?.value.trim() || "";
+const sposta = async (x, via) => {
+  if (S.occupato) return; S.occupato = true;
+  try {
+    if (!await cestina(x.id, via)) return;
+    S.open = null;
+    if (await carica()) { undo = { id: x.id, cestino: via }; avviso(via ? x.nome + " è nel cestino" : x.nome + " torna in " + FASI[x.fase], true); }
+  } finally { S.occupato = false; }
+};
 const AZIONI = {
   compraOk: x => { const d = v("acq") || G(0); salva(x, x.nome + " passa ai Clienti", "Acquisto effettuato il " + dt(d), y => { y.fase = "cliente"; y.esito = ""; y.acquistato_il = d; }); },
   pensa: x => salva(x, "Spostato in Da ricontattare, " + dt(G(7)), "Ci deve pensare", y => { y.fase = "ricontattare"; y.esito = "pensa"; y.ricontatta_il = G(7); }),
@@ -181,7 +200,8 @@ const AZIONI = {
   fatto: (x, t) => { const w = attivo(x).appuntamenti[t.dataset.i]; salva(x, w.fatta ? "Manutenzione riaperta" : "Manutenzione segnata come fatta", "Manutenzione " + w.numero + (w.fatta ? " riaperta" : " fatta"), y => { const z = attivo(y).appuntamenti[t.dataset.i]; z.fatta = !z.fatta; }); },
   modOk: x => { const d = leggi(); if (!d.nome) return $("f_nome").focus(); salva(x, "Dati salvati", "Dati modificati", y => Object.assign(y, d)); },
   nuovoOk: () => { const d = leggi(); if (!d.nome) return $("f_nome").focus(); S.tab = "nuovo"; salva({ abbonamenti: [], fase: "nuovo" }, "Cliente aggiunto", "Aggiunto a mano", y => Object.assign(y, d, { ricontatta_il: G(7) })); },
-  cancOk: async x => { const { error } = await db.rpc("elimina_cliente", { p_id: x.id }); if (error) return avviso("Non eliminato. Riprova."); S.open = null; undo = null; await carica(); avviso("Cliente eliminato"); },
+  canc: x => sposta(x, true), ripristina: x => sposta(x, false),
+  sempreOk: async x => { const { error } = await db.rpc("elimina_cliente", { p_id: x.id }); if (error) return avviso("Non eliminato. Riprova."); S.open = null; undo = null; await carica(); avviso("Cliente eliminato per sempre"); },
 };
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t || $("app").hidden) return;
