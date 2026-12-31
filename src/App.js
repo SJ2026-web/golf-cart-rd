@@ -4406,6 +4406,10 @@ export default function App() {
         <div style={S.goldLine}/>
 
           <div style={{marginBottom:48}}>
+            <a href={"/prenota?l=" + lang} onClick={() => track("care_booking_open", {})} style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:12,background:C.card,border:"1px solid #C9A84C66",borderRadius:16,padding:"18px 20px",marginBottom:28,textDecoration:"none"}}>
+              <span style={{color:C.white,fontWeight:700,fontSize:16}}>{t6("Already a customer?","¿Ya eres cliente?","Sei già cliente?","Déjà client ?","Jesteś już klientem?","Уже наш клиент?")}</span>
+              <span style={{color:C.gold,fontWeight:800,fontSize:15}}>{t6("Book your maintenance","Reserva tu mantenimiento","Prenota la tua manutenzione","Réservez votre entretien","Zarezerwuj serwis","Записаться на обслуживание")} →</span>
+            </a>
             <TaaacCarePlans t6={t6}/>
           </div>
 
